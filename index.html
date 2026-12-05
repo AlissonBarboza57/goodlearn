@@ -222,6 +222,17 @@ pre.code .k{color:var(--sky)} pre.code .g{color:var(--gold-light)} pre.code .c{c
 .steps code{font-family:"JetBrains Mono";font-size:12.5px;background:var(--bg);padding:2px 6px;border-radius:6px;color:var(--gold-light)}
 footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--muted2);font-size:14px;background:var(--bg2)}
 .foot{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.foot a.foot-link{color:var(--muted);text-decoration:none;font-weight:600;padding:10px 6px;min-height:44px;display:inline-flex;align-items:center}
+.foot a.foot-link:hover{color:var(--text);text-decoration:underline}
+/* PRIVACY */
+#privacidade{background:var(--bg);border-top:1px solid var(--line-soft)}
+.privacy-card{background:var(--panel);border:1px solid var(--line-soft);border-radius:20px;padding:28px}
+.privacy-card h3{font-size:18px;margin:26px 0 8px}
+.privacy-card h3:first-of-type{margin-top:6px}
+.privacy-card p,.privacy-card li{color:var(--muted);font-size:15.5px;line-height:1.65}
+.privacy-card ul{margin:8px 0 4px;padding-left:20px;color:var(--muted);display:grid;gap:6px}
+.privacy-card a{color:var(--blue-bright);font-weight:600}
+.privacy-updated{font-family:"JetBrains Mono";font-size:12.5px;color:var(--muted2);margin-top:22px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:var(--panel3);border:1px solid var(--gold-dim);color:var(--text);border-radius:12px;padding:13px 18px;font-weight:700;font-size:14.5px;z-index:99;transition:.3s;max-width:92vw;text-align:center}
 .toast.show{transform:translateX(-50%) translateY(0)}
 /* LESSON PLAYER */
@@ -695,11 +706,58 @@ supabase.auth.<span class="g">signInWithOAuth</span>({
       </div>
     </div>
   </section>
+
+  <!-- PRIVACY POLICY -->
+  <section id="privacidade" aria-labelledby="privacidade-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">// Sua privacidade</span>
+        <h2 id="privacidade-title">Política de Privacidade</h2>
+        <p>Explicamos de forma simples quais dados a GoodLearn coleta, para que eles servem e como você pode pedir a exclusão da sua conta.</p>
+      </div>
+      <div class="privacy-card">
+        <h3>1. Quais dados coletamos</h3>
+        <p>Para você poder estudar na GoodLearn, coletamos apenas o necessário para a sua conta e para o seu progresso:</p>
+        <ul>
+          <li><strong style="color:var(--text)">Dados da conta:</strong> seu nome, seu e-mail e sua senha. A senha é guardada de forma protegida pelo sistema de login (Supabase Auth) — ela não fica visível para ninguém.</li>
+          <li><strong style="color:var(--text)">Progresso de estudos:</strong> seu XP, as aulas que você concluiu, suas conquistas e sua sequência de dias estudando (streak), além de nível e patentes na jornada.</li>
+        </ul>
+        <p>Não coletamos dados de pagamento, documentos, localização precisa ou qualquer outro dado que não seja necessário para a plataforma funcionar.</p>
+
+        <h3>2. Onde os dados ficam e para que usamos</h3>
+        <p>Seus dados ficam salvos no <strong style="color:var(--text)">Supabase</strong>, o serviço de banco de dados e login que a GoodLearn usa. Usamos esses dados <strong style="color:var(--text)">somente</strong> para:</p>
+        <ul>
+          <li>criar e manter a sua conta;</li>
+          <li>permitir que você entre na plataforma;</li>
+          <li>salvar e mostrar o seu progresso de estudos, para você continuar de onde parou em qualquer aparelho.</li>
+        </ul>
+        <p>Cada aluno só consegue ver e alterar os próprios dados, graças às regras de segurança do banco (Row Level Security).</p>
+
+        <h3>3. Login com Google</h3>
+        <p>Se você escolher entrar com o Google, usamos apenas o seu <strong style="color:var(--text)">nome e o e-mail</strong> da sua conta Google para criar ou acessar a sua conta na GoodLearn. Não acessamos seus e-mails, arquivos, contatos ou qualquer outro conteúdo da sua conta Google.</p>
+
+        <h3>4. Compartilhamento de dados</h3>
+        <p>Seus dados <strong style="color:var(--text)">não são vendidos</strong> e <strong style="color:var(--text)">não são compartilhados com terceiros</strong> para propaganda ou qualquer outra finalidade. Os dados ficam restritos à GoodLearn e aos serviços técnicos que fazem a plataforma funcionar (Supabase, para login e banco de dados, e a hospedagem do site).</p>
+
+        <h3>5. Cookies e armazenamento local</h3>
+        <p>A GoodLearn usa cookies e o armazenamento local do seu navegador <strong style="color:var(--text)">apenas</strong> para manter você conectado (sua sessão) e para guardar o seu progresso durante o uso. Não usamos cookies de propaganda nem de rastreamento de outros sites.</p>
+
+        <h3>6. Exclusão da conta e dos dados</h3>
+        <p>Você pode pedir a exclusão da sua conta e de todos os seus dados a qualquer momento. Basta enviar um e-mail para <a href="mailto:contato.goodlearn@outlook.com">contato.goodlearn@outlook.com</a> a partir do e-mail cadastrado na conta, pedindo a exclusão. Atenderemos o pedido e apagaremos seus dados da plataforma.</p>
+
+        <h3>7. Dúvidas</h3>
+        <p>Se tiver qualquer dúvida sobre esta política ou sobre os seus dados, fale com a gente pelo e-mail <a href="mailto:contato.goodlearn@outlook.com">contato.goodlearn@outlook.com</a>.</p>
+
+        <p class="privacy-updated">Última atualização: 5 de dezembro de 2026 · GoodLearn — goodlearn.is-a.dev</p>
+      </div>
+    </div>
+  </section>
 </main>
 <footer>
   <div class="wrap foot">
     <a class="logo" href="#top" style="font-size:17px"><span class="logo-mark">&lt;/&gt;</span><span>Good<em>Learn</em></span></a>
     <p>goodlearn.is-a.dev · Programação avançada, inglês dev e progresso em etapas — preto, azul e dourado.</p>
+    <a href="#privacidade" class="foot-link">Política de Privacidade</a>
     <a href="#acesso" class="pre-login" onclick="goAuth('register');return false;" style="padding:10px 6px;min-height:44px;display:inline-flex;align-items:center">Criar conta grátis ↑</a>
     <a href="#cursos" class="only-unlocked" style="padding:10px 6px;min-height:44px;align-items:center">Ir para os cursos ↑</a>
   </div>
