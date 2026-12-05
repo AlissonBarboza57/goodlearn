@@ -400,7 +400,7 @@ body.unlocked #jornada{padding-top:40px}
                 <label class="fl" for="fName">Nome completo</label>
                 <input class="fi" id="fName" type="text" autocomplete="name" placeholder="Como devemos te chamar?">
               </div>
-              <label class="fl" for="fEmail">E-mail <small>— precisa ser real, é para ele que vai o código</small></label>
+              <label class="fl" for="fEmail">E-mail <small>— precisa ser real, é para ele que vai o link de confirmação</small></label>
               <input class="fi" id="fEmail" type="email" autocomplete="email" placeholder="voce@exemplo.com" required>
               <label class="fl" for="fPass">Senha <small>— mínimo de 8 caracteres</small></label>
               <div class="pw-wrap">
@@ -415,8 +415,18 @@ body.unlocked #jornada{padding-top:40px}
             </form>
           </div>
 
-          <!-- STEP: OTP -->
+          <!-- STEP: aguardando confirmação por e-mail (link; código como alternativa) -->
           <div id="stepOtp" style="display:none">
+            <div id="linkWait" style="display:none">
+              <h3 style="font-size:21px">Quase lá — confirme pelo seu e-mail 📩</h3>
+              <p style="color:var(--muted);font-size:15px;margin-top:8px">Enviamos um e-mail de confirmação para <b style="color:var(--text)" id="linkEmail">seu e-mail</b>. Abra a mensagem da <b style="color:var(--text)">Supabase Auth</b> e clique no botão <b style="color:var(--text)">“Confirm email address”</b> — você volta para esta página já conectado(a), com a plataforma desbloqueada. Não precisa digitar código nenhum.</p>
+              <p class="hint" style="margin-top:10px">O link abre a plataforma já conectada neste aparelho. Se você abrir o link em outro aparelho ou navegador e a plataforma não desbloquear sozinha, entre com seu e-mail e senha — a conta já estará confirmada. Se o link expirar, peça um novo abaixo.</p>
+              <div class="err" id="linkErr"></div>
+              <p class="hint" style="text-align:center;margin-top:12px">Não chegou? Confira a caixa de spam ou <button type="button" class="link-btn" id="resendLinkBtn" onclick="resendCode()">Reenviar e-mail de confirmação</button></p>
+              <button type="button" class="link-btn" onclick="showOtpFallback()">O e-mail trouxe um código de 6 dígitos? Digitar o código</button><br>
+              <button type="button" class="link-btn" onclick="backToForm()" style="margin-top:6px">← Usar outro e-mail</button>
+            </div>
+            <div id="otpBlock">
             <h3 style="font-size:21px">Confira seu e-mail 📩</h3>
             <p style="color:var(--muted);font-size:15px;margin-top:8px">Enviamos um código de 6 dígitos para <b style="color:var(--text)" id="otpEmail">seu e-mail</b>. Digite abaixo para liberar sua conta. O código expira em <span class="timer" id="expTimer">10:00</span>.</p>
             <div class="otp-row" id="otpRow">
@@ -431,6 +441,7 @@ body.unlocked #jornada{padding-top:40px}
               <p style="font-size:14px;color:var(--muted)">Olá! Use este código para confirmar seu cadastro. Ele vale por 10 minutos:</p>
               <div class="code" id="demoCode">------</div>
               <p style="font-size:13px;color:var(--muted2)">Na versão real, esta mensagem chega no seu e-mail de verdade, enviada pela API do Supabase Auth.</p>
+            </div>
             </div>
           </div>
 
@@ -615,14 +626,14 @@ body.unlocked #jornada{padding-top:40px}
       <div class="sec-head">
         <span class="kicker">// Versão pública · arquitetura</span>
         <h2>Como esta versão roda de verdade: Supabase + Vercel</h2>
-        <p>Esta página é a prévia pública. A versão publicada usa o plano gratuito dos dois serviços: a Vercel hospeda o site e o Supabase cuida do login (e-mail com código + Google), do banco de dados e do progresso de cada aluno.</p>
+        <p>Esta página é a prévia pública. A versão publicada usa o plano gratuito dos dois serviços: a Vercel hospeda o site e o Supabase cuida do login (e-mail com link de confirmação + Google), do banco de dados e do progresso de cada aluno.</p>
       </div>
       <div class="stack-grid">
         <div>
           <div class="arch">
             <div class="arch-box"><h4>🌐 Vercel — o site no ar</h4><p>Hospeda o front-end em <span class="mono">goodlearn.is-a.dev</span>, com deploy automático a cada atualização do código no GitHub.</p></div>
             <div class="arch-arrow">↓ &nbsp;login, cadastros e progresso&nbsp; ↓</div>
-            <div class="arch-box"><h4>🟢 Supabase Auth — quem entra</h4><p>Provedores ativos: <b style="color:var(--text)">E-mail</b> (senha + código OTP de 6 dígitos enviado por e-mail, confirmação obrigatória ligada) e <b style="color:var(--text)">Google</b> (OAuth 2.0). Sem confirmação, a conta não acessa nada.</p></div>
+            <div class="arch-box"><h4>🟢 Supabase Auth — quem entra</h4><p>Provedores ativos: <b style="color:var(--text)">E-mail</b> (senha + link de confirmação enviado por e-mail, confirmação obrigatória ligada) e <b style="color:var(--text)">Google</b> (OAuth 2.0). Sem confirmação, a conta não acessa nada.</p></div>
             <div class="arch-arrow">↓ &nbsp;dados protegidos por usuário&nbsp; ↓</div>
             <div class="arch-box"><h4>🐘 Supabase Postgres — o banco</h4><p>Tabelas <span class="mono">profiles</span>, <span class="mono">courses</span>, <span class="mono">progress</span> e <span class="mono">achievements</span>, com Row Level Security: cada aluno só lê e altera o próprio progresso.</p></div>
           </div>
@@ -632,7 +643,7 @@ body.unlocked #jornada{padding-top:40px}
             <li><div><b>Criar as tabelas</b><span>Rodar o SQL ao lado no SQL Editor e ativar o RLS em todas as tabelas.</span></div></li>
             <li><div><b>Subir o código no GitHub e importar na Vercel</b><span>Repositório na conta <code>AlissonBarboza57</code>; conectar na Vercel e deixar o deploy automático ligado.</span></div></li>
             <li><div><b>Configurar as variáveis na Vercel</b><span><code>NEXT_PUBLIC_SUPABASE_URL</code> e <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>, copiadas de Settings → API do Supabase.</span></div></li>
-            <li><div><b>Apontar o domínio</b><span>Registrar <code>goodlearn.is-a.dev</code> no is-a.dev e apontar o DNS para a Vercel; cadastrar esse domínio como Site URL no Supabase Auth para o retorno do login com Google e do código por e-mail funcionarem.</span></div></li>
+            <li><div><b>Apontar o domínio</b><span>Registrar <code>goodlearn.is-a.dev</code> no is-a.dev e apontar o DNS para a Vercel; cadastrar esse domínio como Site URL no Supabase Auth para o retorno do login com Google e do link de confirmação por e-mail funcionarem.</span></div></li>
           </ol>
         </div>
         <div>
@@ -659,20 +670,25 @@ body.unlocked #jornada{padding-top:40px}
 <span class="k">alter table</span> progress <span class="k">enable row level security</span>;
 <span class="k">create policy</span> <span class="g">"meu progresso"</span> <span class="k">on</span> progress
   <span class="k">for all using</span> (auth.uid() = user_id);</pre>
-          <h3 style="font-size:16px;margin:22px 0 10px">Login — como o código e o Google funcionam</h3>
-          <pre class="code"><span class="c">// Cadastro: envia o código p/ o e-mail</span>
-supabase.auth.<span class="g">signUp</span>({ email, password })
-<span class="c">// → usuário digita o código recebido</span>
-supabase.auth.<span class="g">verifyOtp</span>({
-  email, token: codigo6digitos,
-  type: <span class="g">'signup'</span>
+          <h3 style="font-size:16px;margin:22px 0 10px">Login — como o link de confirmação e o Google funcionam</h3>
+          <pre class="code"><span class="c">// Cadastro: envia o link de confirmação p/ o e-mail</span>
+supabase.auth.<span class="g">signUp</span>({
+  email, password,
+  options: { emailRedirectTo:
+    <span class="g">'https://alissonbarboza57.github.io/goodlearn/'</span> }
 })
+<span class="c">// → usuário clica em "Confirm email address" no e-mail
+// → volta ao site com a sessão na URL; o cliente detecta
+//    sozinho (detectSessionInUrl) e a plataforma desbloqueia</span>
+supabase.auth.<span class="g">getSession</span>() <span class="c">// + onAuthStateChange</span>
+<span class="c">// verifyOtp (código de 6 dígitos) fica só como alternativa,
+// caso um e-mail traga código em vez de link</span>
 
 <span class="c">// Login com o Google (OAuth)</span>
 supabase.auth.<span class="g">signInWithOAuth</span>({
   provider: <span class="g">'google'</span>,
   options: { redirectTo:
-    <span class="g">'https://goodlearn.is-a.dev'</span> }
+    <span class="g">'https://alissonbarboza57.github.io/goodlearn/'</span> }
 })</pre>
           <div class="provider-note" style="margin-top:18px">Planos gratuitos: Supabase Free (PostgreSQL + Auth) e Vercel Hobby. O projeto do Supabase pausa após 7 dias sem uso no plano grátis — qualquer acesso reativa.</div>
         </div>
@@ -5010,7 +5026,7 @@ function setMode(m){
   document.getElementById('tabLogin').classList.toggle('on',m==='login');
   document.getElementById('tabRegister').classList.toggle('on',m==='register');
   document.getElementById('nameField').style.display=m==='register'?'block':'none';
-  document.getElementById('submitBtn').textContent=m==='register'?'Criar conta e receber o código':'Entrar na plataforma';
+  document.getElementById('submitBtn').textContent=m==='register'?'Criar conta e receber o link de confirmação':'Entrar na plataforma';
   document.getElementById('switchHint').innerHTML=m==='register'
     ?'Já tem conta? <button type="button" class="link-btn" onclick="setMode(\'login\')">Entrar</button>'
     :'Ainda não tem conta? <button type="button" class="link-btn" onclick="setMode(\'register\')">Criar conta grátis</button>';
@@ -5049,7 +5065,7 @@ document.getElementById('authForm').addEventListener('submit',function(ev){
   var email=document.getElementById('fEmail').value.trim();
   var pass=document.getElementById('fPass').value;
   var name=document.getElementById('fName').value.trim();
-  if(!validEmail(email)){showErr('formErr','Digite um e-mail válido — é para ele que enviamos o código de verificação. E-mails inventados não recebem o código e a conta não é liberada.');return;}
+  if(!validEmail(email)){showErr('formErr','Digite um e-mail válido — é para ele que enviamos o link de confirmação. E-mails inventados não recebem o link e a conta não é liberada.');return;}
   if(pass.length<8){showErr('formErr','A senha precisa de no mínimo 8 caracteres.');return;}
   if(mode==='register'&&name.length<2){showErr('formErr','Digite seu nome para personalizarmos sua jornada.');return;}
   pendingEmail=email;pendingName=name||email.split('@')[0];
@@ -5060,11 +5076,34 @@ document.getElementById('authForm').addEventListener('submit',function(ev){
     startOtp();
   }
 });
+/* Tela principal pós-cadastro (modo real): aguardar o clique no link do e-mail. */
+function showLinkWait(){
+  if(resendInt)clearInterval(resendInt);if(expInt)clearInterval(expInt);
+  document.getElementById('stepForm').style.display='none';
+  document.getElementById('stepSuccess').classList.remove('show');
+  document.getElementById('stepOtp').style.display='block';
+  document.getElementById('otpBlock').style.display='none';
+  document.getElementById('demoMail').classList.remove('show');
+  document.getElementById('linkWait').style.display='block';
+  document.getElementById('linkEmail').textContent=pendingEmail;
+  hideErr('linkErr');
+}
+/* Alternativa: se o e-mail trouxer um código de 6 dígitos, mostra os campos do código. */
+function showOtpFallback(){
+  document.getElementById('linkWait').style.display='none';
+  document.getElementById('otpBlock').style.display='block';
+  document.getElementById('otpEmail').textContent=pendingEmail;
+  hideErr('otpErr');
+  var f=document.querySelector('#otpRow input');if(f)f.focus();
+  startTimers();
+}
 function startOtp(){
   demoCode=String(Math.floor(100000+Math.random()*900000));
   document.getElementById('stepForm').style.display='none';
   document.getElementById('stepSuccess').classList.remove('show');
   document.getElementById('stepOtp').style.display='block';
+  document.getElementById('linkWait').style.display='none';
+  document.getElementById('otpBlock').style.display='block';
   document.getElementById('otpEmail').textContent=pendingEmail;
   document.getElementById('demoCode').textContent=demoCode.split('').join(' ');
   document.getElementById('demoMail').classList.add('show');
@@ -5301,15 +5340,15 @@ function continueStudy(){
   else{openCourse('logica');}
 }
 /* ============ SUPABASE REAL (opcional) ============
-   Para ativar o login de verdade (e-mail real com código, Google e
-   progresso salvo no banco), crie o projeto gratuito no Supabase,
+   Para ativar o login de verdade (e-mail real com link de confirmação,
+   Google e progresso salvo no banco), crie o projeto gratuito no Supabase,
    rode o SQL da seção "Supabase + Vercel" desta página e cole aqui a
    URL e a chave pública (anon key) do projeto. Sem isso, a página
    roda no modo demonstração, com o código simulado na tela. */
 var SUPABASE_URL="https://jdkbivumuiqzsnymzjqn.supabase.co";
 var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impka2JpdnVtdWlxenNueW16anFuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjI2ODIsImV4cCI6MjExMjAzODY4Mn0.pR8yoUU2YL7bVmoQ6WyKVYhMcd1EhjpDTt-CPCbDpBw";
 var sb=null;
-try{ if(SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabase){ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY); } }catch(e){ sb=null; }
+try{ if(SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabase){ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}}); } }catch(e){ sb=null; }
 function syncProgressToSupabase(slug){
   if(!sb||!state.userId)return;
   try{
@@ -5333,34 +5372,29 @@ function loadProgressFromSupabase(){
 }
 if(sb){
   var banner=document.getElementById('authCard').querySelector('p');
-  if(banner)banner.textContent='Acesso seguro ativo · Supabase Auth (e-mail com código + Google)';
+  if(banner)banner.textContent='Acesso seguro ativo · Supabase Auth (confirmação por link no e-mail + Google)';
   var note=document.querySelector('.provider-note');
-  if(note)note.innerHTML='Modo real ativo: o código de verificação é enviado pela <b>API do Supabase Auth</b> para o seu e-mail de verdade, e o progresso é salvo no <b>PostgreSQL</b> da sua conta, protegido por Row Level Security.';
+  if(note)note.innerHTML='Modo real ativo: ao criar a conta, você recebe um <b>e-mail de confirmação da API do Supabase Auth</b> — é só clicar no link da mensagem para confirmar e entrar, sem digitar código. O progresso é salvo no <b>PostgreSQL</b> da sua conta, protegido por Row Level Security.';
   document.getElementById('authForm').addEventListener('submit',function(ev){
     ev.stopImmediatePropagation();ev.preventDefault();hideErr('formErr');
     var email=document.getElementById('fEmail').value.trim();
     var pass=document.getElementById('fPass').value;
     var name=document.getElementById('fName').value.trim();
-    if(!validEmail(email)){showErr('formErr','Digite um e-mail válido — é para ele que enviamos o código de verificação.');return;}
+    if(!validEmail(email)){showErr('formErr','Digite um e-mail válido — é para ele que enviamos o link de confirmação.');return;}
     if(pass.length<8){showErr('formErr','A senha precisa de no mínimo 8 caracteres.');return;}
     if(mode==='register'&&name.length<2){showErr('formErr','Digite seu nome para personalizarmos sua jornada.');return;}
     pendingEmail=email;pendingName=name||email.split('@')[0];
     if(mode==='register'){
-      sb.auth.signUp({email:email,password:pass,options:{data:{name:pendingName}}}).then(function(res){
+      sb.auth.signUp({email:email,password:pass,options:{data:{name:pendingName},emailRedirectTo:'https://alissonbarboza57.github.io/goodlearn/'}}).then(function(res){
         if(res.error){showErr('formErr','Não foi possível criar a conta: '+res.error.message);return;}
-        document.getElementById('stepForm').style.display='none';
-        document.getElementById('stepOtp').style.display='block';
-        document.getElementById('otpEmail').textContent=pendingEmail;
-        document.getElementById('demoMail').classList.remove('show');
-        document.querySelectorAll('#otpRow input').forEach(function(i){i.value='';});
-        startTimers();toast('Código enviado para '+pendingEmail+' — confira sua caixa de entrada.');
+        if(res.data&&res.data.session){handleSbSession(res.data.session,'Conta criada e confirmada. Bem-vindo(a), '+pendingName+'!');return;}
+        showLinkWait();
+        toast('E-mail de confirmação enviado para '+pendingEmail+' — clique no link da mensagem para entrar.');
       });
     }else{
       sb.auth.signInWithPassword({email:email,password:pass}).then(function(res){
         if(res.error){showErr('formErr','Não foi possível entrar: '+res.error.message);return;}
-        state.userId=res.data.user.id;
-        loadProgressFromSupabase();
-        loginSuccess('Login confirmado para '+email+'. Bom estudo, '+pendingName+'!');
+        handleSbSession(res.data.session,'Login confirmado para '+email+'. Bom estudo, '+pendingName+'!');
       });
     }
   },true);
@@ -5371,28 +5405,90 @@ if(sb){
     sb.auth.verifyOtp({email:pendingEmail,token:typed,type:'signup'}).then(function(res){
       if(res.error){showErr('otpErr','Código incorreto ou expirado. Confira o e-mail mais recente e tente de novo.');return;}
       clearInterval(resendInt);clearInterval(expInt);
-      state.userId=res.data.user?res.data.user.id:null;
-      loadProgressFromSupabase();
-      loginSuccess('E-mail '+pendingEmail+' verificado com sucesso. Conta criada, '+pendingName+'!');
+      if(res.data&&res.data.session){handleSbSession(res.data.session,'E-mail '+pendingEmail+' verificado com sucesso. Conta criada, '+pendingName+'!');}
+      else{state.userId=res.data.user?res.data.user.id:null;loadProgressFromSupabase();loginSuccess('E-mail '+pendingEmail+' verificado com sucesso. Conta criada, '+pendingName+'!');}
     });
   };
   resendCode=function(){
-    sb.auth.resend({type:'signup',email:pendingEmail}).then(function(res){
+    sb.auth.resend({type:'signup',email:pendingEmail,options:{emailRedirectTo:'https://alissonbarboza57.github.io/goodlearn/'}}).then(function(res){
       if(res.error){toast('Não foi possível reenviar agora. Aguarde um pouco e tente de novo.');return;}
-      startTimers();toast('Novo código enviado para '+pendingEmail);
+      if(document.getElementById('otpBlock').style.display!=='none')startTimers();
+      toast('Novo e-mail de confirmação enviado para '+pendingEmail+' — clique no link da mensagem.');
     });
   };
   googleLogin=function(){
-    sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:'https://goodlearn.is-a.dev'}});
+    sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:'https://alissonbarboza57.github.io/goodlearn/'}});
   };
-  sb.auth.getSession().then(function(res){
-    if(res.data&&res.data.session){
-      var u=res.data.session.user;
-      state.userId=u.id;pendingEmail=u.email||'';pendingName=(u.user_metadata&&u.user_metadata.name)||(pendingEmail.split('@')[0]||'Aluno');
-      loadProgressFromSupabase();
-      loginSuccess('Sessão restaurada. Bom estudo, '+pendingName+'!');
+  /* ===== Sessão e retorno do link de confirmação =====
+     Quem clica em "Confirm email address" no e-mail volta para
+     https://alissonbarboza57.github.io/goodlearn/ com a sessão na URL:
+     - tokens no #hash -> o supabase-js lê sozinho (detectSessionInUrl);
+     - ?code= (fluxo PKCE) -> troca manual por sessão abaixo;
+     - ?token_hash=&type= -> verifyOtp manual abaixo (funciona em qualquer navegador).
+     Nos três casos a pessoa cai logada, sem tela de código e sem 404. */
+  var sbSessionHandled=false;
+  function handleSbSession(session,msg){
+    if(!session||!session.user)return;
+    var u=session.user;
+    if(sbSessionHandled&&state.userId===u.id&&isUnlocked())return;
+    sbSessionHandled=true;
+    state.userId=u.id;
+    if(u.email)pendingEmail=u.email;
+    pendingName=(u.user_metadata&&u.user_metadata.name)||pendingName||(pendingEmail.split('@')[0]||'Aluno');
+    loadProgressFromSupabase();
+    loginSuccess(msg||('Sessão restaurada. Bom estudo, '+pendingName+'!'));
+  }
+  function cleanAuthUrl(){
+    try{
+      var url=new URL(window.location.href);
+      ['code','token_hash','type','error','error_code','error_description','access_token','refresh_token'].forEach(function(k){url.searchParams.delete(k);});
+      /* Só limpa o #hash se ele trouxer tokens/erro de autenticação (âncoras normais como #cursos ficam). */
+      if(/access_token|refresh_token|error/.test(url.hash))url.hash='';
+      window.history.replaceState({},document.title,url.pathname+url.search+url.hash);
+    }catch(e){}
+  }
+  (function handleAuthReturn(){
+    var q;
+    try{q=new URLSearchParams(window.location.search);}catch(e){q=null;}
+    var err=q&&(q.get('error_description')||q.get('error'));
+    if(!err&&window.location.hash){
+      var h=new URLSearchParams(window.location.hash.slice(1));
+      err=h.get('error_description')||h.get('error');
+    }
+    if(err){
+      cleanAuthUrl();
+      toast('Esse link de confirmação não vale mais (expirou ou já foi usado). Entre com e-mail e senha ou crie a conta de novo para receber um link novo.');
+      return;
+    }
+    var tokenHash=q&&q.get('token_hash');
+    if(tokenHash){
+      sb.auth.verifyOtp({token_hash:tokenHash,type:q.get('type')||'signup'}).then(function(res){
+        cleanAuthUrl();
+        if(res.error){toast('Esse link de confirmação expirou ou já foi usado. Entre com e-mail e senha ou peça um novo e-mail de confirmação.');return;}
+        handleSbSession(res.data.session,'E-mail confirmado! Conta liberada — bom estudo, '+pendingName+'!');
+      });
+      return;
+    }
+    var code=q&&q.get('code');
+    if(code){
+      sb.auth.exchangeCodeForSession(code).then(function(res){
+        cleanAuthUrl();
+        if(!res.error)handleSbSession(res.data.session,'E-mail confirmado! Conta liberada — bom estudo, '+pendingName+'!');
+      });
+      return;
+    }
+    sb.auth.getSession().then(function(res){
+      if(res.data&&res.data.session){cleanAuthUrl();handleSbSession(res.data.session);}
+    });
+  })();
+  sb.auth.onAuthStateChange(function(event,session){
+    if(session&&(event==='SIGNED_IN'||event==='INITIAL_SESSION')){
+      cleanAuthUrl();
+      handleSbSession(session,event==='SIGNED_IN'?'E-mail confirmado! Bom estudo, '+pendingName+'!':undefined);
     }
   });
+  var baseLogout=logout;
+  logout=function(){sbSessionHandled=false;try{sb.auth.signOut();}catch(e){}baseLogout();};
 }
 renderCourses();updateContinue();
 </script>
