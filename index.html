@@ -5014,7 +5014,7 @@ function renderQuiz(){
         else{b.classList.add('wrong');opts.children[shuffled.right].classList.add('right');fb.style.color='#FECACA';fb.textContent='✗ Não foi dessa vez. '+q.fb;}
         fb.classList.add('show');
         document.getElementById('quizScore').textContent=state.quizRight+' / '+QUIZ.length;
-        if(state.quizRight===QUIZ.length){toast('★ Conquista desbloqueada: Leitor de Código!');state.badges++;renderDash();}
+        if(state.quizRight===QUIZ.length){toast('★ Conquista desbloqueada: Leitor de Código!');state.badges++;renderDash();if(typeof syncProfileOnly==='function')syncProfileOnly();}
       };
       opts.appendChild(b);
     });
@@ -5354,12 +5354,148 @@ var SUPABASE_URL="https://jdkbivumuiqzsnymzjqn.supabase.co";
 var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impka2JpdnVtdWlxenNueW16anFuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjI2ODIsImV4cCI6MjExMjAzODY4Mn0.pR8yoUU2YL7bVmoQ6WyKVYhMcd1EhjpDTt-CPCbDpBw";
 var sb=null;
 try{ if(SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabase){ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}}); } }catch(e){ sb=null; }
+/* ============ PERSISTÊNCIA POR CONTA (Supabase) ============
+   Regras do round-trip que esta camada garante:
+   1) Nenhuma escrita acontece antes de a linha do usuário existir em
+      profiles (ensureProfile com ignoreDuplicates: cria se faltar,
+      nunca sobrescreve o que já está salvo).
+   2) As escritas são serializadas numa fila (sbQueue): nada de
+      upserts soltos "fire-and-forget" disputando entre si.
+   3) Nada é gravado antes de a carga inicial da conta terminar com
+      sucesso (sbProgressUser === userId). Se a carga falhar, o estado
+      zerado NÃO é enviado ao banco — o progresso salvo fica intacto
+      e a carga é tentada de novo no próximo sync/login.
+   4) O logout só chama signOut() depois de a fila de gravações
+      terminar (ver o logout no bloco do Supabase): sair da conta
+      nunca apaga nem perde o que foi estudado. */
+var sbWriteChain=Promise.resolve();
+function sbQueue(job){
+  var p=sbWriteChain.then(job,job);
+  sbWriteChain=p.then(function(){},function(){});
+  return p;
+}
+function sbResult(res){return !!res&&!res.error;}
+function ensureProfile(){
+  if(!sb||!state.userId)return Promise.resolve(false);
+  var uid=state.userId;
+  return Promise.resolve(sb.from('profiles').upsert(
+    {id:uid,name:(typeof pendingName!=='undefined'&&pendingName)?pendingName:null,xp:state.xp||0,level:state.level||1,streak:state.streak||0},
+    {onConflict:'id',ignoreDuplicates:true}
+  )).then(sbResult,function(){return false;});
+}
+function saveProfileToSupabase(){
+  if(!sb||!state.userId||sbProgressUser!==state.userId)return Promise.resolve(false);
+  var uid=state.userId;
+  return Promise.resolve(sb.from('profiles').upsert(
+    {id:uid,name:(typeof pendingName!=='undefined'&&pendingName)?pendingName:null,xp:state.xp,level:state.level,streak:state.streak},
+    {onConflict:'id'}
+  )).then(sbResult,function(){return false;});
+}
+function writeProgressRow(slug){
+  if(!sb||!state.userId||sbProgressUser!==state.userId)return Promise.resolve(false);
+  var uid=state.userId;
+  var total=lessonsOf(slug).length;
+  var n=doneCount(slug);
+  return Promise.resolve(sb.from('progress').upsert(
+    {user_id:uid,course_slug:slug,lessons_done:n,completed:total>0&&n>=total},
+    {onConflict:'user_id,course_slug'}
+  )).then(sbResult,function(){return false;});
+}
+/* Conquistas: uma linha por conquista em achievements. A leitura usa
+   só a contagem de linhas; na escrita, tenta gravar a chave da
+   conquista na coluna que a tabela tiver (badge, achievement,
+   badge_key, name ou slug) e, se a tabela não tiver coluna de chave,
+   grava linhas só com user_id — a contagem é o que a leitura usa. */
+var BADGE_KEYS=['primeiro-codigo','streak-7-dias','cacador-de-bugs','mestre-da-logica','arquiteto-de-apis','primeiro-deploy'];
+var sbAchCol=undefined; /* undefined = ainda não detectada; null = tabela sem coluna de chave */
+var sbAchCount=0;       /* linhas de achievements que já existem no banco p/ este usuário */
+var sbAchLoaded=false;  /* true quando a leitura de achievements da carga funcionou */
+function sbInsertAchievement(uid,key){
+  function bare(){
+    return Promise.resolve(sb.from('achievements').insert({user_id:uid})).then(sbResult,function(){return false;});
+  }
+  if(sbAchCol===null)return bare();
+  var cols=sbAchCol?[sbAchCol]:['badge','achievement','badge_key','name','slug'];
+  function attempt(i){
+    if(i>=cols.length){sbAchCol=null;return bare();}
+    var payload={user_id:uid};payload[cols[i]]=key;
+    return Promise.resolve(sb.from('achievements').insert(payload)).then(function(res){
+      if(!res.error){sbAchCol=cols[i];return true;}
+      var msg=((res.error.message||'')+' '+(res.error.details||'')).toLowerCase();
+      if(msg.indexOf('column')>-1||msg.indexOf('schema cache')>-1||msg.indexOf('could not find')>-1)return attempt(i+1);
+      return true; /* duplicada ou já existente: a linha conta como gravada */
+    },function(){return attempt(i+1);});
+  }
+  return attempt(0);
+}
+function syncAchievementsToSupabase(){
+  if(!sb||!state.userId||sbProgressUser!==state.userId||!sbAchLoaded)return Promise.resolve(false);
+  var uid=state.userId;
+  var want=Math.min(BADGE_KEYS.length,state.badges||0);
+  if(want<=sbAchCount)return Promise.resolve(true);
+  var chain=Promise.resolve(true);
+  for(var i=sbAchCount;i<want;i++){
+    (function(key){
+      chain=chain.then(function(){
+        return sbInsertAchievement(uid,key).then(function(ok){if(ok)sbAchCount++;return ok;});
+      });
+    })(BADGE_KEYS[i]);
+  }
+  return chain;
+}
+/* Chamado ao concluir uma aula: grava a linha do curso em progress,
+   o perfil (XP/nível/streak) e as conquistas — sempre depois de a
+   carga da conta e com o perfil garantido. */
 function syncProgressToSupabase(slug){
-  if(!sb||!state.userId)return;
-  try{
-    sb.from('progress').upsert({user_id:state.userId,course_slug:slug,lessons_done:doneCount(slug),completed:doneCount(slug)>=lessonsOf(slug).length}).then(function(){});
-    sb.from('profiles').upsert({id:state.userId,name:(typeof pendingName!=='undefined'?pendingName:null),xp:state.xp,level:state.level,streak:state.streak}).then(function(){});
-  }catch(e){}
+  if(!sb||!state.userId||!state.realAccount)return;
+  var uid=state.userId;
+  sbQueue(function(){
+    return loadProgressFromSupabase().then(function(){
+      if(state.userId!==uid||sbProgressUser!==uid)return false;
+      return ensureProfile().then(function(){
+        var p=slug?writeProgressRow(slug):Promise.resolve(true);
+        return p.then(function(){return saveProfileToSupabase();}).then(function(){return syncAchievementsToSupabase();});
+      });
+    });
+  });
+}
+/* Chamado em TODA mudança de XP/nível/conquista fora da conclusão de
+   aula (quiz da aula, quiz de inglês, certificado, missão, nível):
+   sem isso, esse XP só existia em memória e sumia no próximo login. */
+function syncProfileOnly(){
+  if(!sb||!state.userId||!state.realAccount)return;
+  var uid=state.userId;
+  sbQueue(function(){
+    return loadProgressFromSupabase().then(function(){
+      if(state.userId!==uid||sbProgressUser!==uid)return false;
+      state.stagesDone=stagesDoneForXp(state.xp);renderStages();
+      return ensureProfile().then(function(){
+        return saveProfileToSupabase().then(function(){return syncAchievementsToSupabase();});
+      });
+    });
+  });
+}
+/* Grava TUDO (todos os cursos com progresso + perfil + conquistas) e
+   devolve a promessa da gravação — o logout aguarda essa promessa
+   antes de encerrar a sessão. */
+function syncAllProgressToSupabase(){
+  if(!sb||!state.userId)return Promise.resolve(false);
+  var uid=state.userId;
+  return sbQueue(function(){
+    return loadProgressFromSupabase().then(function(){
+      if(state.userId!==uid||sbProgressUser!==uid)return false;
+      return ensureProfile().then(function(){
+        var slugs={};
+        Object.keys(state.done||{}).forEach(function(k){slugs[k]=true;});
+        Object.keys(state.progress||{}).forEach(function(k){slugs[k]=true;});
+        var chain=Promise.resolve(true);
+        Object.keys(slugs).forEach(function(slug){
+          chain=chain.then(function(){return writeProgressRow(slug);});
+        });
+        return chain.then(function(){return saveProfileToSupabase();}).then(function(){return syncAchievementsToSupabase();});
+      });
+    });
+  });
 }
 /* ===== Confirmação de e-mail é OBRIGATÓRIA =====
    Sem email_confirmed_at no usuário, nenhuma sessão libera a plataforma:
@@ -5382,7 +5518,9 @@ function blockUnconfirmed(u){
    sem nenhuma linha no banco, fica no zero: 0 XP, nível 1, 0 aulas,
    0 dias de sequência, nenhuma conquista e nenhuma etapa concluída —
    e esse estado zerado é o que é gravado no perfil. */
-var sbProgressUser=null;
+var sbProgressUser=null;  /* userId cuja carga terminou OK — só então gravar é seguro */
+var sbLoadingUser=null;   /* userId com carga em andamento */
+var sbLoadPromise=null;   /* promessa da carga em andamento */
 function stagesDoneForXp(xp){var th=[500,1500,3000,5000,7500,10000],n=0;th.forEach(function(t){if(xp>=t)n++;});return Math.min(n,STAGES.length-1);}
 function resetRealState(){
   state.xp=0;state.level=1;state.lessons=0;state.streak=0;state.badges=0;state.quizRight=0;
@@ -5391,46 +5529,79 @@ function resetRealState(){
   renderDash();renderStages();renderCourses();updateContinue();
 }
 function loadProgressFromSupabase(){
-  if(!sb||!state.userId)return;
-  if(sbProgressUser===state.userId)return;
-  sbProgressUser=state.userId;
+  if(!sb||!state.userId)return Promise.resolve(false);
+  var uid=state.userId;
+  if(sbProgressUser===uid)return Promise.resolve(true);
+  if(sbLoadingUser===uid&&sbLoadPromise)return sbLoadPromise;
+  sbLoadingUser=uid;
   state.realAccount=true;
+  sbAchCount=0;sbAchLoaded=false;
   resetRealState();
-  sb.from('profiles').select('*').eq('id',state.userId).then(function(res){
-    if(res.error)return;
-    var row=res.data&&res.data[0];
+  /* 1) Garante a linha em profiles ANTES de ler/gravar progress e
+     achievements (as chaves estrangeiras dependem dela). Conta nova:
+     a linha nasce zerada — nenhum dado demo/local entra na conta.
+     2) Lê profiles + progress + achievements DESTE user_id e aplica
+     tudo de uma vez no estado. Se qualquer leitura essencial falhar,
+     a carga NÃO é marcada como concluída: nada é gravado por cima
+     do que está no banco e a próxima tentativa recarrega. */
+  sbLoadPromise=ensureProfile().then(function(){
+    return Promise.all([
+      Promise.resolve(sb.from('profiles').select('*').eq('id',uid)),
+      Promise.resolve(sb.from('progress').select('*').eq('user_id',uid)),
+      Promise.resolve(sb.from('achievements').select('*').eq('user_id',uid))
+    ]);
+  }).then(function(results){
+    if(state.userId!==uid)return false; /* a conta mudou no meio da carga */
+    var pRes=results[0],gRes=results[1],aRes=results[2];
+    if(!pRes||pRes.error||!gRes||gRes.error){
+      sbLoadingUser=null;sbLoadPromise=null;
+      return false;
+    }
+    var row=pRes.data&&pRes.data[0];
     if(row){
       if(typeof row.xp==='number')state.xp=row.xp;
       if(typeof row.level==='number'&&row.level>0)state.level=row.level;
       if(typeof row.streak==='number')state.streak=row.streak;
-      state.stagesDone=stagesDoneForXp(state.xp);
       if(row.name){pendingName=row.name;document.getElementById('dashName').textContent=pendingName.charAt(0).toUpperCase()+pendingName.slice(1);document.getElementById('dashAvatar').textContent=(pendingName.charAt(0)||'A').toUpperCase();}
-    }else{
-      /* Conta nova: grava o perfil zerado em vez de herdar qualquer dado local. */
-      try{sb.from('profiles').upsert({id:state.userId,name:pendingName||null,xp:0,level:1,streak:0}).then(function(){});}catch(e){}
     }
-    renderDash();renderStages();
-  });
-  sb.from('progress').select('*').eq('user_id',state.userId).then(function(res){
-    if(res.error||!res.data)return;
+    state.stagesDone=stagesDoneForXp(state.xp);
     var total=0;
-    res.data.forEach(function(row){
-      var L=lessonsOf(row.course_slug);if(!L.length)return;
-      if(!state.done[row.course_slug])state.done[row.course_slug]=[];
-      var n=Math.min(row.lessons_done||0,L.length);
-      for(var i=0;i<n;i++)state.done[row.course_slug][i]=true;
-      state.progress[row.course_slug]=doneCount(row.course_slug);
-      if(row.completed||n>=L.length)state.certs[row.course_slug]=true;
-      total+=state.progress[row.course_slug];
+    (gRes.data||[]).forEach(function(r){
+      var L=lessonsOf(r.course_slug);if(!L.length)return;
+      if(!state.done[r.course_slug])state.done[r.course_slug]=[];
+      var n=Math.min(r.lessons_done||0,L.length);
+      for(var i=0;i<n;i++)state.done[r.course_slug][i]=true;
+      state.progress[r.course_slug]=doneCount(r.course_slug);
+      if(r.completed||n>=L.length)state.certs[r.course_slug]=true;
+      total+=state.progress[r.course_slug];
     });
     state.lessons=total;
-    renderDash();renderCourses();updateContinue();
+    /* Última aula aberta: retoma o "continue de onde parou" pelo
+       primeiro curso com aulas concluídas e ainda não terminado. */
+    if(!state.last){
+      for(var ci=0;ci<COURSES.length;ci++){
+        var cSlug=COURSES[ci].slug;
+        if(state.progress[cSlug]>0&&state.progress[cSlug]<lessonsOf(cSlug).length){state.last={slug:cSlug,idx:firstIncomplete(cSlug)};break;}
+      }
+    }
+    if(aRes&&!aRes.error&&aRes.data){
+      sbAchLoaded=true;
+      sbAchCount=aRes.data.length;
+      state.badges=Math.min(6,aRes.data.length);
+      if(aRes.data.length){
+        var r0=aRes.data[0];
+        ['badge','achievement','badge_key','name','slug'].forEach(function(c){if(sbAchCol===undefined&&r0&&r0[c]!=null)sbAchCol=c;});
+      }
+    }
+    sbProgressUser=uid;
+    sbLoadingUser=null;
+    renderDash();renderStages();renderCourses();updateContinue();
+    return true;
+  },function(){
+    if(sbLoadingUser===uid){sbLoadingUser=null;sbLoadPromise=null;}
+    return false;
   });
-  sb.from('achievements').select('*').eq('user_id',state.userId).then(function(res){
-    if(res.error||!res.data)return;
-    state.badges=Math.min(6,res.data.length);
-    renderDash();
-  });
+  return sbLoadPromise;
 }
 if(sb){
   var banner=document.getElementById('authCard').querySelector('p');
@@ -5478,7 +5649,7 @@ if(sb){
       if(res.error){showErr('otpErr','Código incorreto ou expirado. Confira o e-mail mais recente e tente de novo.');return;}
       clearInterval(resendInt);clearInterval(expInt);
       if(res.data&&res.data.session){handleSbSession(res.data.session,'E-mail '+pendingEmail+' verificado com sucesso. Conta criada, '+pendingName+'!');}
-      else if(res.data&&res.data.user){/* O próprio verifyOtp já é a confirmação do e-mail. */state.userId=res.data.user.id;loadProgressFromSupabase();loginSuccess('E-mail '+pendingEmail+' verificado com sucesso. Conta criada, '+pendingName+'!');}
+      else if(res.data&&res.data.user){/* O próprio verifyOtp já é a confirmação do e-mail. */state.userId=res.data.user.id;sbSessionHandled=true;loadProgressFromSupabase().then(function(){loginSuccess('E-mail '+pendingEmail+' verificado com sucesso. Conta criada, '+pendingName+'!');});}
       else{showErr('otpErr','Não foi possível confirmar agora. Use o link do e-mail de confirmação para entrar.');}
     });
   };
@@ -5511,8 +5682,13 @@ if(sb){
     state.userId=u.id;
     if(u.email)pendingEmail=u.email;
     pendingName=(u.user_metadata&&u.user_metadata.name)||pendingName||(pendingEmail.split('@')[0]||'Aluno');
-    loadProgressFromSupabase();
-    loginSuccess(msg||('Sessão restaurada. Bom estudo, '+pendingName+'!'));
+    /* Só desbloqueia DEPOIS de o progresso desta conta voltar do
+       banco: o painel já abre com o XP, as aulas e as conquistas
+       salvos — nunca com o estado zerado nem com dados de outra conta. */
+    loadProgressFromSupabase().then(function(){
+      if(state.userId!==u.id)return;
+      loginSuccess(msg||('Sessão restaurada. Bom estudo, '+pendingName+'!'));
+    });
   }
   function cleanAuthUrl(){
     try{
@@ -5563,8 +5739,35 @@ if(sb){
       handleSbSession(session,event==='SIGNED_IN'?'E-mail confirmado! Bom estudo, '+pendingName+'!':undefined);
     }
   });
+  /* TODA mudança de XP passa a sincronizar o perfil no banco:
+     addXp (aula concluída, quiz de inglês) e bonusXp (quiz da aula,
+     certificado, missão da semana) eram os pontos onde o progresso
+     só mudava em memória e se perdia no logout. No modo demonstração
+     (sem sessão real) o syncProfileOnly não faz nada. */
+  var baseAddXp=addXp;
+  addXp=function(amount,label){baseAddXp(amount,label);syncProfileOnly();};
+  var baseBonusXp=bonusXp;
+  bonusXp=function(n){baseBonusXp(n);syncProfileOnly();};
   var baseLogout=logout;
-  logout=function(){sbSessionHandled=false;sbProgressUser=null;state.realAccount=false;try{sb.auth.signOut();}catch(e){}baseLogout();};
+  logout=function(){
+    var finish=function(){
+      sbSessionHandled=false;sbProgressUser=null;sbLoadingUser=null;sbLoadPromise=null;
+      sbAchCount=0;sbAchLoaded=false;sbAchCol=undefined;
+      state.realAccount=false;
+      try{sb.auth.signOut();}catch(e){}
+      baseLogout();
+    };
+    if(!state.userId||!state.realAccount){finish();return;}
+    /* Antes de sair: grava tudo o que falta (progress + perfil +
+       conquistas) e SÓ encerra a sessão quando a gravação termina.
+       O signOut invalida o token — qualquer upsert ainda em voo
+       seria rejeitado pelo RLS e a última aula se perderia. O limite
+       de 2,5s evita travar a saída se a rede cair; as linhas já
+       salvas no banco nunca são apagadas pelo logout. */
+    var flushed=syncAllProgressToSupabase();
+    var timeout=new Promise(function(res){setTimeout(res,2500);});
+    Promise.race([flushed,timeout]).then(finish,finish);
+  };
 }
 renderCourses();updateContinue();
 </script>
