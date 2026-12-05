@@ -5501,6 +5501,7 @@ function blockUnconfirmed(u){
   try{sb.auth.signOut();}catch(e){}
   state.userId=null;state.user=null;state.realAccount=false;
   if(typeof sbSessionHandled!=='undefined')sbSessionHandled=false;
+  if(typeof sbStateUser!=='undefined')sbStateUser=null;
   lockPlatform();
   showLinkWait();
   showErr('linkErr',UNCONFIRMED_MSG);
@@ -5515,6 +5516,7 @@ function blockUnconfirmed(u){
 var sbProgressUser=null;  /* userId cuja carga terminou OK — só então gravar é seguro */
 var sbLoadingUser=null;   /* userId com carga em andamento */
 var sbLoadPromise=null;   /* promessa da carga em andamento */
+var sbStateUser=null;     /* userId dono do estado local atual: o reset só acontece na troca de conta */
 function stagesDoneForXp(xp){var th=[500,1500,3000,5000,7500,10000],n=0;th.forEach(function(t){if(xp>=t)n++;});return Math.min(n,STAGES.length-1);}
 function resetRealState(){
   state.xp=0;state.level=1;state.lessons=0;state.streak=0;state.badges=0;state.quizRight=0;
@@ -5530,7 +5532,15 @@ function loadProgressFromSupabase(){
   sbLoadingUser=uid;
   state.realAccount=true;
   sbAchCount=0;sbAchLoaded=false;
-  resetRealState();
+  /* O reset acontece UMA vez por sessão de conta (primeiro login ou
+     troca de usuário): é ele que impede o progresso demo de entrar
+     numa conta real. Nas RETENTATIVAS de carga da mesma conta, NÃO
+     se zera nada — a carga funde o banco com o estado local (ver a
+     aplicação das linhas abaixo). Antes, toda retentativa chamava
+     resetRealState() e apagava a aula recém-concluída e o XP recém-
+     ganho ANTES de gravar, devolvendo os valores antigos ao banco:
+     era isso que travava o XP e o avanço das aulas. */
+  if(sbStateUser!==uid){sbStateUser=uid;resetRealState();}
   /* 1) Garante a linha em profiles ANTES de ler/gravar progress e
      achievements (as chaves estrangeiras dependem dela). Conta nova:
      a linha nasce zerada — nenhum dado demo/local entra na conta.
@@ -5553,9 +5563,13 @@ function loadProgressFromSupabase(){
     }
     var row=pRes.data&&pRes.data[0];
     if(row){
-      if(typeof row.xp==='number')state.xp=row.xp;
-      if(typeof row.level==='number'&&row.level>0)state.level=row.level;
-      if(typeof row.streak==='number')state.streak=row.streak;
+      /* Fusão, nunca regressão: numa retentativa de carga, o estado
+         local pode já ter XP/nível maiores que os do banco (aulas
+         feitas nesta sessão antes de a carga dar certo). Vale o
+         MAIOR dos dois — a carga nunca faz o aluno andar para trás. */
+      if(typeof row.xp==='number')state.xp=Math.max(state.xp,row.xp);
+      if(typeof row.level==='number'&&row.level>0)state.level=Math.max(state.level,row.level);
+      if(typeof row.streak==='number')state.streak=Math.max(state.streak,row.streak);
       if(row.name){pendingName=row.name;document.getElementById('dashName').textContent=pendingName.charAt(0).toUpperCase()+pendingName.slice(1);document.getElementById('dashAvatar').textContent=(pendingName.charAt(0)||'A').toUpperCase();}
     }
     state.stagesDone=stagesDoneForXp(state.xp);
@@ -5569,6 +5583,11 @@ function loadProgressFromSupabase(){
       if(r.completed||n>=L.length)state.certs[r.course_slug]=true;
       total+=state.progress[r.course_slug];
     });
+    /* Total de aulas concluídas = soma de TODAS as marcadas no estado
+       (as que vieram do banco + as feitas nesta sessão antes de a
+       carga dar certo — a fusão das linhas acima é uma união, então
+       nenhuma conclusão local se perde na retentativa). */
+    total=0;Object.keys(state.done).forEach(function(k){total+=doneCount(k);});
     state.lessons=total;
     /* Última aula aberta: retoma o "continue de onde parou" pelo
        primeiro curso com aulas concluídas e ainda não terminado. */
@@ -5581,7 +5600,7 @@ function loadProgressFromSupabase(){
     if(aRes&&!aRes.error&&aRes.data){
       sbAchLoaded=true;
       sbAchCount=aRes.data.length;
-      state.badges=Math.min(6,aRes.data.length);
+      state.badges=Math.max(state.badges,Math.min(6,aRes.data.length));
       if(aRes.data.length){
         var r0=aRes.data[0];
         ['badge','achievement','badge_key','name','slug'].forEach(function(c){if(sbAchCol===undefined&&r0&&r0[c]!=null)sbAchCol=c;});
@@ -5745,7 +5764,7 @@ if(sb){
   var baseLogout=logout;
   logout=function(){
     var finish=function(){
-      sbSessionHandled=false;sbProgressUser=null;sbLoadingUser=null;sbLoadPromise=null;
+      sbSessionHandled=false;sbProgressUser=null;sbLoadingUser=null;sbLoadPromise=null;sbStateUser=null;
       sbAchCount=0;sbAchLoaded=false;sbAchCol=undefined;
       state.realAccount=false;
       try{sb.auth.signOut();}catch(e){}
