@@ -631,82 +631,6 @@ body.unlocked #jornada{padding-top:40px}
     </div>
   </section>
 
-  <!-- STACK -->
-  <section id="stack" class="gated">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="kicker">// Versão pública · arquitetura</span>
-        <h2>Como esta versão roda de verdade: Supabase + Vercel</h2>
-        <p>Esta página é a prévia pública. A versão publicada usa o plano gratuito dos dois serviços: a Vercel hospeda o site e o Supabase cuida do login (e-mail com link de confirmação + Google), do banco de dados e do progresso de cada aluno.</p>
-      </div>
-      <div class="stack-grid">
-        <div>
-          <div class="arch">
-            <div class="arch-box"><h4>🌐 Vercel — o site no ar</h4><p>Hospeda o front-end em <span class="mono">goodlearn.is-a.dev</span>, com deploy automático a cada atualização do código no GitHub.</p></div>
-            <div class="arch-arrow">↓ &nbsp;login, cadastros e progresso&nbsp; ↓</div>
-            <div class="arch-box"><h4>🟢 Supabase Auth — quem entra</h4><p>Provedores ativos: <b style="color:var(--text)">E-mail</b> (senha + link de confirmação enviado por e-mail, confirmação obrigatória ligada) e <b style="color:var(--text)">Google</b> (OAuth 2.0). Sem confirmação, a conta não acessa nada.</p></div>
-            <div class="arch-arrow">↓ &nbsp;dados protegidos por usuário&nbsp; ↓</div>
-            <div class="arch-box"><h4>🐘 Supabase Postgres — o banco</h4><p>Tabelas <span class="mono">profiles</span>, <span class="mono">courses</span>, <span class="mono">progress</span> e <span class="mono">achievements</span>, com Row Level Security: cada aluno só lê e altera o próprio progresso.</p></div>
-          </div>
-          <h3 style="font-size:19px;margin:26px 0 14px">Passo a passo da publicação</h3>
-          <ol class="steps">
-            <li><div><b>Criar o projeto no Supabase</b><span>Em Authentication → Providers: ativar <code>Email</code> com “Confirm email” ligado e ativar <code>Google</code> com Client ID/Secret do Google Cloud.</span></div></li>
-            <li><div><b>Criar as tabelas</b><span>Rodar o SQL ao lado no SQL Editor e ativar o RLS em todas as tabelas.</span></div></li>
-            <li><div><b>Subir o código no GitHub e importar na Vercel</b><span>Repositório na conta <code>AlissonBarboza57</code>; conectar na Vercel e deixar o deploy automático ligado.</span></div></li>
-            <li><div><b>Configurar as variáveis na Vercel</b><span><code>NEXT_PUBLIC_SUPABASE_URL</code> e <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>, copiadas de Settings → API do Supabase.</span></div></li>
-            <li><div><b>Apontar o domínio</b><span>Registrar <code>goodlearn.is-a.dev</code> no is-a.dev e apontar o DNS para a Vercel; cadastrar esse domínio como Site URL no Supabase Auth para o retorno do login com Google e do link de confirmação por e-mail funcionarem.</span></div></li>
-          </ol>
-        </div>
-        <div>
-          <h3 style="font-size:16px;margin-bottom:10px">Banco de dados — SQL inicial</h3>
-          <pre class="code"><span class="c">-- Perfis ligados ao login do Supabase Auth</span>
-<span class="k">create table</span> profiles (
-  id uuid <span class="k">primary key references</span> auth.users,
-  name text,
-  xp int <span class="k">default</span> <span class="g">0</span>,
-  level int <span class="k">default</span> <span class="g">1</span>,
-  streak int <span class="k">default</span> <span class="g">0</span>
-);
-
-<span class="c">-- Progresso por curso</span>
-<span class="k">create table</span> progress (
-  user_id uuid <span class="k">references</span> profiles(id),
-  course_slug text,
-  lessons_done int <span class="k">default</span> <span class="g">0</span>,
-  completed boolean <span class="k">default</span> false,
-  <span class="k">primary key</span> (user_id, course_slug)
-);
-
-<span class="c">-- Cada aluno só acessa o que é dele</span>
-<span class="k">alter table</span> progress <span class="k">enable row level security</span>;
-<span class="k">create policy</span> <span class="g">"meu progresso"</span> <span class="k">on</span> progress
-  <span class="k">for all using</span> (auth.uid() = user_id);</pre>
-          <h3 style="font-size:16px;margin:22px 0 10px">Login — como o link de confirmação e o Google funcionam</h3>
-          <pre class="code"><span class="c">// Cadastro: envia o link de confirmação p/ o e-mail</span>
-supabase.auth.<span class="g">signUp</span>({
-  email, password,
-  options: { emailRedirectTo:
-    <span class="g">'https://alissonbarboza57.github.io/goodlearn/'</span> }
-})
-<span class="c">// → usuário clica em "Confirm email address" no e-mail
-// → volta ao site com a sessão na URL; o cliente detecta
-//    sozinho (detectSessionInUrl) e a plataforma desbloqueia</span>
-supabase.auth.<span class="g">getSession</span>() <span class="c">// + onAuthStateChange</span>
-<span class="c">// verifyOtp (código de 6 dígitos) fica só como alternativa,
-// caso um e-mail traga código em vez de link</span>
-
-<span class="c">// Login com o Google (OAuth)</span>
-supabase.auth.<span class="g">signInWithOAuth</span>({
-  provider: <span class="g">'google'</span>,
-  options: { redirectTo:
-    <span class="g">'https://alissonbarboza57.github.io/goodlearn/'</span> }
-})</pre>
-          <div class="provider-note" style="margin-top:18px">Planos gratuitos: Supabase Free (PostgreSQL + Auth) e Vercel Hobby. O projeto do Supabase pausa após 7 dias sem uso no plano grátis — qualquer acesso reativa.</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- PRIVACY POLICY -->
   <section id="privacidade" aria-labelledby="privacidade-title">
     <div class="wrap">
@@ -748,18 +672,30 @@ supabase.auth.<span class="g">signInWithOAuth</span>({
         <h3>7. Dúvidas</h3>
         <p>Se tiver qualquer dúvida sobre esta política ou sobre os seus dados, fale com a gente pelo e-mail <a href="mailto:contato.goodlearn@outlook.com">contato.goodlearn@outlook.com</a>.</p>
 
-        <p class="privacy-updated">Última atualização: 5 de dezembro de 2026 · GoodLearn — goodlearn.is-a.dev</p>
+        <p class="privacy-updated">Última atualização: 5 de dezembro de 2026 · GoodLearn</p>
       </div>
     </div>
   </section>
 </main>
 <footer>
-  <div class="wrap foot">
-    <a class="logo" href="#top" style="font-size:17px"><span class="logo-mark">&lt;/&gt;</span><span>Good<em>Learn</em></span></a>
-    <p>goodlearn.is-a.dev · Programação avançada, inglês dev e progresso em etapas — preto, azul e dourado.</p>
-    <a href="#privacidade" class="foot-link">Política de Privacidade</a>
-    <a href="#acesso" class="pre-login" onclick="goAuth('register');return false;" style="padding:10px 6px;min-height:44px;display:inline-flex;align-items:center">Criar conta grátis ↑</a>
-    <a href="#cursos" class="only-unlocked" style="padding:10px 6px;min-height:44px;align-items:center">Ir para os cursos ↑</a>
+  <div class="wrap">
+    <div class="foot">
+      <div style="max-width:420px">
+        <a class="logo" href="#top" style="font-size:18px"><span class="logo-mark">&lt;/&gt;</span><span>Good<em>Learn</em></span></a>
+        <p style="margin-top:12px;color:var(--muted);font-size:14.5px;line-height:1.6">Cursos de programação do zero ao avançado, com aulas práticas, exercícios, quizzes e certificado ao concluir cada curso.</p>
+        <p style="margin-top:12px;font-size:14px"><a href="mailto:contato.goodlearn@outlook.com" style="color:var(--blue-bright);font-weight:600;text-decoration:none">contato.goodlearn@outlook.com</a></p>
+      </div>
+      <nav aria-label="Links do rodapé" style="display:flex;flex-direction:column;gap:2px;align-items:flex-start">
+        <span style="font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted2);margin-bottom:6px">Links úteis</span>
+        <a href="#cursos" class="foot-link">Ir para os cursos</a>
+        <a href="#privacidade" class="foot-link">Política de Privacidade</a>
+        <a href="mailto:contato.goodlearn@outlook.com" class="foot-link">Contato</a>
+      </nav>
+    </div>
+    <div style="border-top:1px solid var(--line-soft);margin-top:26px;padding-top:18px;display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center">
+      <p style="font-size:13.5px;color:var(--muted2)">GoodLearn — criado por Alisson Barboza</p>
+      <p style="font-size:13.5px;color:var(--muted2)">© 2026 GoodLearn. Todos os direitos reservados.</p>
+    </div>
   </div>
 </footer>
 <!-- LESSON PLAYER -->
