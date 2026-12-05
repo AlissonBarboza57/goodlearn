@@ -4864,7 +4864,7 @@ var QUIZ=[
 ];
 
 /* ============ STATE (sessão, em memória) ============ */
-var state={xp:450,level:3,lessons:18,streak:6,badges:4,quizRight:0,user:null,progress:{},done:{},xpToday:0,mission:0,missionPaid:false,last:null,certs:{}};
+var state={xp:450,level:3,lessons:18,streak:6,badges:4,quizRight:0,user:null,userId:null,realAccount:false,stagesDone:2,progress:{},done:{},xpToday:0,mission:0,missionPaid:false,last:null,certs:{}};
 var LEVELS=[0,150,350,600,900,1250,1650,2100,2600,3200,4000];
 var RANKS=["Explorador de Código","Aprendiz Digital","Construtor Web","Desenvolvedor em Ascensão","Arquiteto de Sistemas","Mestre Full-Stack","Lenda do Código"];
 
@@ -4907,11 +4907,12 @@ function isUnlocked(){return !!(state.user||state.userId);}
 /* ============ JOURNEY ============ */
 function renderStages(){
   var el=document.getElementById('stagesList');el.innerHTML='';
+  var doneN=state.stagesDone||0;
   STAGES.forEach(function(s,i){
-    var cls=i<2?'done':(i===2?'current':'locked');
-    var tag= i<2?'<span class="tag blue">Concluída</span>':(i===2?'<span class="tag gold">Você está aqui</span>':'<span class="tag">Bloqueada</span>');
+    var cls=i<doneN?'done':(i===doneN?'current':'locked');
+    var tag= i<doneN?'<span class="tag blue">Concluída</span>':(i===doneN?'<span class="tag gold">Você está aqui</span>':'<span class="tag">Bloqueada</span>');
     var d=document.createElement('div');d.className='stage '+cls;
-    d.innerHTML='<div class="dot">'+(i<2?'✓':(i+1))+'</div><div><h4>'+s.t+' '+tag+'</h4><p>'+s.d+'</p><div class="xp-line">'+s.tag+' · desbloqueia com '+s.xp+'</div></div>';
+    d.innerHTML='<div class="dot">'+(i<doneN?'✓':(i+1))+'</div><div><h4>'+s.t+' '+tag+'</h4><p>'+s.d+'</p><div class="xp-line">'+s.tag+' · desbloqueia com '+s.xp+'</div></div>';
     el.appendChild(d);
   });
 }
@@ -4927,6 +4928,8 @@ function renderDash(){
   document.getElementById('statLessons').textContent=state.lessons;
   document.getElementById('statStreak').textContent=state.streak+' 🔥';
   document.getElementById('statBadges').textContent=state.badges;
+  var brow=document.getElementById('badgeRow');
+  if(brow){var BNAMES=['Primeiro Código','7 dias de streak','Caçador de Bugs','Mestre da Lógica','Arquiteto de APIs','Primeiro Deploy'];brow.querySelectorAll('.badge').forEach(function(b,i){var earned=i<state.badges;b.classList.toggle('earned',earned);b.textContent=(earned?'★ ':'🔒 ')+(BNAMES[i]||'Conquista');});}
   var gf=document.getElementById('goalFill');if(gf){gf.style.width=Math.min(100,Math.round(state.xpToday/150*100))+'%';document.getElementById('goalText').textContent=Math.min(state.xpToday,150)+' / 150 XP'+(state.xpToday>=150?' · meta batida ★':'');}
   var mf=document.getElementById('missionFill');if(mf){mf.style.width=Math.min(100,state.mission/5*100)+'%';document.getElementById('missionText').textContent=Math.min(state.mission,5)+' de 5 aulas concluídas'+(state.mission>=5?' · missão cumprida ★':'');}
 }
@@ -5153,7 +5156,9 @@ function loginSuccess(msg){
   unlockPlatform();
   document.getElementById('dashName').textContent=pendingName.charAt(0).toUpperCase()+pendingName.slice(1);
   document.getElementById('dashAvatar').textContent=(pendingName.charAt(0)||'A').toUpperCase();
-  addXp(50,'Bônus de boas-vindas!');
+  /* Conta real (Supabase) NÃO ganha bônus nem herda progresso demo:
+     ela começa do que está salvo no banco — conta nova, zero. */
+  if(!state.realAccount)addXp(50,'Bônus de boas-vindas!');
   toast('🔓 Plataforma desbloqueada! Todos os cursos liberados.');
   /* Prévia e login saem da página: cai direto na plataforma limpa */
   setTimeout(function(){var j=document.getElementById('jornada');if(j)j.scrollIntoView({behavior:'smooth'});},120);
@@ -5356,18 +5361,75 @@ function syncProgressToSupabase(slug){
     sb.from('profiles').upsert({id:state.userId,name:(typeof pendingName!=='undefined'?pendingName:null),xp:state.xp,level:state.level,streak:state.streak}).then(function(){});
   }catch(e){}
 }
+/* ===== Confirmação de e-mail é OBRIGATÓRIA =====
+   Sem email_confirmed_at no usuário, nenhuma sessão libera a plataforma:
+   nem signUp com sessão imediata, nem signIn, nem sessão restaurada. */
+var UNCONFIRMED_MSG='Seu e-mail ainda não foi confirmado — o acesso só é liberado depois da confirmação. Abra o e-mail enviado pela Supabase Auth e clique em “Confirm email address”. Depois volte aqui e entre com seu e-mail e senha.';
+function isEmailConfirmed(u){return !!(u&&(u.email_confirmed_at||u.confirmed_at));}
+function blockUnconfirmed(u){
+  if(u&&u.email)pendingEmail=u.email;
+  try{sb.auth.signOut();}catch(e){}
+  state.userId=null;state.user=null;state.realAccount=false;
+  if(typeof sbSessionHandled!=='undefined')sbSessionHandled=false;
+  lockPlatform();
+  showLinkWait();
+  showErr('linkErr',UNCONFIRMED_MSG);
+  toast('Confirme seu e-mail para entrar: clique no link de confirmação enviado para '+pendingEmail+'.');
+}
+/* ===== Progresso de conta real vem SÓ do Supabase =====
+   Zera o estado (nada do progresso demo/local entra numa conta real)
+   e carrega profiles + progress + achievements do banco. Conta nova,
+   sem nenhuma linha no banco, fica no zero: 0 XP, nível 1, 0 aulas,
+   0 dias de sequência, nenhuma conquista e nenhuma etapa concluída —
+   e esse estado zerado é o que é gravado no perfil. */
+var sbProgressUser=null;
+function stagesDoneForXp(xp){var th=[500,1500,3000,5000,7500,10000],n=0;th.forEach(function(t){if(xp>=t)n++;});return Math.min(n,STAGES.length-1);}
+function resetRealState(){
+  state.xp=0;state.level=1;state.lessons=0;state.streak=0;state.badges=0;state.quizRight=0;
+  state.xpToday=0;state.mission=0;state.missionPaid=false;state.stagesDone=0;
+  state.progress={};state.done={};state.certs={};state.last=null;
+  renderDash();renderStages();renderCourses();updateContinue();
+}
 function loadProgressFromSupabase(){
   if(!sb||!state.userId)return;
+  if(sbProgressUser===state.userId)return;
+  sbProgressUser=state.userId;
+  state.realAccount=true;
+  resetRealState();
+  sb.from('profiles').select('*').eq('id',state.userId).then(function(res){
+    if(res.error)return;
+    var row=res.data&&res.data[0];
+    if(row){
+      if(typeof row.xp==='number')state.xp=row.xp;
+      if(typeof row.level==='number'&&row.level>0)state.level=row.level;
+      if(typeof row.streak==='number')state.streak=row.streak;
+      state.stagesDone=stagesDoneForXp(state.xp);
+      if(row.name){pendingName=row.name;document.getElementById('dashName').textContent=pendingName.charAt(0).toUpperCase()+pendingName.slice(1);document.getElementById('dashAvatar').textContent=(pendingName.charAt(0)||'A').toUpperCase();}
+    }else{
+      /* Conta nova: grava o perfil zerado em vez de herdar qualquer dado local. */
+      try{sb.from('profiles').upsert({id:state.userId,name:pendingName||null,xp:0,level:1,streak:0}).then(function(){});}catch(e){}
+    }
+    renderDash();renderStages();
+  });
   sb.from('progress').select('*').eq('user_id',state.userId).then(function(res){
     if(res.error||!res.data)return;
+    var total=0;
     res.data.forEach(function(row){
       var L=lessonsOf(row.course_slug);if(!L.length)return;
       if(!state.done[row.course_slug])state.done[row.course_slug]=[];
       var n=Math.min(row.lessons_done||0,L.length);
       for(var i=0;i<n;i++)state.done[row.course_slug][i]=true;
       state.progress[row.course_slug]=doneCount(row.course_slug);
+      if(row.completed||n>=L.length)state.certs[row.course_slug]=true;
+      total+=state.progress[row.course_slug];
     });
-    renderCourses();updateContinue();
+    state.lessons=total;
+    renderDash();renderCourses();updateContinue();
+  });
+  sb.from('achievements').select('*').eq('user_id',state.userId).then(function(res){
+    if(res.error||!res.data)return;
+    state.badges=Math.min(6,res.data.length);
+    renderDash();
   });
 }
 if(sb){
@@ -5387,13 +5449,23 @@ if(sb){
     if(mode==='register'){
       sb.auth.signUp({email:email,password:pass,options:{data:{name:pendingName},emailRedirectTo:'https://alissonbarboza57.github.io/goodlearn/'}}).then(function(res){
         if(res.error){showErr('formErr','Não foi possível criar a conta: '+res.error.message);return;}
-        if(res.data&&res.data.session){handleSbSession(res.data.session,'Conta criada e confirmada. Bem-vindo(a), '+pendingName+'!');return;}
+        if(res.data&&res.data.session){
+          /* Sessão imediata no cadastro NÃO libera a plataforma:
+             só entra se o e-mail já estiver confirmado. */
+          if(res.data.user&&isEmailConfirmed(res.data.user)){handleSbSession(res.data.session,'Conta criada e confirmada. Bem-vindo(a), '+pendingName+'!');return;}
+          blockUnconfirmed(res.data.user);
+          return;
+        }
         showLinkWait();
         toast('E-mail de confirmação enviado para '+pendingEmail+' — clique no link da mensagem para entrar.');
       });
     }else{
       sb.auth.signInWithPassword({email:email,password:pass}).then(function(res){
-        if(res.error){if(/not confirmed/i.test(res.error.message||'')){showErr('formErr','E-mail ainda não confirmado. Abra o e-mail que enviamos e clique no link de confirmação para liberar sua conta. Se o link expirou, cadastre-se novamente com o mesmo e-mail para receber um novo link.');}else{showErr('formErr','Não foi possível entrar: '+res.error.message);}return;}
+        if(res.error){
+          if(/not confirmed/i.test(res.error.message||'')){blockUnconfirmed({email:email});return;}
+          showErr('formErr','Não foi possível entrar: '+res.error.message);return;
+        }
+        if(res.data&&res.data.user&&!isEmailConfirmed(res.data.user)){blockUnconfirmed(res.data.user);return;}
         handleSbSession(res.data.session,'Login confirmado para '+email+'. Bom estudo, '+pendingName+'!');
       });
     }
@@ -5406,7 +5478,8 @@ if(sb){
       if(res.error){showErr('otpErr','Código incorreto ou expirado. Confira o e-mail mais recente e tente de novo.');return;}
       clearInterval(resendInt);clearInterval(expInt);
       if(res.data&&res.data.session){handleSbSession(res.data.session,'E-mail '+pendingEmail+' verificado com sucesso. Conta criada, '+pendingName+'!');}
-      else{state.userId=res.data.user?res.data.user.id:null;loadProgressFromSupabase();loginSuccess('E-mail '+pendingEmail+' verificado com sucesso. Conta criada, '+pendingName+'!');}
+      else if(res.data&&res.data.user){/* O próprio verifyOtp já é a confirmação do e-mail. */state.userId=res.data.user.id;loadProgressFromSupabase();loginSuccess('E-mail '+pendingEmail+' verificado com sucesso. Conta criada, '+pendingName+'!');}
+      else{showErr('otpErr','Não foi possível confirmar agora. Use o link do e-mail de confirmação para entrar.');}
     });
   };
   resendCode=function(){
@@ -5430,6 +5503,9 @@ if(sb){
   function handleSbSession(session,msg){
     if(!session||!session.user)return;
     var u=session.user;
+    /* Porta única de entrada da conta real: sem e-mail confirmado,
+       a sessão é encerrada e a plataforma NÃO é desbloqueada. */
+    if(!isEmailConfirmed(u)){blockUnconfirmed(u);return;}
     if(sbSessionHandled&&state.userId===u.id&&isUnlocked())return;
     sbSessionHandled=true;
     state.userId=u.id;
@@ -5488,7 +5564,7 @@ if(sb){
     }
   });
   var baseLogout=logout;
-  logout=function(){sbSessionHandled=false;try{sb.auth.signOut();}catch(e){}baseLogout();};
+  logout=function(){sbSessionHandled=false;sbProgressUser=null;state.realAccount=false;try{sb.auth.signOut();}catch(e){}baseLogout();};
 }
 renderCourses();updateContinue();
 </script>
