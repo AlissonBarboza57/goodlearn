@@ -4862,7 +4862,7 @@ var QUIZ=[
 ];
 
 /* ============ STATE (sessão, em memória) ============ */
-var state={xp:450,level:3,lessons:18,streak:6,badges:4,quizRight:0,user:null,userId:null,realAccount:false,stagesDone:2,progress:{},done:{},xpToday:0,mission:0,missionPaid:false,last:null,certs:{}};
+var state={xp:450,level:3,lessons:18,streak:6,badges:4,quizRight:0,user:null,userId:null,realAccount:false,stagesDone:2,progress:{},done:{},quizXp:{},xpToday:0,mission:0,missionPaid:false,last:null,certs:{}};
 var LEVELS=[0,150,350,600,900,1250,1650,2100,2600,3200,4000];
 var RANKS=["Explorador de Código","Aprendiz Digital","Construtor Web","Desenvolvedor em Ascensão","Arquiteto de Sistemas","Mestre Full-Stack","Lenda do Código"];
 
@@ -5241,6 +5241,12 @@ function renderPlayer(){
 function renderLesson(){
   var slug=current.slug,idx=current.idx;
   var l=lessonsOf(slug)[idx];var isDone=!!(state.done[slug]||[])[idx];
+  /* O XP do quiz é ÚNICO por aula e por conta: state.quizXp[slug][idx]
+     marca as aulas cujo quiz já pagou os +15 XP. Sem essa marca, cada
+     redesenho da aula (ao concluir, ao trocar de aula e voltar) criava
+     um quiz "novo" e pagava +15 XP outra vez — a aula rendia 70 XP em
+     vez dos 55 corretos (15 do quiz + 40 da conclusão). */
+  var quizPaid=!!(state.quizXp[slug]||[])[idx];
   var box=document.getElementById('plBody');
   var html='<div class="lesson"><h4>Aula '+(idx+1)+' · '+l.t+'</h4>'
     +'<p class="lmeta">⏱ '+l.m+' min de leitura e prática · +40 XP ao concluir</p>'
@@ -5249,7 +5255,7 @@ function renderLesson(){
     +'<pre>'+l.code.replace(/</g,'&lt;')+'</pre>'
     +'<div class="exercise"><h5>Exercício prático — mão no código</h5><p>'+l.ex+'</p></div>'
     +(l.dx?'<div class="exercise challenge"><h5>Desafio — suba o nível <span class="lvl-tag">'+challengeLevel(idx)+'</span></h5><p>'+l.dx+'</p></div>':'')
-    +'<div class="quiz-q"><h4>Quiz rápido · +15 XP</h4><p style="color:var(--muted);font-size:14.5px;margin:6px 0 12px">'+l.q[0]+'</p><div class="quiz-opts"></div><p class="quiz-fb"></p><p class="quiz-why"></p></div>'
+    +'<div class="quiz-q"><h4>Quiz rápido · '+(quizPaid?'✓ respondido':'+15 XP')+'</h4><p style="color:var(--muted);font-size:14.5px;margin:6px 0 12px">'+l.q[0]+'</p><div class="quiz-opts"></div><p class="quiz-fb"></p><p class="quiz-why"></p></div>'
     +'<div class="lesson-nav">'
     +(idx>0?'<button class="btn btn-ghost" id="btnPrev">← Aula anterior</button>':'<span></span>')
     +'<span class="spacer"></span>'
@@ -5257,19 +5263,44 @@ function renderLesson(){
     +(idx<lessonsOf(slug).length-1?'<button class="btn btn-blue" id="btnNext" '+(isDone?'':'disabled style="opacity:.45"')+'>Próxima aula →</button>':'')
     +'</div></div>';
   box.innerHTML=html;
-  var opts=box.querySelector('.quiz-opts');var fb=box.querySelector('.quiz-fb');var why=box.querySelector('.quiz-why');var answered=false;
+  var opts=box.querySelector('.quiz-opts');var fb=box.querySelector('.quiz-fb');var why=box.querySelector('.quiz-why');var answered=quizPaid;
   var shuffled=shuffledQuiz(l.q[1],l.q[2]);
   shuffled.opts.forEach(function(o,oi){
     var b=document.createElement('button');b.textContent=o;
-    b.onclick=function(){
-      if(answered)return;answered=true;
-      if(oi===shuffled.right){b.classList.add('right');fb.style.color='var(--green)';fb.textContent='✓ Correto! +15 XP — é assim que se fixa o conteúdo.';bonusXp(15);}
-      else{b.classList.add('wrong');opts.children[shuffled.right].classList.add('right');fb.style.color='#FECACA';fb.textContent='✗ Ainda não — a resposta certa é: “'+shuffled.opts[shuffled.right]+'”.';}
-      fb.classList.add('show');
-      if(l.q[3]){why.innerHTML='<b>Por quê:</b> '+l.q[3];why.classList.add('show');}
-    };
+    if(quizPaid){
+      /* Quiz desta aula já pagou nesta conta: mostra a resposta certa
+         e o porquê, com os botões inertes — revisar o conteúdo vale,
+         ganhar os +15 XP de novo, não. */
+      if(oi===shuffled.right)b.classList.add('right');
+      b.disabled=true;
+    }else{
+      b.onclick=function(){
+        if(answered)return;answered=true;
+        if(oi===shuffled.right){
+          b.classList.add('right');fb.style.color='var(--green)';fb.textContent='✓ Correto! +15 XP — é assim que se fixa o conteúdo.';
+          if(!state.quizXp[slug])state.quizXp[slug]=[];
+          state.quizXp[slug][idx]=true; /* marca ANTES de pagar: nenhum redesenho desta aula paga o quiz outra vez */
+          bonusXp(15);
+          /* Grava a linha do curso já neste momento (com a marca do
+             quiz na coluna quiz_done, quando ela existe): a trava
+             passa a valer entre sessões mesmo se o aluno sair da
+             conta antes de concluir a aula. */
+          if(typeof syncProgressToSupabase==='function')syncProgressToSupabase(slug);
+          if(typeof syncQuizMeta==='function')syncQuizMeta();
+        }
+        else{b.classList.add('wrong');opts.children[shuffled.right].classList.add('right');fb.style.color='#FECACA';fb.textContent='✗ Ainda não — a resposta certa é: “'+shuffled.opts[shuffled.right]+'”.';}
+        fb.classList.add('show');
+        if(l.q[3]){why.innerHTML='<b>Por quê:</b> '+l.q[3];why.classList.add('show');}
+      };
+    }
     opts.appendChild(b);
   });
+  if(quizPaid){
+    fb.style.color='var(--green)';
+    fb.textContent='✓ Quiz já respondido — os +15 XP desta aula já estão na sua conta. Total da aula: 55 XP (15 do quiz + 40 da conclusão).';
+    fb.classList.add('show');
+    if(l.q[3]){why.innerHTML='<b>Por quê:</b> '+l.q[3];why.classList.add('show');}
+  }
   var bc=document.getElementById('btnComplete');
   if(bc)bc.onclick=completeLesson;
   var bn=document.getElementById('btnNext');
@@ -5379,6 +5410,18 @@ try{ if(SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabase){ sb=window.supabase.cr
      alter table public.progress
        add constraint progress_user_course_unique unique (user_id, course_slug);
    exception when duplicate_object then null; end $$;
+
+   ===== Correção do XP duplicado do quiz (2026-12-05) =====
+   A regra "o quiz de cada aula paga os +15 XP uma única vez por
+   conta" é garantida pela própria plataforma, sem precisar de SQL:
+   as marcas de quiz pago são gravadas nos metadados da conta
+   (Supabase Auth, user_metadata.quiz_xp) e restauradas a cada login,
+   para todas as aulas, concluídas ou não. Como reforço, a plataforma
+   também tenta gravar as marcas numa coluna de texto da tabela
+   progress; se quiser esse reforço, rode UMA vez no SQL Editor:
+   alter table public.progress add column if not exists quiz_done text;
+   Sem a coluna, nada quebra: a escrita detecta a ausência e segue
+   só com os metadados da conta.
    =========================================================================== */
 /* ============ PERSISTÊNCIA POR CONTA (Supabase) ============
    Regras do round-trip que esta camada garante:
@@ -5471,35 +5514,119 @@ function saveProfileToSupabase(){
     },function(e){return sbNoteError('save',e);});
   },function(e){return sbNoteError('save',e);});
 }
+/* ===== Quiz pago por aula: persistência das marcas =====
+   Loja principal e incondicional: os metadados da conta no Supabase
+   Auth (user_metadata.quiz_xp) — ver syncQuizMeta() abaixo. Loja de
+   reforço: a coluna opcional quiz_done da tabela progress.
+   sbQuizCol: undefined = coluna ainda não testada; true = existe no
+   banco; false = não existe (a escrita segue sem ela, sem erro). */
+var sbQuizCol=undefined;
+function quizDoneJson(slug){
+  var arr=state.quizXp[slug]||[];var idxs=[];
+  for(var i=0;i<arr.length;i++)if(arr[i])idxs.push(i);
+  return JSON.stringify(idxs);
+}
+function sbQuizColError(res){
+  if(!res||!res.error)return false;
+  var msg=((res.error.message||'')+' '+(res.error.details||'')+' '+(res.error.hint||'')).toLowerCase();
+  return msg.indexOf('quiz_done')>-1||msg.indexOf('column')>-1||msg.indexOf('schema cache')>-1||msg.indexOf('could not find')>-1;
+}
+/* ===== Loja por conta que NÃO depende de coluna nova: user_metadata =====
+   As marcas de quiz pago são gravadas nos metadados do usuário do
+   Supabase Auth (chave quiz_xp: {curso: [índices das aulas]}), que já
+   existem em toda conta e não exigem nenhuma alteração no banco. É
+   esta loja que garante a regra "uma vez por aula, por conta" entre
+   sessões também nas aulas ainda não concluídas: a cada login, a
+   carga (loadProgressFromSupabase) lê os metadados da sessão e funde
+   as marcas no estado. A escrita preserva as demais chaves dos
+   metadados (ex.: name, gravado no cadastro). */
+function serializeQuizXp(){
+  var out={};
+  Object.keys(state.quizXp).forEach(function(slug){
+    var arr=state.quizXp[slug]||[];var idxs=[];
+    for(var i=0;i<arr.length;i++)if(arr[i])idxs.push(i);
+    if(idxs.length)out[slug]=idxs;
+  });
+  return out;
+}
+function applyQuizXpMap(map){
+  if(!map||typeof map!=='object')return;
+  Object.keys(map).forEach(function(slug){
+    var L=lessonsOf(slug);if(!L.length)return;
+    var arr=map[slug];if(!arr||!arr.length)return;
+    if(!state.quizXp[slug])state.quizXp[slug]=[];
+    for(var i=0;i<arr.length;i++){var n=parseInt(arr[i],10);if(n>=0&&n<L.length)state.quizXp[slug][n]=true;}
+  });
+}
+function syncQuizMeta(){
+  if(!sb||!state.userId||!state.realAccount)return;
+  var uid=state.userId;
+  sbQueue(function(){
+    if(state.userId!==uid||sbProgressUser!==uid)return false;
+    return Promise.resolve(sb.auth.getSession()).then(function(res){
+      var sess=res&&res.data?res.data.session:null;
+      if(!sess||!sess.user||sess.user.id!==uid)return false;
+      var data={};var cur=sess.user.user_metadata||{};
+      Object.keys(cur).forEach(function(k){data[k]=cur[k];});
+      data.quiz_xp=serializeQuizXp();
+      return Promise.resolve(sb.auth.updateUser({data:data})).then(function(uRes){
+        if(uRes&&uRes.error){sbLogError('quizMeta',uRes);return false;}
+        return true;
+      },function(e){sbLogError('quizMeta',e);return false;});
+    },function(e){sbLogError('quizMeta',e);return false;});
+  });
+}
 function writeProgressRow(slug){
   if(!sb||!state.userId||sbProgressUser!==state.userId)return Promise.resolve(false);
   var uid=state.userId;
   var total=lessonsOf(slug).length;
   var n=doneCount(slug);
   var payload={user_id:uid,course_slug:slug,lessons_done:n,completed:total>0&&n>=total};
-  return Promise.resolve(sb.from('progress').upsert(payload,{onConflict:'user_id,course_slug'})).then(function(res){
-    if(sbResult(res))return true;
-    /* Recurso essencial: a tabela progress NÃO tem coluna id e o
-       upsert com onConflict exige a constraint única
-       (user_id, course_slug). Sem ela, o PostgREST recusa TODA
-       escrita com 42P10 — era uma das formas de "salvar" sem nunca
-       gravar nada. Sem depender da constraint: lê a linha; se
-       existir, atualiza; se não, insere. */
-    sbLogError('writeProgress/upsert',res);
-    return Promise.resolve(sb.from('progress').select('user_id').eq('user_id',uid).eq('course_slug',slug)).then(function(sRes){
-      if(sRes.error)return sbNoteError('save',sRes);
-      if(sRes.data&&sRes.data.length){
-        return Promise.resolve(sb.from('progress').update({lessons_done:n,completed:payload.completed}).eq('user_id',uid).eq('course_slug',slug)).then(function(uRes){
-          if(sbResult(uRes))return true;
-          return sbNoteError('save',uRes);
+  /* Escrita base (só as colunas originais da tabela): é o caminho que
+     sempre funcionou e o recurso de todos os caminhos abaixo. */
+  function baseWrite(){
+    return Promise.resolve(sb.from('progress').upsert(payload,{onConflict:'user_id,course_slug'})).then(function(res){
+      if(sbResult(res))return true;
+      /* Recurso essencial: a tabela progress NÃO tem coluna id e o
+         upsert com onConflict exige a constraint única
+         (user_id, course_slug). Sem ela, o PostgREST recusa TODA
+         escrita com 42P10 — era uma das formas de "salvar" sem nunca
+         gravar nada. Sem depender da constraint: lê a linha; se
+         existir, atualiza; se não, insere. */
+      sbLogError('writeProgress/upsert',res);
+      return Promise.resolve(sb.from('progress').select('user_id').eq('user_id',uid).eq('course_slug',slug)).then(function(sRes){
+        if(sRes.error)return sbNoteError('save',sRes);
+        if(sRes.data&&sRes.data.length){
+          var upd={lessons_done:n,completed:payload.completed};
+          if(sbQuizCol===true)upd.quiz_done=quizDoneJson(slug);
+          return Promise.resolve(sb.from('progress').update(upd).eq('user_id',uid).eq('course_slug',slug)).then(function(uRes){
+            if(sbResult(uRes))return true;
+            return sbNoteError('save',uRes);
+          },function(e){return sbNoteError('save',e);});
+        }
+        var ins=payload;
+        if(sbQuizCol===true)ins={user_id:uid,course_slug:slug,lessons_done:n,completed:payload.completed,quiz_done:quizDoneJson(slug)};
+        return Promise.resolve(sb.from('progress').insert(ins)).then(function(iRes){
+          if(sbResult(iRes))return true;
+          return sbNoteError('save',iRes);
         },function(e){return sbNoteError('save',e);});
-      }
-      return Promise.resolve(sb.from('progress').insert(payload)).then(function(iRes){
-        if(sbResult(iRes))return true;
-        return sbNoteError('save',iRes);
       },function(e){return sbNoteError('save',e);});
     },function(e){return sbNoteError('save',e);});
-  },function(e){return sbNoteError('save',e);});
+  }
+  /* Caminho preferido: grava TAMBÉM a coluna quiz_done (os quizzes que
+     já pagaram neste curso), para a trava de XP único do quiz valer
+     entre sessões mesmo em aulas ainda não concluídas. Se a coluna
+     não existir no banco, o erro é reconhecido, a coluna é marcada
+     como ausente e a escrita segue pelo caminho base — sem banner de
+     erro e sem perder o lessons_done. */
+  if(sbQuizCol===false)return baseWrite();
+  var full={user_id:uid,course_slug:slug,lessons_done:n,completed:payload.completed,quiz_done:quizDoneJson(slug)};
+  return Promise.resolve(sb.from('progress').upsert(full,{onConflict:'user_id,course_slug'})).then(function(res){
+    if(sbResult(res)){sbQuizCol=true;return true;}
+    if(sbQuizColError(res)){sbQuizCol=false;return baseWrite();}
+    sbLogError('writeProgress/upsertQuiz',res);
+    return baseWrite();
+  },function(e){return baseWrite();});
 }
 /* Conquistas: uma linha por conquista em achievements. A leitura usa
    só a contagem de linhas; na escrita, tenta gravar a chave da
@@ -5556,6 +5683,10 @@ function syncAchievementsToSupabase(){
 function syncProgressToSupabase(slug){
   if(!sb||!state.userId||!state.realAccount)return;
   var uid=state.userId;
+  /* Toda sincronização de progresso também regrava as marcas de quiz
+     pago nos metadados da conta: se a carga inicial falhou na hora do
+     quiz, a conclusão da aula (ou o próximo sync) tenta de novo. */
+  syncQuizMeta();
   sbQueue(function(){
     return loadProgressFromSupabase().then(function(){
       if(state.userId!==uid||sbProgressUser!==uid)return false;
@@ -5634,7 +5765,7 @@ function stagesDoneForXp(xp){var th=[500,1500,3000,5000,7500,10000],n=0;th.forEa
 function resetRealState(){
   state.xp=0;state.level=1;state.lessons=0;state.streak=0;state.badges=0;state.quizRight=0;
   state.xpToday=0;state.mission=0;state.missionPaid=false;state.stagesDone=0;
-  state.progress={};state.done={};state.certs={};state.last=null;
+  state.progress={};state.done={};state.quizXp={};state.certs={};state.last=null;
   renderDash();renderStages();renderCourses();updateContinue();
 }
 function loadProgressFromSupabase(){
@@ -5665,11 +5796,17 @@ function loadProgressFromSupabase(){
     return Promise.all([
       Promise.resolve(sb.from('profiles').select('*').eq('id',uid)),
       Promise.resolve(sb.from('progress').select('*').eq('user_id',uid)),
-      Promise.resolve(sb.from('achievements').select('*').eq('user_id',uid))
+      Promise.resolve(sb.from('achievements').select('*').eq('user_id',uid)),
+      Promise.resolve(sb.auth.getSession()).then(function(r){return (r&&r.data&&r.data.session&&r.data.session.user&&r.data.session.user.id===uid)?r.data.session.user:null;},function(){return null;})
     ]);
   }).then(function(results){
     if(state.userId!==uid)return false; /* a conta mudou no meio da carga */
     var pRes=results[0],gRes=results[1],aRes=results[2];
+    /* Metadados da conta (Auth): restaura as marcas de quiz pago de
+       user_metadata.quiz_xp — vale para TODAS as aulas, concluídas
+       ou não, sem depender de nenhuma coluna no banco. */
+    var sUser=results[3];
+    if(sUser&&sUser.user_metadata)applyQuizXpMap(sUser.user_metadata.quiz_xp);
     if(!pRes||pRes.error||!gRes||gRes.error){
       /* A falha fica registrada com o erro real do banco (nada de
          sumir em silêncio) e a carga NÃO é marcada como concluída:
@@ -5694,8 +5831,24 @@ function loadProgressFromSupabase(){
     (gRes.data||[]).forEach(function(r){
       var L=lessonsOf(r.course_slug);if(!L.length)return;
       if(!state.done[r.course_slug])state.done[r.course_slug]=[];
+      if(!state.quizXp[r.course_slug])state.quizXp[r.course_slug]=[];
+      /* Marca persistida dos quizzes já pagos neste curso (coluna
+         opcional quiz_done): restaura a trava de XP único também
+         para as aulas ainda NÃO concluídas — sem ela, sair e entrar
+         reabria o quiz de uma aula em aberto e pagava +15 de novo. */
+      if('quiz_done' in r){
+        sbQuizCol=true;
+        var qd=r.quiz_done;
+        if(typeof qd==='string'){try{qd=JSON.parse(qd);}catch(e){qd=null;}}
+        if(qd&&qd.length){for(var qi=0;qi<qd.length;qi++){var qn=parseInt(qd[qi],10);if(qn>=0&&qn<L.length)state.quizXp[r.course_slug][qn]=true;}}
+      }
       var n=Math.min(r.lessons_done||0,L.length);
-      for(var i=0;i<n;i++)state.done[r.course_slug][i]=true;
+      /* Aula que volta do banco como concluída já teve o total dela
+         (55 XP: 15 do quiz + 40 da conclusão) creditado e salvo no
+         XP do perfil — o quiz dela entra como JÁ PAGO, senão bastaria
+         sair e entrar de novo para responder outra vez e ganhar +15
+         XP duplicados por aula. */
+      for(var i=0;i<n;i++){state.done[r.course_slug][i]=true;state.quizXp[r.course_slug][i]=true;}
       state.progress[r.course_slug]=doneCount(r.course_slug);
       if(r.completed||n>=L.length)state.certs[r.course_slug]=true;
       total+=state.progress[r.course_slug];
