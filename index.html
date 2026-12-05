@@ -502,6 +502,10 @@ body.unlocked #jornada{padding-top:40px}
         <h2>Suba de nível como num jogo — mas aprendendo de verdade</h2>
         <p>Cada aula vale XP, cada etapa desbloqueia a próxima e cada conquista fica no seu perfil. Missões semanais, sequência de dias estudando (streak) e desafios com prazo mantêm você voltando todos os dias.</p>
       </div>
+      <div id="syncError" role="alert" style="display:none;margin:0 0 18px;padding:14px 16px;border:1px solid var(--red);border-radius:12px;background:rgba(229,72,77,.08)">
+        <p style="font-size:14.5px;line-height:1.55"><b>⚠ Não conseguimos carregar o progresso salvo desta conta.</b> O banco de dados recusou a leitura, então os números abaixo podem não mostrar o que você já estudou — e o salvamento de novas aulas fica pausado até a carga funcionar. Nada do que você fizer nesta sessão é apagado: a plataforma continua tentando a cada aula.</p>
+        <button type="button" class="btn btn-blue btn-sm" id="syncRetryBtn" style="margin-top:10px">Tentar carregar de novo</button>
+      </div>
       <div class="journey-grid">
         <div class="stages" id="stagesList"></div>
         <aside class="dash" aria-label="Painel do aluno">
@@ -687,7 +691,7 @@ body.unlocked #jornada{padding-top:40px}
       </div>
       <nav aria-label="Links do rodapé" style="display:flex;flex-direction:column;gap:2px;align-items:flex-start">
         <span style="font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted2);margin-bottom:6px">Links úteis</span>
-        <a href="#cursos" class="foot-link">Ir para os cursos</a>
+        <a href="#cursos" class="foot-link gated-link">Ir para os cursos</a>
         <a href="#privacidade" class="foot-link">Política de Privacidade</a>
         <a href="mailto:contato.goodlearn@outlook.com" class="foot-link">Contato</a>
       </nav>
@@ -5348,6 +5352,34 @@ var SUPABASE_URL="https://jdkbivumuiqzsnymzjqn.supabase.co";
 var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impka2JpdnVtdWlxenNueW16anFuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjI2ODIsImV4cCI6MjExMjAzODY4Mn0.pR8yoUU2YL7bVmoQ6WyKVYhMcd1EhjpDTt-CPCbDpBw";
 var sb=null;
 try{ if(SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabase){ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}}); } }catch(e){ sb=null; }
+/* ====== SQL CORRETIVO DO BANCO (rodar UMA vez no SQL Editor do Supabase) ======
+   Diagnóstico de 2026-12-05: as tabelas profiles/progress/achievements
+   existem com as colunas certas, mas foram criadas via SQL sem os
+   GRANTs para os papéis da API (a leitura como "anon" responde 42501
+   "permission denied" nas três) e a tabela progress não tem garantia
+   de unicidade em (user_id, course_slug), da qual o upsert depende.
+   Sem GRANT + política RLS "FOR ALL" para o papel authenticated, o
+   banco recusa TODA leitura e escrita do aluno logado — e nenhum
+   código no navegador consegue salvar ou restaurar progresso. Se o
+   console mostrar "[GoodLearn] Supabase recusou ... 42501", rode:
+
+   grant select, insert, update, delete on public.profiles to authenticated;
+   grant select, insert, update, delete on public.progress to authenticated;
+   grant select, insert, update, delete on public.achievements to authenticated;
+   drop policy if exists "own profile" on public.profiles;
+   create policy "own profile" on public.profiles for all to authenticated
+     using (auth.uid() = id) with check (auth.uid() = id);
+   drop policy if exists "own progress" on public.progress;
+   create policy "own progress" on public.progress for all to authenticated
+     using (auth.uid() = user_id) with check (auth.uid() = user_id);
+   drop policy if exists "own achievements" on public.achievements;
+   create policy "own achievements" on public.achievements for all to authenticated
+     using (auth.uid() = user_id) with check (auth.uid() = user_id);
+   do $$ begin
+     alter table public.progress
+       add constraint progress_user_course_unique unique (user_id, course_slug);
+   exception when duplicate_object then null; end $$;
+   =========================================================================== */
 /* ============ PERSISTÊNCIA POR CONTA (Supabase) ============
    Regras do round-trip que esta camada garante:
    1) Nenhuma escrita acontece antes de a linha do usuário existir em
@@ -5369,31 +5401,105 @@ function sbQueue(job){
   return p;
 }
 function sbResult(res){return !!res&&!res.error;}
+/* Erros do banco NÃO são mais engolidos em silêncio. Era esse o
+   defeito que escondia a causa raiz do "progresso não volta": toda
+   leitura/escrita recusada pelo Supabase (permissão 42501, falta de
+   constraint única 42P10, RLS) caía num sbResult() que descartava o
+   res.error sem deixar rastro — a carga falhava, o login abria a
+   plataforma zerada mesmo assim, sbProgressUser nunca era marcado
+   e TODAS as escritas seguintes eram bloqueadas pelo guarda, para
+   sempre, sem nenhum sinal visível. Agora cada falha é registrada
+   no console com código/mensagem/dica do PostgREST e, uma vez por
+   sessão, vira um aviso honesto na tela. */
+function sbLogError(where,res){
+  var err=res&&res.error?res.error:res;
+  if(err&&(err.message||err.code))console.warn('[GoodLearn] Supabase recusou ('+where+'): '+(err.code||'')+' '+err.message+(err.details?' · '+err.details:'')+(err.hint?' · dica: '+err.hint:''));
+}
+var sbToastSeen={};
+function sbNoteError(where,res){
+  sbLogError(where,res);
+  if(!sbToastSeen[where]){
+    sbToastSeen[where]=true;
+    toast(where==='load'
+      ?'⚠ Não conseguimos carregar o progresso salvo desta conta agora. Vamos tentar de novo automaticamente.'
+      :'⚠ Não conseguimos salvar seu progresso no servidor agora. Continue estudando — tentaremos de novo a cada aula.');
+  }
+  return false;
+}
+/* Estado de erro PERSISTENTE da sincronização: quando a carga do
+   progresso é recusada pelo banco mesmo após as tentativas, a
+   plataforma não abre "como se estivesse tudo normal" — um aviso
+   fixo no topo da jornada explica que os números podem estar
+   desatualizados e que o salvamento está pausado, com um botão
+   para tentar a carga de novo. Ele some sozinho assim que uma
+   carga (deste botão ou de qualquer sync seguinte) funciona. */
+function showSyncError(){var b=document.getElementById('syncError');if(b)b.style.display='block';}
+function hideSyncError(){var b=document.getElementById('syncError');if(b)b.style.display='none';}
+var syncRetryBtn=document.getElementById('syncRetryBtn');
+if(syncRetryBtn)syncRetryBtn.addEventListener('click',function(){
+  syncRetryBtn.disabled=true;syncRetryBtn.textContent='Carregando…';
+  loadProgressFromSupabase().then(function(ok){
+    syncRetryBtn.disabled=false;syncRetryBtn.textContent='Tentar carregar de novo';
+    if(ok){hideSyncError();toast('✓ Progresso carregado — XP, aulas e conquistas restaurados do banco.');}
+    else toast('Ainda não foi possível carregar o progresso salvo. Tente de novo em alguns instantes.');
+  });
+});
 function ensureProfile(){
   if(!sb||!state.userId)return Promise.resolve(false);
   var uid=state.userId;
   return Promise.resolve(sb.from('profiles').upsert(
     {id:uid,name:(typeof pendingName!=='undefined'&&pendingName)?pendingName:null,xp:state.xp||0,level:state.level||1,streak:state.streak||0},
     {onConflict:'id',ignoreDuplicates:true}
-  )).then(sbResult,function(){return false;});
+  )).then(function(res){if(!sbResult(res))sbLogError('ensureProfile',res);return sbResult(res);},function(e){sbLogError('ensureProfile',e);return false;});
 }
 function saveProfileToSupabase(){
   if(!sb||!state.userId||sbProgressUser!==state.userId)return Promise.resolve(false);
   var uid=state.userId;
-  return Promise.resolve(sb.from('profiles').upsert(
-    {id:uid,name:(typeof pendingName!=='undefined'&&pendingName)?pendingName:null,xp:state.xp,level:state.level,streak:state.streak},
-    {onConflict:'id'}
-  )).then(sbResult,function(){return false;});
+  var payload={id:uid,name:(typeof pendingName!=='undefined'&&pendingName)?pendingName:null,xp:state.xp,level:state.level,streak:state.streak};
+  return Promise.resolve(sb.from('profiles').upsert(payload,{onConflict:'id'})).then(function(res){
+    if(sbResult(res))return true;
+    /* Recurso se o upsert for recusado: atualiza a linha existente;
+       se ela ainda não existir, insere. A falha final é registrada
+       e avisada — nunca mais some em silêncio. */
+    sbLogError('saveProfile/upsert',res);
+    return Promise.resolve(sb.from('profiles').update({name:payload.name,xp:payload.xp,level:payload.level,streak:payload.streak}).eq('id',uid).select('id')).then(function(uRes){
+      if(!uRes.error&&uRes.data&&uRes.data.length)return true;
+      return Promise.resolve(sb.from('profiles').insert(payload)).then(function(iRes){
+        if(sbResult(iRes))return true;
+        return sbNoteError('save',iRes);
+      },function(e){return sbNoteError('save',e);});
+    },function(e){return sbNoteError('save',e);});
+  },function(e){return sbNoteError('save',e);});
 }
 function writeProgressRow(slug){
   if(!sb||!state.userId||sbProgressUser!==state.userId)return Promise.resolve(false);
   var uid=state.userId;
   var total=lessonsOf(slug).length;
   var n=doneCount(slug);
-  return Promise.resolve(sb.from('progress').upsert(
-    {user_id:uid,course_slug:slug,lessons_done:n,completed:total>0&&n>=total},
-    {onConflict:'user_id,course_slug'}
-  )).then(sbResult,function(){return false;});
+  var payload={user_id:uid,course_slug:slug,lessons_done:n,completed:total>0&&n>=total};
+  return Promise.resolve(sb.from('progress').upsert(payload,{onConflict:'user_id,course_slug'})).then(function(res){
+    if(sbResult(res))return true;
+    /* Recurso essencial: a tabela progress NÃO tem coluna id e o
+       upsert com onConflict exige a constraint única
+       (user_id, course_slug). Sem ela, o PostgREST recusa TODA
+       escrita com 42P10 — era uma das formas de "salvar" sem nunca
+       gravar nada. Sem depender da constraint: lê a linha; se
+       existir, atualiza; se não, insere. */
+    sbLogError('writeProgress/upsert',res);
+    return Promise.resolve(sb.from('progress').select('user_id').eq('user_id',uid).eq('course_slug',slug)).then(function(sRes){
+      if(sRes.error)return sbNoteError('save',sRes);
+      if(sRes.data&&sRes.data.length){
+        return Promise.resolve(sb.from('progress').update({lessons_done:n,completed:payload.completed}).eq('user_id',uid).eq('course_slug',slug)).then(function(uRes){
+          if(sbResult(uRes))return true;
+          return sbNoteError('save',uRes);
+        },function(e){return sbNoteError('save',e);});
+      }
+      return Promise.resolve(sb.from('progress').insert(payload)).then(function(iRes){
+        if(sbResult(iRes))return true;
+        return sbNoteError('save',iRes);
+      },function(e){return sbNoteError('save',e);});
+    },function(e){return sbNoteError('save',e);});
+  },function(e){return sbNoteError('save',e);});
 }
 /* Conquistas: uma linha por conquista em achievements. A leitura usa
    só a contagem de linhas; na escrita, tenta gravar a chave da
@@ -5406,7 +5512,10 @@ var sbAchCount=0;       /* linhas de achievements que já existem no banco p/ es
 var sbAchLoaded=false;  /* true quando a leitura de achievements da carga funcionou */
 function sbInsertAchievement(uid,key){
   function bare(){
-    return Promise.resolve(sb.from('achievements').insert({user_id:uid})).then(sbResult,function(){return false;});
+    return Promise.resolve(sb.from('achievements').insert({user_id:uid})).then(function(res){
+      if(sbResult(res))return true;
+      return sbNoteError('save',res);
+    },function(e){return sbNoteError('save',e);});
   }
   if(sbAchCol===null)return bare();
   var cols=sbAchCol?[sbAchCol]:['badge','achievement','badge_key','name','slug'];
@@ -5417,7 +5526,11 @@ function sbInsertAchievement(uid,key){
       if(!res.error){sbAchCol=cols[i];return true;}
       var msg=((res.error.message||'')+' '+(res.error.details||'')).toLowerCase();
       if(msg.indexOf('column')>-1||msg.indexOf('schema cache')>-1||msg.indexOf('could not find')>-1)return attempt(i+1);
-      return true; /* duplicada ou já existente: a linha conta como gravada */
+      /* Antes esta linha devolvia "true" para QUALQUER outro erro
+         (permissão negada, RLS): a conquista era contada como salva
+         sem existir no banco e nunca voltava no próximo login.
+         Agora só conta quando o banco confirma a gravação. */
+      return sbNoteError('save',res);
     },function(){return attempt(i+1);});
   }
   return attempt(0);
@@ -5558,6 +5671,10 @@ function loadProgressFromSupabase(){
     if(state.userId!==uid)return false; /* a conta mudou no meio da carga */
     var pRes=results[0],gRes=results[1],aRes=results[2];
     if(!pRes||pRes.error||!gRes||gRes.error){
+      /* A falha fica registrada com o erro real do banco (nada de
+         sumir em silêncio) e a carga NÃO é marcada como concluída:
+         sbProgressUser continua livre para a próxima tentativa. */
+      sbLogError('load',(pRes&&pRes.error)?pRes:gRes);
       sbLoadingUser=null;sbLoadPromise=null;
       return false;
     }
@@ -5608,9 +5725,11 @@ function loadProgressFromSupabase(){
     }
     sbProgressUser=uid;
     sbLoadingUser=null;
+    hideSyncError();
     renderDash();renderStages();renderCourses();updateContinue();
     return true;
-  },function(){
+  },function(e){
+    sbLogError('load',e);
     if(sbLoadingUser===uid){sbLoadingUser=null;sbLoadPromise=null;}
     return false;
   });
@@ -5697,11 +5816,24 @@ if(sb){
     pendingName=(u.user_metadata&&u.user_metadata.name)||pendingName||(pendingEmail.split('@')[0]||'Aluno');
     /* Só desbloqueia DEPOIS de o progresso desta conta voltar do
        banco: o painel já abre com o XP, as aulas e as conquistas
-       salvos — nunca com o estado zerado nem com dados de outra conta. */
-    loadProgressFromSupabase().then(function(){
-      if(state.userId!==u.id)return;
-      loginSuccess(msg||('Sessão restaurada. Bom estudo, '+pendingName+'!'));
-    });
+       salvos — nunca com o estado zerado nem com dados de outra conta.
+       Se a carga falhar, tenta de novo (até 3 tentativas) ANTES de
+       abrir: abrir direto com a carga recusada era o que fazia a
+       conta "voltar zerada" a cada login, sem nenhum aviso. Se o
+       banco continuar recusando, a plataforma abre com o aviso
+       visível de que o progresso salvo não pôde ser carregado —
+       e os syncs seguintes continuam tentando recarregar. */
+    var openMsg=msg||('Sessão restaurada. Bom estudo, '+pendingName+'!');
+    var tryLoad=function(attempt){
+      loadProgressFromSupabase().then(function(ok){
+        if(state.userId!==u.id)return;
+        if(ok){loginSuccess(openMsg);return;}
+        if(attempt<3){setTimeout(function(){tryLoad(attempt+1);},900*attempt);return;}
+        sbNoteError('load',null);showSyncError();
+        loginSuccess(openMsg);
+      });
+    };
+    tryLoad(1);
   }
   function cleanAuthUrl(){
     try{
@@ -5765,6 +5897,7 @@ if(sb){
   logout=function(){
     var finish=function(){
       sbSessionHandled=false;sbProgressUser=null;sbLoadingUser=null;sbLoadPromise=null;sbStateUser=null;
+      hideSyncError();
       sbAchCount=0;sbAchLoaded=false;sbAchCol=undefined;
       state.realAccount=false;
       try{sb.auth.signOut();}catch(e){}
@@ -5781,6 +5914,12 @@ if(sb){
     var timeout=new Promise(function(res){setTimeout(res,2500);});
     Promise.race([flushed,timeout]).then(finish,finish);
   };
+  /* Fechar a aba ou trocar de app sem clicar em "sair" também não
+     pode perder a última aula: ao esconder/fechar a página, dispara
+     a gravação completa — a fila serializada mantém a ordem com os
+     syncs que já estavam pendentes. */
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&state.userId&&state.realAccount)syncAllProgressToSupabase();});
+  window.addEventListener('pagehide',function(){if(state.userId&&state.realAccount)syncAllProgressToSupabase();});
 }
 renderCourses();updateContinue();
 </script>
