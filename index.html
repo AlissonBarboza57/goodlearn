@@ -5393,7 +5393,7 @@ if(sb){
       });
     }else{
       sb.auth.signInWithPassword({email:email,password:pass}).then(function(res){
-        if(res.error){showErr('formErr','Não foi possível entrar: '+res.error.message);return;}
+        if(res.error){if(/not confirmed/i.test(res.error.message||'')){showErr('formErr','E-mail ainda não confirmado. Abra o e-mail que enviamos e clique no link de confirmação para liberar sua conta. Se o link expirou, cadastre-se novamente com o mesmo e-mail para receber um novo link.');}else{showErr('formErr','Não foi possível entrar: '+res.error.message);}return;}
         handleSbSession(res.data.session,'Login confirmado para '+email+'. Bom estudo, '+pendingName+'!');
       });
     }
