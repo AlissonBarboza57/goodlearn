@@ -268,6 +268,21 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--mut
 .continue-box{background:var(--panel2);border:1px solid var(--gold-dim);border-radius:14px;padding:16px;margin-top:16px}
 .continue-box h5{margin:0 0 4px;font-family:"Plus Jakarta Sans";font-size:14.5px;color:var(--gold-light)}
 .continue-box p{font-size:13.5px;color:var(--muted);margin-bottom:10px}
+/* REVIEW — "Revisar o que aprendi" */
+.review-box{margin-top:28px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px}
+.review-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.review-head h3{font-size:19px}
+.review-head p{color:var(--muted);font-size:14.5px;max-width:64ch;margin-top:4px}
+.review-count{font-family:"JetBrains Mono";font-size:12.5px;color:var(--gold-light);border:1px solid var(--gold-dim);border-radius:999px;padding:5px 12px;white-space:nowrap;background:rgba(217,166,46,.07)}
+.review-course{margin-top:20px}
+.review-course>h4{display:flex;align-items:center;gap:10px;font-size:15.5px;flex-wrap:wrap}
+.review-item{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line-soft);border-radius:12px;padding:12px 14px;margin-top:8px}
+.review-item .ri-t{flex:1;min-width:200px;font-size:14.5px;font-weight:600}
+.review-item .ri-t span{display:block;font-weight:400;color:var(--muted2);font-size:12.5px;font-family:"JetBrains Mono";margin-top:2px}
+.review-item .ri-actions{display:flex;gap:8px;flex-wrap:wrap}
+.review-empty{color:var(--muted);font-size:14.5px;border:1px dashed var(--line);border-radius:12px;padding:16px;text-align:center;margin-top:16px}
+.review-banner{background:rgba(59,130,246,.1);border:1px solid var(--blue);border-radius:12px;padding:13px 16px;font-weight:600;color:var(--text);margin-bottom:16px;font-size:14.5px;line-height:1.55}
+.review-banner b{color:var(--blue-bright)}
 .goal{margin-top:16px}
 .goal-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .goal-top h5{margin:0;font-family:"Plus Jakarta Sans";font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
@@ -552,6 +567,17 @@ body.unlocked #jornada{padding-top:40px}
           </div>
           <button type="button" class="link-btn" onclick="logout()" style="margin-top:10px">Sair da conta</button>
         </aside>
+      </div>
+      <div class="review-box" id="reviewBox">
+        <div class="review-head">
+          <div>
+            <h3>🔁 Revisar o que aprendi</h3>
+            <p>Rever é o que transforma aula assistida em conhecimento fixo. Aqui ficam todas as aulas que você já concluiu e os quizzes que já respondeu: abra qualquer um para reler a explicação, o código e o exercício — e refaça o quiz quantas vezes quiser. Revisar <b style="color:var(--text)">não apaga seu progresso</b> e <b style="color:var(--text)">não paga XP de novo</b>: o XP de cada quiz continua valendo uma única vez por aula, como sempre.</p>
+          </div>
+          <span class="review-count" id="reviewCount">0 aulas concluídas · 0 quizzes respondidos</span>
+        </div>
+        <div id="reviewList"></div>
+        <p class="review-empty" id="reviewEmpty">Você ainda não concluiu nenhuma aula. Assim que concluir a primeira, ela aparece aqui — junto com os quizzes respondidos — para você revisar quando quiser e fixar o conteúdo.</p>
       </div>
     </div>
   </section>
@@ -4930,6 +4956,9 @@ function renderDash(){
   if(brow){var BNAMES=['Primeiro Código','7 dias de streak','Caçador de Bugs','Mestre da Lógica','Arquiteto de APIs','Primeiro Deploy'];brow.querySelectorAll('.badge').forEach(function(b,i){var earned=i<state.badges;b.classList.toggle('earned',earned);b.textContent=(earned?'★ ':'🔒 ')+(BNAMES[i]||'Conquista');});}
   var gf=document.getElementById('goalFill');if(gf){gf.style.width=Math.min(100,Math.round(state.xpToday/150*100))+'%';document.getElementById('goalText').textContent=Math.min(state.xpToday,150)+' / 150 XP'+(state.xpToday>=150?' · meta batida ★':'');}
   var mf=document.getElementById('missionFill');if(mf){mf.style.width=Math.min(100,state.mission/5*100)+'%';document.getElementById('missionText').textContent=Math.min(state.mission,5)+' de 5 aulas concluídas'+(state.mission>=5?' · missão cumprida ★':'');}
+  /* A lista de revisão acompanha o painel: toda mudança de progresso
+     (aula concluída, carga da conta, login) redesenha as duas coisas. */
+  if(typeof renderReview==='function')renderReview();
 }
 function addXp(amount,label){
   state.xp+=amount;state.xpToday+=amount;state.lessons+=1;
@@ -5200,15 +5229,25 @@ function bonusXp(n){
   }
   renderDash();
 }
-function openCourse(slug,idx){
+function openCourse(slug,idx,review){
   if(!isUnlocked()){toast('🔒 Crie sua conta grátis ou entre para desbloquear este curso.');goAuth('register');return;}
   var L=lessonsOf(slug);if(!L.length){toast('Curso em preparação.');return;}
   if(!state.done[slug])state.done[slug]=[];
-  current={slug:slug,idx:(typeof idx==='number')?idx:firstIncomplete(slug)};
-  state.last={slug:slug,idx:current.idx};
+  var start=(typeof idx==='number')?idx:firstIncomplete(slug);
+  if(start<0)start=0;if(start>L.length-1)start=L.length-1;
+  current={slug:slug,idx:start,review:!!review};
+  /* Revisar uma aula antiga NÃO muda o "continue de onde parou":
+     o ponto de retomada continua sendo o curso em andamento. */
+  if(!review)state.last={slug:slug,idx:current.idx};
   document.getElementById('player').classList.add('open');
   document.body.style.overflow='hidden';
   renderPlayer();updateContinue();
+}
+/* Abre uma aula pelo modo "Revisar o que aprendi". Com toQuiz, o
+   player já cai direto no quiz da aula, pronto para refazer. */
+function openReview(slug,idx,toQuiz){
+  openCourse(slug,idx,true);
+  if(toQuiz)setTimeout(function(){var q=document.querySelector('#plBody .quiz-q');if(q)q.scrollIntoView({block:'start'});},80);
 }
 function closePlayer(){
   document.getElementById('player').classList.remove('open');
@@ -5232,7 +5271,7 @@ function renderPlayer(){
     if(i===current.idx)b.className='on';else if(state.done[current.slug][i])b.className='done';
     b.disabled=locked;
     if(locked)b.title='Conclua a aula anterior para desbloquear';
-    b.onclick=function(){current.idx=i;state.last={slug:current.slug,idx:i};renderPlayer();};
+    b.onclick=function(){current.idx=i;if(!current.review)state.last={slug:current.slug,idx:i};renderPlayer();};
     chips.appendChild(b);
   });
   document.getElementById('plCert').style.display='none';
@@ -5247,19 +5286,26 @@ function renderLesson(){
      um quiz "novo" e pagava +15 XP outra vez — a aula rendia 70 XP em
      vez dos 55 corretos (15 do quiz + 40 da conclusão). */
   var quizPaid=!!(state.quizXp[slug]||[])[idx];
+  /* Modo revisão (vindo de "Revisar o que aprendi"): a aula abre
+     completa para reler, o quiz pode ser REFEITO quantas vezes o
+     aluno quiser — mas nada é gravado de novo: o progresso não anda
+     para trás, a aula continua concluída e nenhum XP é pago outra
+     vez (o quiz segue valendo uma única vez por aula, por conta). */
+  var inReview=!!(current&&current.review);
   var box=document.getElementById('plBody');
   var html='<div class="lesson"><h4>Aula '+(idx+1)+' · '+l.t+'</h4>'
-    +'<p class="lmeta">⏱ '+l.m+' min de leitura e prática · +40 XP ao concluir</p>'
+    +'<p class="lmeta">⏱ '+l.m+' min de leitura e prática · '+(inReview?'🔁 modo revisão — praticar não paga XP de novo':'+40 XP ao concluir')+'</p>'
+    +(inReview?'<div class="review-banner">🔁 <b>Modo revisão</b> — releia a aula com calma e refaça o quiz para fixar. Nada aqui apaga seu progresso: a aula continua marcada como concluída e o XP dela não é pago outra vez.</div>':'')
     +(isDone?'<div class="done-banner">✓ Aula concluída — você já ganhou o XP dela. Revisar também fixa o conteúdo!</div>':'')
     +l.b
     +'<pre>'+l.code.replace(/</g,'&lt;')+'</pre>'
     +'<div class="exercise"><h5>Exercício prático — mão no código</h5><p>'+l.ex+'</p></div>'
     +(l.dx?'<div class="exercise challenge"><h5>Desafio — suba o nível <span class="lvl-tag">'+challengeLevel(idx)+'</span></h5><p>'+l.dx+'</p></div>':'')
-    +'<div class="quiz-q"><h4>Quiz rápido · '+(quizPaid?'✓ respondido':'+15 XP')+'</h4><p style="color:var(--muted);font-size:14.5px;margin:6px 0 12px">'+l.q[0]+'</p><div class="quiz-opts"></div><p class="quiz-fb"></p><p class="quiz-why"></p></div>'
+    +'<div class="quiz-q"><h4>Quiz rápido · '+(inReview?'🔁 revisão — pratique à vontade, sem XP':(quizPaid?'✓ respondido':'+15 XP'))+'</h4><p style="color:var(--muted);font-size:14.5px;margin:6px 0 12px">'+l.q[0]+'</p><div class="quiz-opts"></div><p class="quiz-fb"></p><p class="quiz-why"></p></div>'
     +'<div class="lesson-nav">'
     +(idx>0?'<button class="btn btn-ghost" id="btnPrev">← Aula anterior</button>':'<span></span>')
     +'<span class="spacer"></span>'
-    +(isDone?'':'<button class="btn btn-gold" id="btnComplete">Concluir aula (+40 XP)</button>')
+    +(isDone||inReview?'':'<button class="btn btn-gold" id="btnComplete">Concluir aula (+40 XP)</button>')
     +(idx<lessonsOf(slug).length-1?'<button class="btn btn-blue" id="btnNext" '+(isDone?'':'disabled style="opacity:.45"')+'>Próxima aula →</button>':'')
     +'</div></div>';
   box.innerHTML=html;
@@ -5267,7 +5313,21 @@ function renderLesson(){
   var shuffled=shuffledQuiz(l.q[1],l.q[2]);
   shuffled.opts.forEach(function(o,oi){
     var b=document.createElement('button');b.textContent=o;
-    if(quizPaid){
+    if(inReview){
+      /* Quiz REFAZÍVEL na revisão: alternativas embaralhadas de novo,
+         resposta com feedback e o "Por quê:" — mas é prática pura:
+         não chama bonusXp, não mexe em state.quizXp nem em
+         state.done. O XP deste quiz continua pago uma única vez
+         por aula e por conta, fora do modo revisão. */
+      b.onclick=function(){
+        if(b.parentNode.getAttribute('data-rev-done'))return;
+        b.parentNode.setAttribute('data-rev-done','1');
+        if(oi===shuffled.right){b.classList.add('right');fb.style.color='var(--green)';fb.textContent='✓ Correto! É assim que se fixa o conteúdo — revisão não paga XP de novo, mas o aprendizado fica.';}
+        else{b.classList.add('wrong');opts.children[shuffled.right].classList.add('right');fb.style.color='#FECACA';fb.textContent='✗ Ainda não — a resposta certa é: “'+shuffled.opts[shuffled.right]+'”. Releia a explicação acima e tente lembrar do porquê.';}
+        fb.classList.add('show');
+        if(l.q[3]){why.innerHTML='<b>Por quê:</b> '+l.q[3];why.classList.add('show');}
+      };
+    }else if(quizPaid){
       /* Quiz desta aula já pagou nesta conta: mostra a resposta certa
          e o porquê, com os botões inertes — revisar o conteúdo vale,
          ganhar os +15 XP de novo, não. */
@@ -5295,16 +5355,16 @@ function renderLesson(){
     }
     opts.appendChild(b);
   });
-  if(quizPaid){
+  if(quizPaid&&!inReview){
     fb.style.color='var(--green)';
-    fb.textContent='✓ Quiz já respondido — os +15 XP desta aula já estão na sua conta. Total da aula: 55 XP (15 do quiz + 40 da conclusão).';
+    fb.textContent='✓ Quiz já respondido — os +15 XP desta aula já estão na sua conta. Total da aula: 55 XP (15 do quiz + 40 da conclusão). Para praticar de novo, use "Refazer quiz" em Revisar o que aprendi.';
     fb.classList.add('show');
     if(l.q[3]){why.innerHTML='<b>Por quê:</b> '+l.q[3];why.classList.add('show');}
   }
   var bc=document.getElementById('btnComplete');
   if(bc)bc.onclick=completeLesson;
   var bn=document.getElementById('btnNext');
-  if(bn)bn.onclick=function(){current.idx++;state.last={slug:slug,idx:current.idx};renderPlayer();document.querySelector('.player-inner').scrollIntoView();};
+  if(bn)bn.onclick=function(){current.idx++;if(!current.review)state.last={slug:slug,idx:current.idx};renderPlayer();document.querySelector('.player-inner').scrollIntoView();};
   var bp=document.getElementById('btnPrev');
   if(bp)bp.onclick=function(){current.idx--;renderPlayer();};
 }
@@ -5359,19 +5419,102 @@ function downloadCertificate(c,name,hoje){
   a.download='certificado-'+c.slug+'.html';a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
 }
-/* ============ CONTINUE DE ONDE PAROU ============ */
+/* ============ CONTINUE DE ONDE PAROU (dinâmico, pelo progresso salvo) ============
+   O alvo da retomada é calculado do progresso que está na conta
+   (state.done, restaurado do banco a cada login) — nunca de um texto
+   fixo:
+   1) o curso em andamento em que o aluno parou por último
+      (state.last), se tiver aulas concluídas e não estiver terminado;
+   2) senão, o curso em andamento com mais aulas concluídas;
+   3) se nenhuma aula foi concluída ainda, vale o comportamento de
+      sempre: sugerir Lógica & Algoritmos como base. */
+function courseInProgress(slug){
+  var total=lessonsOf(slug).length;if(!total)return false;
+  var d=doneCount(slug);return d>0&&d<total;
+}
+function resumeTarget(){
+  if(state.last&&courseInProgress(state.last.slug))return {slug:state.last.slug,idx:firstIncomplete(state.last.slug)};
+  var best=null,bestDone=0;
+  COURSES.forEach(function(c){
+    if(!courseInProgress(c.slug))return;
+    var d=doneCount(c.slug);
+    if(d>bestDone){bestDone=d;best=c.slug;}
+  });
+  return best?{slug:best,idx:firstIncomplete(best)}:null;
+}
+function finishedCourseSlug(){
+  if(state.last){var t=lessonsOf(state.last.slug).length;if(t&&doneCount(state.last.slug)>=t)return state.last.slug;}
+  for(var i=0;i<COURSES.length;i++){var s=COURSES[i].slug;var tt=lessonsOf(s).length;if(tt&&doneCount(s)>=tt)return s;}
+  return null;
+}
 function updateContinue(){
   var t=document.getElementById('continueText');if(!t)return;
-  if(!state.last){return;}
-  var c=courseBySlug(state.last.slug);if(!c)return;
-  var total=lessonsOf(state.last.slug).length;var done=doneCount(state.last.slug);
-  if(done>=total){t.innerHTML='Você concluiu <b style="color:var(--text)">'+c.title+'</b> ★ — escolha o próximo curso e mantenha o ritmo!';}
-  else{t.innerHTML='<b style="color:var(--text)">'+c.title+'</b> · próxima: aula '+(firstIncomplete(state.last.slug)+1)+' de '+total+' ('+done+' concluídas)';}
+  var btn=document.getElementById('continueBtn');
+  var target=resumeTarget();
+  if(target){
+    var c=courseBySlug(target.slug);var L=lessonsOf(target.slug);var done=doneCount(target.slug);
+    t.innerHTML='Você parou em <b style="color:var(--text)">'+c.title+'</b> · próxima: <b style="color:var(--text)">Aula '+(target.idx+1)+' de '+L.length+' — '+L[target.idx].t+'</b> ('+done+' concluída'+(done===1?'':'s')+')';
+    if(btn)btn.textContent='Continuar na aula '+(target.idx+1)+' →';
+    return;
+  }
+  var fin=finishedCourseSlug();
+  if(fin){
+    t.innerHTML='Você concluiu <b style="color:var(--text)">'+courseBySlug(fin).title+'</b> ★ — escolha o próximo curso e mantenha o ritmo!';
+    if(btn)btn.textContent='Escolher o próximo curso →';
+    return;
+  }
+  t.innerHTML='Comece pelo curso de Lógica &amp; Algoritmos — é a base de tudo o que vem depois.';
+  if(btn)btn.textContent='Ir para a próxima aula →';
 }
 function continueStudy(){
-  if(state.last&&doneCount(state.last.slug)<lessonsOf(state.last.slug).length){openCourse(state.last.slug);}
-  else if(state.last){document.getElementById('cursos').scrollIntoView({behavior:'smooth'});}
-  else{openCourse('logica');}
+  var target=resumeTarget();
+  if(target){openCourse(target.slug,target.idx);return;}
+  if(finishedCourseSlug()){document.getElementById('cursos').scrollIntoView({behavior:'smooth'});return;}
+  openCourse('logica');
+}
+/* ============ REVISAR O QUE APRENDI ============
+   Lista, por curso, tudo o que o aluno já concluiu (state.done) e
+   todos os quizzes já respondidos (state.quizXp) — os dois vindos do
+   progresso salvo na conta. Cada item abre a aula no modo revisão
+   (openReview): rever não apaga progresso nem paga XP de novo. */
+function renderReview(){
+  var list=document.getElementById('reviewList');if(!list)return;
+  var empty=document.getElementById('reviewEmpty');
+  var countEl=document.getElementById('reviewCount');
+  list.innerHTML='';
+  var totalDone=0,totalQuiz=0,groups=0;
+  COURSES.forEach(function(c){
+    var L=lessonsOf(c.slug);if(!L.length)return;
+    var d=state.done[c.slug]||[];var qz=state.quizXp[c.slug]||[];
+    var idxs=[];
+    for(var i=0;i<L.length;i++){if(d[i]||qz[i])idxs.push(i);}
+    if(!idxs.length)return;
+    groups++;
+    var doneN=doneCount(c.slug);
+    var g=document.createElement('div');g.className='review-course';
+    g.innerHTML='<h4><span class="lang-ico">'+c.icon+'</span> '+c.title+' <span class="tag blue">'+doneN+' de '+L.length+' aulas concluídas</span></h4>';
+    idxs.forEach(function(i){
+      if(d[i])totalDone++;
+      if(qz[i])totalQuiz++;
+      var row=document.createElement('div');row.className='review-item';
+      var tags=(d[i]?'<span class="tag blue">✓ Aula concluída</span> ':'')+(qz[i]?'<span class="tag gold">✓ Quiz respondido</span>':'');
+      row.innerHTML='<div class="ri-t">Aula '+(i+1)+' · '+L[i].t+'<span>'+(d[i]?'XP da aula já creditado':'Aula ainda não concluída')+(qz[i]?' · quiz já valeu +15 XP uma vez':'')+'</span></div>'+(tags?'<div>'+tags+'</div>':'');
+      var acts=document.createElement('div');acts.className='ri-actions';
+      var b1=document.createElement('button');b1.className='btn btn-ghost btn-sm';b1.textContent='Rever aula';
+      b1.onclick=(function(s,ix){return function(){openReview(s,ix,false);};})(c.slug,i);
+      acts.appendChild(b1);
+      if(qz[i]){
+        var b2=document.createElement('button');b2.className='btn btn-blue btn-sm';b2.textContent='Refazer quiz';
+        b2.onclick=(function(s,ix){return function(){openReview(s,ix,true);};})(c.slug,i);
+        acts.appendChild(b2);
+      }
+      row.appendChild(acts);
+      g.appendChild(row);
+    });
+    list.appendChild(g);
+  });
+  if(empty)empty.style.display=groups?'none':'block';
+  if(countEl)countEl.textContent=totalDone+' aula'+(totalDone===1?'':'s')+' concluída'+(totalDone===1?'':'s')+' · '+totalQuiz+' quiz'+(totalQuiz===1?'':'zes')+' respondido'+(totalQuiz===1?'':'s');
 }
 /* ============ SUPABASE REAL (opcional) ============
    Para ativar o login de verdade (e-mail real com link de confirmação,
@@ -6074,7 +6217,7 @@ if(sb){
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&state.userId&&state.realAccount)syncAllProgressToSupabase();});
   window.addEventListener('pagehide',function(){if(state.userId&&state.realAccount)syncAllProgressToSupabase();});
 }
-renderCourses();updateContinue();
+renderCourses();updateContinue();renderReview();
 </script>
 </body>
 </html>
