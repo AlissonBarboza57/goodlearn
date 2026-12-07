@@ -5504,6 +5504,9 @@ function completeProject(){
     renderPlayer();
   }
 }
+/* Escapa texto digitado pelo usuário antes de colocá-lo em HTML (certificado):
+   sem isso, um nome de cadastro com marcação HTML executaria no navegador. */
+function escHtml(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function showCertificate(slug){
   var c=courseBySlug(slug);
   if(!state.certs[slug]){state.certs[slug]=true;state.badges++;bonusXp(100);}
@@ -5512,7 +5515,7 @@ function showCertificate(slug){
   var box=document.getElementById('plCert');box.style.display='block';
   box.innerHTML='<div class="cert"><span class="kicker">// Certificado de conclusão</span>'
     +'<p style="color:var(--muted);margin-top:10px">Certificamos que</p>'
-    +'<p class="c-name">'+name+'</p>'
+    +'<p class="c-name">'+escHtml(name)+'</p>'
     +'<p style="color:var(--muted)">concluiu o curso</p>'
     +'<p class="c-course">'+c.title+'</p>'
     +'<p style="color:var(--muted);font-size:14px;margin-top:8px">'+lessonsOf(slug).length+' aulas · projeto prático final concluído · exercícios e quizzes aprovados · '+hoje+' · GoodLearn</p>'
@@ -5529,7 +5532,7 @@ function downloadCertificate(c,name,hoje){
   +'<style>body{font-family:Georgia,serif;background:#0A142E;color:#EDF2FF;display:grid;place-items:center;min-height:100vh;margin:0}'
   +'.cert{border:3px solid #D9A62E;border-radius:16px;padding:56px 64px;text-align:center;max-width:720px}'
   +'h1{color:#F0CD6B;font-size:34px;margin:6px 0}p{color:#9DABCC}.nome{font-size:30px;color:#EDF2FF;font-weight:bold}.curso{font-size:22px;color:#EDF2FF}</style></head>'
-  +'<body><div class="cert"><p>GOODLEARN · CERTIFICADO DE CONCLUSÃO</p><p>Certificamos que</p><p class="nome">'+name+'</p>'
+  +'<body><div class="cert"><p>GOODLEARN · CERTIFICADO DE CONCLUSÃO</p><p>Certificamos que</p><p class="nome">'+escHtml(name)+'</p>'
   +'<p>concluiu o curso</p><p class="curso">'+c.title+'</p><p>'+hoje+'</p></div></body></html>';
   var blob=new Blob([html],{type:'text/html'});
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);
