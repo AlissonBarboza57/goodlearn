@@ -283,6 +283,15 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--mut
 .review-empty{color:var(--muted);font-size:14.5px;border:1px dashed var(--line);border-radius:12px;padding:16px;text-align:center;margin-top:16px}
 .review-banner{background:rgba(59,130,246,.1);border:1px solid var(--blue);border-radius:12px;padding:13px 16px;font-weight:600;color:var(--text);margin-bottom:16px;font-size:14.5px;line-height:1.55}
 .review-banner b{color:var(--blue-bright)}
+/* PROJETO PRÁTICO FINAL (etapa depois da aula 16) */
+.pl-lessons button.proj{border-color:var(--gold-dim);color:var(--gold-light)}
+.pl-lessons button.proj.on{background:var(--gold);border-color:var(--gold);color:#241A02}
+.pl-lessons button.proj.done{border-color:var(--green);color:var(--green);background:var(--bg)}
+.proj-steps{list-style:none;counter-reset:pstep;margin:0 0 16px;padding:0}
+.proj-steps li{counter-increment:pstep;display:flex;gap:13px;background:var(--panel2);border:1px solid var(--line-soft);border-radius:12px;padding:13px 15px;margin-bottom:9px;font-size:14.5px;color:var(--muted);line-height:1.55}
+.proj-steps li::before{content:counter(pstep);flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-family:"Plus Jakarta Sans";font-weight:800;font-size:14px;display:grid;place-items:center;margin-top:1px}
+.proj-steps li b{color:var(--text)}
+.proj-steps li code{font-family:"JetBrains Mono";font-size:12.5px;color:var(--gold-light)}
 .goal{margin-top:16px}
 .goal-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .goal-top h5{margin:0;font-family:"Plus Jakarta Sans";font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
@@ -572,7 +581,7 @@ body.unlocked #jornada{padding-top:40px}
         <div class="review-head">
           <div>
             <h3>🔁 Revisar o que aprendi</h3>
-            <p>Rever é o que transforma aula assistida em conhecimento fixo. Aqui ficam todas as aulas que você já concluiu e os quizzes que já respondeu: abra qualquer um para reler a explicação, o código e o exercício — e refaça o quiz quantas vezes quiser. Revisar <b style="color:var(--text)">não apaga seu progresso</b> e <b style="color:var(--text)">não paga XP de novo</b>: o XP de cada quiz continua valendo uma única vez por aula, como sempre.</p>
+            <p>Rever é o que transforma aula assistida em conhecimento fixo. Aqui ficam todas as aulas que você já concluiu, os quizzes que já respondeu e os projetos práticos finais que você concluiu: abra qualquer um para reler a explicação, o código e o exercício — refaça o quiz quantas vezes quiser e releia o passo a passo do projeto quando quiser. Revisar <b style="color:var(--text)">não apaga seu progresso</b> e <b style="color:var(--text)">não paga XP de novo</b>: o XP de cada quiz e de cada projeto continua valendo uma única vez, como sempre.</p>
           </div>
           <span class="review-count" id="reviewCount">0 aulas concluídas · 0 quizzes respondidos</span>
         </div>
@@ -588,7 +597,7 @@ body.unlocked #jornada{padding-top:40px}
       <div class="sec-head">
         <span class="kicker">// Catálogo completo</span>
         <h2>18 cursos longos — 16 aulas por curso, do fundamento ao avançado</h2>
-        <p>Cada curso tem 16 aulas completas dentro da plataforma, em progressão gradual — dos fundamentos ao nível avançado: explicação didática, código comentado passo a passo, exercício prático, um desafio extra que sobe de nível aula a aula e quiz com alternativas embaralhadas e a explicação de cada resposta. Conclua as aulas em ordem, some XP na jornada e, ao fechar um curso, receba seu certificado.</p>
+        <p>Cada curso tem 16 aulas completas dentro da plataforma, em progressão gradual — dos fundamentos ao nível avançado: explicação didática, código comentado passo a passo, exercício prático, um desafio extra que sobe de nível aula a aula e quiz com alternativas embaralhadas e a explicação de cada resposta. E cada curso fecha com um <strong style="color:var(--text)">projeto prático final guiado</strong> — objetivo claro, passo a passo numerado e resultado esperado — que aplica o curso inteiro e vale <strong style="color:var(--text)">+100 XP</strong>. Conclua as aulas em ordem, conclua o projeto, some XP na jornada e, ao fechar um curso, receba seu certificado.</p>
       </div>
       <div class="filters" id="catFilters" role="group" aria-label="Filtrar por área"></div>
       <div class="search-row">
@@ -4866,6 +4875,32 @@ var COURSES=[
  {slug:"git",icon:"GIT",cat:"Fundamentos",lvl:"Fundamentos",h:"12h",lessons:64,xp:500,title:"Git, GitHub & Fluxo Profissional",desc:"Branches, code review, CI/CD e o fluxo de trabalho que todo time de desenvolvimento usa.",topics:["Git avançado: rebase, cherry-pick, bisect","Pull requests e code review","GitHub Actions e CI/CD","Versionamento semântico e releases"]},
  {slug:"devops",icon:"CLD",cat:"Web",lvl:"Avançado",h:"28h",lessons:140,xp:1200,title:"Deploy, Docker & Cloud Essencial",desc:"Containers, pipelines e observabilidade: tirar o projeto da sua máquina e colocar no mundo.",topics:["Docker e docker-compose","Deploy Vercel, Render e VPS","Variáveis, segredos e ambientes","Logs, métricas e monitoramento"]}
 ];
+/* ============ PROJETO PRÁTICO FINAL DE CADA CURSO ============
+   Etapa guiada depois da aula 16: objetivo claro, passo a passo
+   numerado e resultado esperado. Concluir vale +100 XP, uma única
+   vez por curso (a marca fica em state.proj, salva na conta junto
+   com aulas e quizzes), e o certificado só é liberado com as 16
+   aulas E o projeto concluídos. */
+var PROJECTS={
+ logica:{t:"Jogo de adivinhação com ranking",goal:"Construir um jogo completo no console: o computador sorteia um número de 1 a 100, o jogador tenta adivinhar recebendo dicas de “maior” ou “menor”, e no fim um ranking guarda as melhores pontuações — quem acerta em menos tentativas fica na frente. É a lógica do curso inteira em um programa só: variáveis, condições, laços, funções e ordenação.",steps:["<b>Desenhe o algoritmo no papel</b> antes de codar: sortear o número, ler o palpite, comparar, repetir até acertar e contar as tentativas. Entrada, processamento e saída bem separados.","<b>Implemente o sorteio e o laço principal:</b> guarde o número secreto, a variável de tentativas e repita a leitura do palpite enquanto ele for diferente do segredo.","<b>Adicione as dicas e a validação:</b> a cada palpite, diga se o número é maior ou menor — e rejeite palpites fora do intervalo de 1 a 100 sem contar a tentativa.","<b>Classifique o desempenho ao acertar:</b> até 5 tentativas, excelente; até 8, bom; acima disso, “continue praticando”. Mostre a frase junto com o total de tentativas.","<b>Crie o ranking:</b> guarde nome e tentativas de cada partida numa lista de registros, ordene do menor para o maior número de tentativas e mostre os 5 melhores ao fim de cada partida.","<b>Desafio final:</b> adicione os níveis de dificuldade (fácil: 1 a 50; normal: 1 a 100; difícil: 1 a 500) e um limite de 12 tentativas no modo difícil, com mensagem de derrota mostrando qual era o número."],result:"Um jogo completo e jogável: sorteia o número, dá dicas a cada palpite, conta as tentativas, classifica seu desempenho e mantém um ranking dos melhores jogadores — pronto para mostrar a qualquer pessoa como prova do que você aprendeu de lógica."},
+ python:{t:"Organizador de arquivos com relatório",goal:"Criar uma automação em Python que pega uma pasta bagunçada, organiza os arquivos em subpastas por tipo (imagens, documentos, planilhas e outros) e gera um relatório com o resumo do que foi feito — a automação clássica que economiza horas de trabalho manual.",steps:["<b>Monte a pasta de teste:</b> crie uma pasta “bagunca” com pelo menos 15 arquivos variados (extensões .jpg, .pdf, .txt, .xlsx, .zip e alguns sem extensão). Nunca teste automação de arquivos na pasta real.","<b>Liste e classifique:</b> percorra a pasta com <code>pathlib</code> e monte um dicionário que liga cada extensão à sua categoria (imagens, documentos, planilhas, outros).","<b>Mova com segurança:</b> crie as subpastas de destino e mova cada arquivo; se já existir um arquivo com o mesmo nome no destino, renomeie o novo com um sufixo (arquivo_2, arquivo_3…) em vez de sobrescrever.","<b>Gere o relatório:</b> conte quantos arquivos foram para cada categoria e grave um <code>relatorio.txt</code> (e uma versão <code>relatorio.csv</code>) com data, totais por categoria e a lista de arquivos movidos.","<b>Torne a automação idempotente:</b> rode o script duas vezes seguidas — na segunda, nada deve ser movido de novo nem duplicado. Adicione o modo simulação (dry-run), que só imprime o que <i>seria</i> feito.","<b>Desafio final:</b> aceite a pasta como argumento de linha de comando e registre cada execução num arquivo de log com data e hora."],result:"Um script reutilizável que organiza qualquer pasta em segundos e deixa um relatório claro do que fez — com simulação antes de executar e sem risco de sobrescrever arquivos. É exatamente o tipo de automação que o curso prometeu: Python trabalhando por você."},
+ js:{t:"Lista de tarefas com filtros e persistência",goal:"Construir uma lista de tarefas completa no navegador: adicionar, concluir e remover tarefas, filtrar por status, buscar por texto — e tudo continua salvo ao fechar e reabrir a página, usando localStorage e JSON.",steps:["<b>Estruture a página:</b> um campo de texto, um botão de adicionar e a lista. Modele cada tarefa como um objeto <code>{ id, titulo, feita }</code> guardado num array.","<b>Renderize a partir do array:</b> uma função desenha a lista inteira a partir do estado — nada de mexer no DOM item por item na mão. Marcar como feita e remover atualizam o array e redesenham.","<b>Adicione os filtros:</b> botões Todas / Ativas / Concluídas e um campo de busca que filtra pelo título, combinando os dois critérios.","<b>Persista com localStorage:</b> a cada mudança, salve o array com <code>JSON.stringify</code>; ao abrir a página, leia com <code>JSON.parse</code> (com valor padrão se estiver vazio ou corrompido).","<b>Polimento de uso real:</b> contador de tarefas restantes, botão “limpar concluídas”, Enter no campo também adiciona, e título vazio é rejeitado com um aviso.","<b>Desafio final:</b> adicione edição do título com duplo clique e ordene as tarefas ativas antes das concluídas, sem perder a ordem de criação."],result:"Um app de tarefas funcional de verdade, que sobrevive ao fechamento do navegador: você adiciona, conclui, filtra, busca e limpa — e ao reabrir, está tudo lá. DOM, eventos, arrays, JSON e armazenamento local trabalhando juntos."},
+ "ts-react":{t:"Catálogo de produtos com busca",goal:"Criar um catálogo de produtos em React com TypeScript: lista de produtos tipada, busca por texto, filtro por categoria e tela de detalhes — com a tipagem trabalhando a seu favor, sem nenhum <code>any</code> perdido.",steps:["<b>Modele os dados:</b> defina a interface <code>Produto</code> (id, nome, categoria, preço, descrição, em estoque) e crie uma lista local com pelo menos 12 produtos variados.","<b>Monte os componentes:</b> <code>ProdutoCard</code> (um produto), <code>Catalogo</code> (a grade) e <code>Busca</code> (campo + seletor de categoria), cada um com as props tipadas.","<b>Ligue a busca e o filtro:</b> o estado guarda o texto e a categoria; a lista exibida é derivada com <code>filter</code> — e a tela mostra quantos produtos foram encontrados (ou a mensagem de “nada encontrado”).","<b>Adicione os detalhes:</b> clicar num produto seleciona ele e mostra um painel/modal de detalhes, com botão de fechar — o estado da seleção também é tipado (produto ou <code>null</code>).","<b>Formate como produto real:</b> preço em reais com <code>Intl.NumberFormat</code>, selo de “esgotado” para quem está fora de estoque e botão de comprar desabilitado nesses casos.","<b>Desafio final:</b> adicione ordenação (menor preço, maior preço, nome) e um carrinho simples com a contagem de itens no topo da página."],result:"Um catálogo navegável e tipado de ponta a ponta: busca, filtra, ordena e mostra detalhes sem recarregar a página — a base de qualquer loja ou vitrine feita com React e TypeScript."},
+ node:{t:"API REST de tarefas com autenticação",goal:"Construir uma API REST completa em Node.js: cadastro e login de usuários com senha protegida por hash, token JWT e CRUD de tarefas em que cada usuário só enxerga e altera as próprias tarefas.",steps:["<b>Suba o esqueleto:</b> projeto Node com Express (ou Fastify), rota de saúde <code>GET /health</code> e a estrutura em camadas que o curso ensinou (rotas finas, regras no service).","<b>CRUD de tarefas primeiro, sem login:</b> criar, listar, buscar por id, atualizar e excluir, com os status HTTP corretos (201, 200, 404) e validação dos campos obrigatórios.","<b>Cadastro e login:</b> rota de cadastro guardando a senha com hash (bcrypt) e rota de login que confere a senha e devolve um JWT assinado.","<b>Proteja as rotas:</b> middleware de autenticação que valida o JWT e injeta o usuário na requisição; sem token válido, 401.","<b>Amarre as tarefas ao dono:</b> cada tarefa nasce com o id do usuário do token, e listar/buscar/alterar/excluir só alcançam tarefas do próprio usuário (a de outro usuário responde 404).","<b>Desafio final:</b> tratamento de erros centralizado, paginação simples na listagem (<code>?page=</code> e <code>?limit=</code>) e uma coleção de requisições de teste documentando cada rota."],result:"Uma API de verdade, com dono e regra: dois usuários diferentes não enxergam as tarefas um do outro, senhas nunca ficam em texto puro e cada rota responde com o status certo. É o back-end mínimo que qualquer aplicativo real precisa."},
+ java:{t:"API de cadastro com banco de dados",goal:"Construir uma API de cadastro de alunos com Spring Boot e banco de dados de verdade: CRUD completo, validação, tratamento de erros padronizado e persistência com JPA — o formato das APIs corporativas que o curso apresentou.",steps:["<b>Crie o projeto</b> no Spring Initializr com Spring Web, Spring Data JPA e Validation, e configure o banco embutido (H2) para desenvolver sem instalar nada.","<b>Modele a entidade</b> <code>Aluno</code> (id, nome, e-mail único, curso, data de matrícula) e o repositório com Spring Data — incluindo uma busca por nome e outra por curso derivadas do nome do método.","<b>Monte o CRUD com DTOs:</b> criar, listar, buscar, atualizar e excluir usando DTOs de entrada e saída (a entidade não sai direto na API) e validação com anotações (<code>@NotBlank</code>, <code>@Email</code>).","<b>Padronize os erros:</b> um tratador global que responde 404 para aluno inexistente e 400 com a lista de campos inválidos — sempre no mesmo formato de JSON.","<b>Troque o banco por PostgreSQL</b> usando profiles do Spring: <code>dev</code> continua no H2 e <code>prod</code> aponta para o PostgreSQL, sem mudar uma linha de código.","<b>Desafio final:</b> adicione paginação e ordenação na listagem e um teste de integração que cadastra, busca e exclui um aluno."],result:"Uma API corporativa completa: cadastra alunos num banco relacional, valida os dados, responde erros padronizados e troca de banco só mudando o profile — pronta para virar a base de sistemas maiores."},
+ csharp:{t:"API de pedidos com .NET",goal:"Construir uma API de pedidos em C# com ASP.NET Core e Entity Framework: produtos, clientes e pedidos com itens, total calculado no servidor e banco persistido — o fluxo de uma loja de verdade.",steps:["<b>Crie o projeto</b> ASP.NET Core e modele as entidades <code>Cliente</code>, <code>Produto</code> e <code>Pedido</code> com seus itens (produto, quantidade, preço do momento da compra).","<b>Configure o EF Core</b> com SQLite (arquivo local) e crie o banco com migrations — nada de criar tabela na mão.","<b>CRUD de produtos e clientes</b> com DTOs e validação: preço maior que zero, nome obrigatório e e-mail válido.","<b>Implemente o pedido:</b> a rota recebe cliente e itens, confere se os produtos existem, calcula o total no servidor com LINQ (nunca confie no total que o cliente enviar) e grava tudo numa operação só.","<b>Consultas de relatório:</b> total vendido por cliente e produtos mais vendidos, usando <code>GroupBy</code> e projeções do LINQ.","<b>Desafio final:</b> status do pedido (novo, pago, enviado, cancelado) com regra de transição — pedido cancelado não pode ser enviado — e Swagger documentando tudo."],result:"Uma API de pedidos que se comporta como sistema de loja: cadastra, vende calculando o total com segurança, persiste no banco via migrations e responde relatórios de vendas com LINQ."},
+ go:{t:"Serviço de monitoramento com concorrência",goal:"Construir um serviço em Go que verifica se uma lista de sites está no ar — checando todos em paralelo com goroutines e canais, medindo o tempo de cada um e gerando um relatório ordenado.",steps:["<b>Comece sequencial:</b> leia uma lista de URLs de um arquivo texto e verifique cada uma com uma requisição HTTP, anotando status e tempo de resposta.","<b>Meça e registre:</b> para cada site, guarde URL, código de status, tempo em milissegundos e se está no ar (status menor que 400). Trate timeout: nenhum site pode travar o programa.","<b>Paralelize com goroutines:</b> dispare uma goroutine por site e receba os resultados por um canal — compare o tempo total com a versão sequencial e veja a concorrência pagar o aluguel.","<b>Gere o relatório:</b> ordene os resultados do mais rápido para o mais lento, mostre um resumo (quantos no ar, quantos fora, tempo médio) e grave tudo num arquivo de log com data e hora.","<b>Deixe configurável:</b> flags de linha de comando para o arquivo de sites, o número de rodadas e o intervalo entre elas.","<b>Desafio final:</b> rode as checagens em ciclos contínuos até o usuário interromper (Ctrl+C), encerrando as goroutines de forma limpa."],result:"Um monitor de sites rápido de verdade: checa a lista inteira em paralelo, mede tempos, grava o histórico e resume a saúde dos serviços — goroutines e canais resolvendo um problema real."},
+ rust:{t:"Ferramenta de linha de comando rápida e segura",goal:"Construir uma CLI em Rust que analisa arquivos de texto: conta linhas, palavras e caracteres, descobre as palavras mais frequentes e nunca quebra com erro feio — arquivo inexistente vira uma mensagem clara, não um pânico.",steps:["<b>Crie o projeto</b> com Cargo e leia o caminho do arquivo dos argumentos da linha de comando, com mensagem de uso quando ele faltar.","<b>Leia com segurança:</b> carregue o conteúdo tratando o erro com <code>Result</code> e o operador <code>?</code> — nada de <code>unwrap</code> no caminho principal.","<b>Conte o básico:</b> linhas, palavras e caracteres, exibidos num resumo formatado e alinhado.","<b>Ache as palavras mais frequentes:</b> normalize o texto (minúsculas, sem pontuação), conte com um <code>HashMap</code> e mostre o top 10 ordenado — desempate em ordem alfabética.","<b>Teste de verdade:</b> escreva testes com <code>cargo test</code> para a contagem e para a frequência, usando textos pequenos de resultado conhecido.","<b>Desafio final:</b> aceite vários arquivos de uma vez e mostre o resumo individual e o total geral; rode com um arquivo grande e observe a velocidade."],result:"Uma ferramenta de terminal rápida e à prova de erro bobo: analisa qualquer texto, aponta as palavras dominantes e responde com mensagens claras em qualquer situação — ownership e tratamento de erros trabalhando por você."},
+ php:{t:"Blog com painel administrativo",goal:"Construir um blog completo em Laravel: página pública com listagem e leitura de posts, busca, categorias — e um painel protegido por login para criar, editar e excluir posts.",steps:["<b>Modele o blog:</b> migrations de <code>posts</code> (título, resumo, conteúdo, categoria, data de publicação) e <code>categorias</code>, com seeders criando categorias e posts de exemplo.","<b>Parte pública:</b> página inicial com os posts publicados (mais novos primeiro), página de leitura do post e filtro por categoria.","<b>Busca:</b> campo que procura no título e no conteúdo, mantendo o termo digitado na tela e mostrando quantos resultados apareceram.","<b>Autenticação e painel:</b> login funcionando e área administrativa onde só quem está logado entra — visitante que tentar acessar é mandado para o login.","<b>CRUD no painel:</b> criar, editar e excluir posts com validação (título e conteúdo obrigatórios) e mensagens de sucesso claras; rascunho não aparece na parte pública.","<b>Desafio final:</b> paginação na listagem pública e página de “sobre o autor” editável pelo painel."],result:"Um blog publicável de verdade: leitores navegam, buscam e leem; o autor administra tudo por um painel com login — migrations, Eloquent, rotas e Blade encaixados num produto só."},
+ kotlin:{t:"App Android de notas",goal:"Construir um app Android de notas com Jetpack Compose e arquitetura MVVM: criar, editar, buscar e excluir notas, tudo salvo no aparelho com Room — o app continua com suas notas ao fechar e abrir.",steps:["<b>Modele a nota:</b> entidade Room com id, título, conteúdo e data de última edição, mais o DAO com inserir, atualizar, excluir e listar ordenado por data.","<b>Monte o ViewModel:</b> exponha a lista de notas como <code>StateFlow</code> e as operações (salvar, excluir, buscar) como funções — a tela só observa e chama.","<b>Tela de lista:</b> LazyColumn com os cartões das notas (título, prévia do conteúdo e data) e botão de nova nota; lista vazia mostra uma mensagem amigável.","<b>Tela de edição:</b> campos de título e conteúdo que salvam no ViewModel; voltar sem escrever nada não cria nota vazia.","<b>Busca e exclusão:</b> campo de busca que filtra pelo título/conteúdo e exclusão com confirmação — apagar sem querer não pode ser fácil.","<b>Desafio final:</b> fixe notas importantes no topo da lista e mostre quantas notas existem no cabeçalho do app."],result:"Um app de notas completo e instalável: escreve, edita, busca e apaga, com tudo persistido no Room e a arquitetura MVVM separando tela, regras e dados como nos apps profissionais."},
+ swift:{t:"App iOS de hábitos",goal:"Construir um app iOS de hábitos com SwiftUI: cadastrar hábitos, marcar o que foi feito hoje, acompanhar a sequência de dias de cada um e ver o progresso da semana — com tudo salvo no aparelho.",steps:["<b>Modele o hábito:</b> uma estrutura/classe com nome, ícone, dias marcados e data de criação — e a regra de cálculo da sequência atual (dias seguidos até hoje).","<b>Lista de hábitos:</b> tela principal com cada hábito, sua sequência atual e um botão de marcar/desmarcar o dia de hoje, com animação simples ao concluir.","<b>Criar hábito:</b> formulário com nome e escolha de ícone, com validação de nome vazio; o novo hábito já aparece na lista.","<b>Persistência:</b> salve os hábitos e as marcações no aparelho (SwiftData ou arquivo JSON via Codable) e carregue tudo ao abrir o app.","<b>Progresso da semana:</b> uma tela ou seção com os últimos 7 dias de cada hábito e o percentual de conclusão da semana.","<b>Desafio final:</b> recorde pessoal por hábito (maior sequência já alcançada) exibido no detalhe — e comemoração visual quando uma sequência bate o recorde."],result:"Um app de hábitos funcional: você cadastra, marca o dia, vê as sequências crescerem e o progresso da semana — SwiftUI, estado e persistência local num produto completo."},
+ flutter:{t:"App de finanças pessoais multiplataforma",goal:"Construir um app de finanças em Flutter que roda em Android e iOS com o mesmo código: registrar receitas e despesas, ver o saldo, filtrar por mês e resumir os gastos por categoria — com os dados salvos no aparelho.",steps:["<b>Modele o lançamento:</b> classe com descrição, valor, tipo (receita/despesa), categoria e data — e a lista inicial vazia com estado gerenciado de forma simples e clara.","<b>Tela inicial:</b> cartão de saldo (receitas − despesas do mês), lista de lançamentos com ícones por tipo e botão flutuante de novo lançamento.","<b>Formulário completo:</b> descrição, valor com máscara de moeda, tipo, categoria e data — com validação (valor maior que zero e descrição obrigatória).","<b>Persistência local:</b> salve os lançamentos no aparelho (shared_preferences com JSON ou uma base local) e carregue ao abrir; excluir um lançamento pede confirmação.","<b>Resumo por categoria:</b> tela ou seção que soma as despesas por categoria no mês, com barras proporcionais feitas com widgets — sem biblioteca de gráfico.","<b>Desafio final:</b> navegação entre meses (anterior/próximo) recalculando saldo, lista e resumo — e um gráfico de barras simples comparando receitas e despesas dos últimos 6 meses."],result:"Um controle financeiro de bolso, completo e multiplataforma: registra, persiste, filtra por mês e mostra para onde o dinheiro foi — um código só, dois sistemas."},
+ sql:{t:"Banco de um e-commerce: modelagem e consultas",goal:"Projetar e construir o banco de dados completo de um e-commerce em SQL: clientes, produtos, pedidos, itens e pagamentos com integridade garantida pelo próprio banco — e os relatórios que o dono da loja pediria toda semana.",steps:["<b>Desenhe o modelo no papel:</b> entidades, relacionamentos e cardinalidades (um cliente tem muitos pedidos; um pedido tem muitos itens; um item é de um produto). Só depois abra o editor.","<b>Crie o esquema:</b> tabelas com chaves primárias, estrangeiras, <code>UNIQUE</code> para o e-mail do cliente, <code>CHECK</code> para preços e quantidades positivas e a política de <code>ON DELETE</code> decidida por tabela.","<b>Popule com dados realistas:</b> pelo menos 8 clientes, 12 produtos, 15 pedidos com itens variados e pagamentos — dados suficientes para os relatórios terem graça.","<b>Consultas do dia a dia:</b> pedidos de um cliente com os itens, produtos nunca vendidos e clientes que nunca compraram (aqui o <code>LEFT JOIN</code> aparece de verdade).","<b>Relatórios com agregação:</b> faturamento por mês, ticket médio, top 5 produtos por receita e vendas por categoria — com <code>GROUP BY</code>, ordenação e limites corretos.","<b>Desafio final:</b> registre um pedido completo dentro de uma transação que baixa o estoque — e prove que, se qualquer item estiver sem estoque, o <code>ROLLBACK</code> não deixa o pedido pela metade."],result:"Um banco de loja íntegro e consultável: o esquema impede dados impossíveis, e as consultas respondem faturamento, ticket médio e campeões de venda — a base de dados que qualquer sistema real precisa."},
+ nosql:{t:"Ranking com cache e histórico",goal:"Montar o sistema de ranking de um jogo: as partidas ficam guardadas no MongoDB como documentos, o ranking ao vivo vive num sorted set do Redis, e uma consulta de perfil usa cache com prazo de validade — NoSQL e cache cada um no seu papel.",steps:["<b>Modele os documentos:</b> no MongoDB, a coleção de partidas (jogador, pontos, fase, data) pensando nas consultas que você vai fazer — documento desenhado pela leitura, não pela tabela.","<b>Registre partidas:</b> um script que insere partidas de vários jogadores e consulta o histórico de um jogador ordenado por data.","<b>Ranking no Redis:</b> a cada partida, some os pontos do jogador num sorted set (<code>ZINCRBY</code>) e liste o top 10 com <code>ZREVRANGE</code> — o ranking se atualiza sozinho, sem recalcular nada.","<b>Cache do perfil:</b> implemente o padrão cache-aside para o perfil do jogador (totais e melhor partida): busca no Redis, se não achar monta a partir do Mongo, guarda com TTL de 60 segundos.","<b>Prove o ganho:</b> meça o tempo da consulta de perfil com e sem cache e anote os números; depois invalide o cache ao registrar uma partida nova daquele jogador.","<b>Desafio final:</b> ranking semanal separado do geral (uma chave por semana) e limpeza automática das chaves antigas com expiração."],result:"Um sistema de ranking rápido e correto: histórico completo em documentos, ranking instantâneo em memória e perfil cacheado com validade — você sente, em números, por que cache existe."},
+ cpp:{t:"Analisador de logs de alto desempenho",goal:"Construir um programa em C++ que processa um arquivo de log grande (milhares ou milhões de linhas), conta ocorrências por nível e por mensagem de erro, aponta os erros mais frequentes e mede o próprio desempenho.",steps:["<b>Gere o log de teste:</b> um script ou um trecho de código que cria um arquivo com pelo menos 100 mil linhas no formato “data nível mensagem”, com erros repetidos em proporções diferentes.","<b>Leia com eficiência:</b> abra o arquivo com streams, leia linha a linha sem carregar tudo na memória de uma vez e separe nível e mensagem de cada linha.","<b>Conte com o contêiner certo:</b> acumule as contagens num <code>unordered_map</code> e explique, num comentário, por que ele e não um vetor de pares.","<b>Ache os campeões:</b> transfira as contagens para um vetor, ordene do maior para o menor e mostre os 10 erros mais frequentes com suas quantidades.","<b>Meça de verdade:</b> cronometre a execução com <code>std::chrono</code>, rode com arquivos de tamanhos diferentes e anote como o tempo cresce.","<b>Desafio final:</b> aceite filtros por argumento (só um nível, só um trecho de mensagem) e compare o tempo com uma versão “ingênua” que você escrever em seguida — registre o ganho no README do projeto."],result:"Um analisador que devora logs grandes sem engasgar: conta, ordena e mede a si mesmo — RAII, contêineres certos e medição honesta, o coração do C++ de sistemas."},
+ git:{t:"Fluxo completo com branches e pull request",goal:"Executar, num repositório seu, o fluxo de trabalho profissional completo: branch de feature, commits pequenos e claros, pull request com descrição, revisão, resolução de um conflito de verdade e release com tag.",steps:["<b>Prepare o repositório:</b> um projeto qualquer (pode ser um dos projetos desta plataforma) com <code>README</code> explicando o que é e um <code>.gitignore</code> adequado à linguagem.","<b>Crie a branch de feature</b> a partir da principal com um nome descritivo (ex.: <code>feature/tela-de-relatorios</code>) — nada de trabalhar direto na branch principal.","<b>Commits pequenos e descritivos:</b> pelo menos 4 commits, cada um com uma mudança só e mensagem que explica o porquê (ex.: “Adiciona filtro por categoria para reduzir cliques na busca”).","<b>Abra o pull request</b> no GitHub com título claro e descrição: o que mudou, como testar e o que merece atenção na revisão. Envie os commits com push da branch.","<b>Provoque e resolva um conflito:</b> altere a mesma linha na branch principal (pelo site do GitHub) e na sua branch, tente o merge, resolva o conflito no editor entendendo cada lado e confirme com um novo commit.","<b>Desafio final:</b> depois do merge aprovado, crie a tag <code>v1.0.0</code> e escreva o changelog da versão a partir dos commits do PR."],result:"Um histórico de repositório que parece de time profissional: branch organizada, commits que contam a história, PR revisado, conflito resolvido sem pânico e release marcada — o fluxo inteiro, feito por você."},
+ devops:{t:"Deploy containerizado com pipeline",goal:"Tirar um projeto seu da sua máquina e colocar no mundo do jeito profissional: empacotado em Docker, com variáveis de ambiente separadas por ambiente e um pipeline que testa e publica a cada push.",steps:["<b>Escolha o projeto e prepare o terreno:</b> pegue um projeto dos cursos (a API de tarefas do Node.js funciona muito bem), garanta que ele sobe localmente com um comando só e liste o que ele precisa (porta, variáveis, banco).","<b>Escreva o Dockerfile:</b> imagem enxuta, dependências instaladas em camada separada para aproveitar o cache, usuário não-root e o comando de partida — o build tem que funcionar do zero com <code>docker build</code>.","<b>docker-compose para o ambiente completo:</b> app + banco como serviços, volumes para os dados sobreviverem ao restart e um <code>.env.example</code> documentando cada variável (segredo de verdade nunca vai para o repositório).","<b>Pipeline de CI:</b> um workflow (GitHub Actions) que, a cada push, instala, roda os testes/lint e monta a imagem — o pipeline vermelho bloqueia a publicação.","<b>Faça o deploy:</b> publique numa plataforma (Render, Railway, Fly.io ou uma VPS) usando a imagem ou o repositório, configure as variáveis no painel da plataforma e anote a URL pública.","<b>Desafio final:</b> verificação pós-deploy — abra a URL, teste a rota de saúde, leia os logs da plataforma e escreva no README o passo a passo para repetir o deploy do zero."],result:"Seu projeto no ar, com URL pública, rodando dentro de um container reproduzível e republicado automaticamente a cada push que passa no pipeline — o caminho completo entre “funciona na minha máquina” e “está no mundo”."}
+};
 var VOCAB=[
  ["function","/fânk-shan/","Função — bloco de código que executa uma tarefa e pode ser reutilizado.","function somar(a, b) { }"],
  ["variable","/vê-ri-â-bol/","Variável — um nome que guarda um valor na memória.","let idade = 25;"],
@@ -4888,7 +4923,7 @@ var QUIZ=[
 ];
 
 /* ============ STATE (sessão, em memória) ============ */
-var state={xp:450,level:3,lessons:18,streak:6,badges:4,quizRight:0,user:null,userId:null,realAccount:false,stagesDone:2,progress:{},done:{},quizXp:{},xpToday:0,mission:0,missionPaid:false,last:null,certs:{}};
+var state={xp:450,level:3,lessons:18,streak:6,badges:4,quizRight:0,user:null,userId:null,realAccount:false,stagesDone:2,progress:{},done:{},quizXp:{},xpToday:0,mission:0,missionPaid:false,last:null,certs:{},proj:{}};
 var LEVELS=[0,150,350,600,900,1250,1650,2100,2600,3200,4000];
 var RANKS=["Explorador de Código","Aprendiz Digital","Construtor Web","Desenvolvedor em Ascensão","Arquiteto de Sistemas","Mestre Full-Stack","Lenda do Código"];
 
@@ -4995,13 +5030,17 @@ function renderCourses(){
     var total=(window.LESSONS&&LESSONS[c.slug])?LESSONS[c.slug].length:4;
     var done=state.progress[c.slug]||0;
     var hrs=(total*25/60).toFixed(1).replace('.',',');
-    var finished=done>=total;
+    /* O curso só está concluído com as aulas E o projeto prático
+       final (state.proj): a barra conta 17 etapas (16 aulas + 1 projeto). */
+    var projDone=!!(state.proj&&state.proj[c.slug]);
+    var finished=done>=total&&projDone;
+    var stepsDone=done+(projDone?1:0);
     var card=document.createElement('article');card.className='course';
     card.innerHTML='<div class="c-top"><span class="lang-ico">'+c.icon+'</span><span class="tag '+(finished?'gold':(c.lvl==='Expert'?'gold':'blue'))+'">'+(finished?'Concluído ★':c.lvl)+'</span></div>'
       +'<h3>'+c.title+'</h3><p>'+c.desc+'</p>'
       +'<div class="c-meta"><span>⏱ ≈'+hrs+'h</span><span>▶ '+total+' aulas completas</span><span><b>+'+c.xp+' XP</b></span></div>'
-      +'<div class="c-prog"><i style="width:'+Math.round(done/total*100)+'%"></i></div>'
-      +'<p style="font-size:13px;color:var(--muted2)">'+done+' de '+total+' aulas concluídas</p>'
+      +'<div class="c-prog"><i style="width:'+Math.round(stepsDone/(total+1)*100)+'%"></i></div>'
+      +'<p style="font-size:13px;color:var(--muted2)">'+done+' de '+total+' aulas concluídas · 🏁 projeto prático '+(projDone?'<b style="color:var(--green)">✓ concluído</b>':(done>=total?'<b style="color:var(--gold-light)">te esperando (+100 XP)</b>':'no final do curso (+100 XP)'))+'</p>'
       +'<details class="topics"><summary>O que você vai aprender</summary><ul>'+c.topics.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul></details>'
       +'<div class="c-actions"><button class="btn '+(finished?'btn-gold':'btn-blue')+' btn-sm" style="flex:1" data-open="'+c.slug+'">'+(finished?'Revisar curso':'Estudar agora')+'</button></div>';
     card.querySelector('[data-open]').onclick=function(){openCourse(c.slug);};
@@ -5220,7 +5259,14 @@ var current=null;
 function courseBySlug(slug){for(var i=0;i<COURSES.length;i++)if(COURSES[i].slug===slug)return COURSES[i];return null;}
 function lessonsOf(slug){return (window.LESSONS&&LESSONS[slug])||[];}
 function doneCount(slug){var d=state.done[slug]||[];var n=0;d.forEach(function(x){if(x)n++});return n;}
-function firstIncomplete(slug){var d=state.done[slug]||[];var L=lessonsOf(slug);for(var i=0;i<L.length;i++)if(!d[i])return i;return L.length-1;}
+function projectOf(slug){return (window.PROJECTS&&PROJECTS[slug])||null;}
+function projectDone(slug){return !!(state.proj&&state.proj[slug]);}
+/* Curso concluído de verdade = 16 aulas + projeto prático final.
+   É essa a condição do certificado (antes bastavam as aulas). */
+function courseComplete(slug){var L=lessonsOf(slug);return L.length>0&&doneCount(slug)>=L.length&&projectDone(slug);}
+/* Próxima etapa pendente: índice da aula — ou L.length, que no player
+   representa a etapa do projeto prático (depois da aula 16). */
+function firstIncomplete(slug){var d=state.done[slug]||[];var L=lessonsOf(slug);for(var i=0;i<L.length;i++)if(!d[i])return i;if(!projectDone(slug))return L.length;return L.length-1;}
 function bonusXp(n){
   state.xp+=n;state.xpToday+=n;
   while(state.level<LEVELS.length&&state.xp>=(LEVELS[state.level]||Infinity)){
@@ -5234,7 +5280,8 @@ function openCourse(slug,idx,review){
   var L=lessonsOf(slug);if(!L.length){toast('Curso em preparação.');return;}
   if(!state.done[slug])state.done[slug]=[];
   var start=(typeof idx==='number')?idx:firstIncomplete(slug);
-  if(start<0)start=0;if(start>L.length-1)start=L.length-1;
+  /* idx === L.length é válido: é a etapa do projeto prático final. */
+  if(start<0)start=0;if(start>L.length)start=L.length;
   current={slug:slug,idx:start,review:!!review};
   /* Revisar uma aula antiga NÃO muda o "continue de onde parou":
      o ponto de retomada continua sendo o curso em andamento. */
@@ -5258,11 +5305,13 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&current)clo
 function renderPlayer(){
   var c=courseBySlug(current.slug);var L=lessonsOf(current.slug);
   var done=doneCount(current.slug);
+  var pDone=projectDone(current.slug);
+  var stepsDone=done+(pDone?1:0);
   document.getElementById('plCat').textContent='// '+c.cat+' · '+c.lvl;
   document.getElementById('plTitle').textContent=c.title;
   document.getElementById('plMeta').textContent=c.desc;
-  document.getElementById('plProgFill').style.width=Math.round(done/L.length*100)+'%';
-  document.getElementById('plProgText').textContent=done+' de '+L.length+' aulas concluídas · +'+c.xp+' XP ao concluir o curso';
+  document.getElementById('plProgFill').style.width=Math.round(stepsDone/(L.length+1)*100)+'%';
+  document.getElementById('plProgText').textContent=done+' de '+L.length+' aulas concluídas · projeto prático '+(pDone?'✓ concluído':'pendente (+100 XP)')+' · '+stepsDone+' de '+(L.length+1)+' etapas · +'+c.xp+' XP ao concluir o curso';
   var chips=document.getElementById('plLessons');chips.innerHTML='';
   L.forEach(function(l,i){
     var locked=i>0&&!(state.done[current.slug]||[])[i-1];
@@ -5274,8 +5323,18 @@ function renderPlayer(){
     b.onclick=function(){current.idx=i;if(!current.review)state.last={slug:current.slug,idx:i};renderPlayer();};
     chips.appendChild(b);
   });
+  /* Etapa final: o chip do projeto prático, depois da aula 16.
+     Desbloqueia quando a última aula é concluída. */
+  var pb=document.createElement('button');
+  pb.textContent=(pDone?'✓ ':'')+'🏁 Projeto prático';
+  pb.className='proj'+(current.idx===L.length?' on':'')+(pDone?' done':'');
+  var projLocked=!(state.done[current.slug]||[])[L.length-1];
+  pb.disabled=projLocked;
+  if(projLocked)pb.title='Conclua a aula '+L.length+' para desbloquear o projeto prático';
+  pb.onclick=function(){current.idx=L.length;if(!current.review)state.last={slug:current.slug,idx:L.length};renderPlayer();};
+  chips.appendChild(pb);
   document.getElementById('plCert').style.display='none';
-  renderLesson();
+  if(current.idx>=L.length)renderProject();else renderLesson();
 }
 function renderLesson(){
   var slug=current.slug,idx=current.idx;
@@ -5307,6 +5366,7 @@ function renderLesson(){
     +'<span class="spacer"></span>'
     +(isDone||inReview?'':'<button class="btn btn-gold" id="btnComplete">Concluir aula (+40 XP)</button>')
     +(idx<lessonsOf(slug).length-1?'<button class="btn btn-blue" id="btnNext" '+(isDone?'':'disabled style="opacity:.45"')+'>Próxima aula →</button>':'')
+    +(idx===lessonsOf(slug).length-1&&isDone?'<button class="btn btn-blue" id="btnProject">🏁 Projeto prático final →</button>':'')
     +'</div></div>';
   box.innerHTML=html;
   var opts=box.querySelector('.quiz-opts');var fb=box.querySelector('.quiz-fb');var why=box.querySelector('.quiz-why');var answered=quizPaid;
@@ -5363,6 +5423,8 @@ function renderLesson(){
   }
   var bc=document.getElementById('btnComplete');
   if(bc)bc.onclick=completeLesson;
+  var bpj=document.getElementById('btnProject');
+  if(bpj)bpj.onclick=function(){current.idx=lessonsOf(slug).length;if(!current.review)state.last={slug:slug,idx:current.idx};renderPlayer();document.querySelector('.player-inner').scrollIntoView();};
   var bn=document.getElementById('btnNext');
   if(bn)bn.onclick=function(){current.idx++;if(!current.review)state.last={slug:slug,idx:current.idx};renderPlayer();document.querySelector('.player-inner').scrollIntoView();};
   var bp=document.getElementById('btnPrev');
@@ -5380,11 +5442,66 @@ function completeLesson(){
   if(typeof syncProgressToSupabase==='function')syncProgressToSupabase(slug);
   updateContinue();
   var L=lessonsOf(slug);
-  if(doneCount(slug)>=L.length){
+  if(courseComplete(slug)){
     renderPlayer();showCertificate(slug);
+  }else if(doneCount(slug)>=L.length){
+    /* As 16 aulas acabaram — mas o curso só fecha com o projeto
+       prático final: o player já abre nele, como próxima etapa. */
+    current.idx=L.length;if(!current.review)state.last={slug:slug,idx:L.length};
+    renderPlayer();updateContinue();
+    toast('🎓 Todas as '+L.length+' aulas concluídas! Falta só o 🏁 Projeto prático final (+100 XP) para fechar o curso e liberar o certificado.');
   }else{
     renderPlayer();
     toast('Aula '+(idx+1)+' concluída! A próxima já está desbloqueada.');
+  }
+}
+/* ============ PROJETO PRÁTICO FINAL (etapa depois da aula 16) ============
+   Guiado: objetivo, passo a passo numerado e resultado esperado.
+   Concluir paga +100 XP UMA única vez por curso — a marca
+   state.proj[slug] é a trava (vale na sessão e, salva na conta,
+   entre sessões). Rever o projeto nunca paga de novo. */
+function renderProject(){
+  var slug=current.slug;var L=lessonsOf(slug);
+  var p=projectOf(slug);var c=courseBySlug(slug);
+  var isDone=projectDone(slug);
+  var inReview=!!(current&&current.review);
+  var box=document.getElementById('plBody');
+  if(!p){box.innerHTML='<div class="lesson"><h4>🏁 Projeto prático final</h4><p>O projeto deste curso está em preparação.</p></div>';return;}
+  var html='<div class="lesson"><h4>🏁 Projeto prático final · '+p.t+'</h4>'
+    +'<p class="lmeta">Etapa final do curso · depois da aula '+L.length+' de '+L.length+' · '+(isDone?'✓ +100 XP já creditados neste curso':'+100 XP ao concluir (uma única vez por curso)')+'</p>'
+    +(inReview?'<div class="review-banner">🔁 <b>Modo revisão</b> — releia o objetivo e o passo a passo com calma e, se quiser, refaça o projeto no seu ritmo. Nada aqui apaga seu progresso: o projeto continua concluído e os +100 XP dele não são pagos outra vez.</div>':'')
+    +(isDone?'<div class="done-banner">✓ Projeto prático concluído — os +100 XP já estão na sua conta. Refaça quando quiser para praticar: rever não paga XP de novo, mas o aprendizado fica.</div>':'')
+    +'<div class="exercise"><h5>🎯 Objetivo — o que você vai construir</h5><p>'+p.goal+'</p></div>'
+    +'<h4 style="font-size:17px;margin:18px 0 10px">Passo a passo</h4>'
+    +'<ol class="proj-steps">'+p.steps.map(function(s){return '<li><span>'+s+'</span></li>';}).join('')+'</ol>'
+    +'<div class="exercise challenge"><h5>✅ Resultado esperado</h5><p>'+p.result+'</p></div>'
+    +'<p style="font-size:13.5px;color:var(--muted2)">Construa o projeto no seu computador, seguindo o passo a passo. Quando o resultado esperado estiver funcionando, marque o projeto como concluído aqui — ele conta para fechar o curso e liberar o certificado, junto com as '+L.length+' aulas.</p>'
+    +'<div class="lesson-nav">'
+    +'<button class="btn btn-ghost" id="btnProjPrev">← Aula '+L.length+'</button>'
+    +'<span class="spacer"></span>'
+    +(isDone?'':'<button class="btn btn-gold" id="btnCompleteProject">Concluir projeto (+100 XP)</button>')
+    +'</div></div>';
+  box.innerHTML=html;
+  var bp=document.getElementById('btnProjPrev');
+  if(bp)bp.onclick=function(){current.idx=L.length-1;renderPlayer();};
+  var bcp=document.getElementById('btnCompleteProject');
+  if(bcp)bcp.onclick=completeProject;
+}
+function completeProject(){
+  var slug=current.slug;
+  if(projectDone(slug))return; /* trava: +100 XP uma única vez por curso */
+  if(doneCount(slug)<lessonsOf(slug).length){toast('Conclua as '+lessonsOf(slug).length+' aulas antes de fechar o projeto prático.');return;}
+  if(!state.proj)state.proj={};
+  state.proj[slug]=true; /* marca ANTES de pagar: nenhum redesenho paga de novo */
+  bonusXp(100);
+  toast('🏁 Projeto prático concluído! +100 XP — você aplicou o curso inteiro num projeto de verdade.');
+  if(typeof syncProgressToSupabase==='function')syncProgressToSupabase(slug);
+  if(typeof syncProjMeta==='function')syncProjMeta();
+  updateContinue();
+  if(courseComplete(slug)){
+    renderPlayer();showCertificate(slug);
+  }else{
+    renderPlayer();
   }
 }
 function showCertificate(slug){
@@ -5398,7 +5515,7 @@ function showCertificate(slug){
     +'<p class="c-name">'+name+'</p>'
     +'<p style="color:var(--muted)">concluiu o curso</p>'
     +'<p class="c-course">'+c.title+'</p>'
-    +'<p style="color:var(--muted);font-size:14px;margin-top:8px">'+lessonsOf(slug).length+' aulas · exercícios e quizzes aprovados · '+hoje+' · GoodLearn</p>'
+    +'<p style="color:var(--muted);font-size:14px;margin-top:8px">'+lessonsOf(slug).length+' aulas · projeto prático final concluído · exercícios e quizzes aprovados · '+hoje+' · GoodLearn</p>'
     +'<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px">'
     +'<button class="btn btn-gold btn-sm" id="btnCertDownload">Baixar certificado</button>'
     +'<button class="btn btn-blue btn-sm" id="btnCertNext">Escolher o próximo curso</button></div></div>';
@@ -5430,7 +5547,10 @@ function downloadCertificate(c,name,hoje){
       sempre: sugerir Lógica & Algoritmos como base. */
 function courseInProgress(slug){
   var total=lessonsOf(slug).length;if(!total)return false;
-  var d=doneCount(slug);return d>0&&d<total;
+  /* Em andamento = começou e ainda não fechou: falta aula OU falta
+     o projeto prático final (aulas prontas, projeto pendente também
+     é "em andamento" — e o continue aponta para o projeto). */
+  return doneCount(slug)>0&&!courseComplete(slug);
 }
 function resumeTarget(){
   if(state.last&&courseInProgress(state.last.slug))return {slug:state.last.slug,idx:firstIncomplete(state.last.slug)};
@@ -5443,8 +5563,8 @@ function resumeTarget(){
   return best?{slug:best,idx:firstIncomplete(best)}:null;
 }
 function finishedCourseSlug(){
-  if(state.last){var t=lessonsOf(state.last.slug).length;if(t&&doneCount(state.last.slug)>=t)return state.last.slug;}
-  for(var i=0;i<COURSES.length;i++){var s=COURSES[i].slug;var tt=lessonsOf(s).length;if(tt&&doneCount(s)>=tt)return s;}
+  if(state.last&&courseComplete(state.last.slug))return state.last.slug;
+  for(var i=0;i<COURSES.length;i++){var s=COURSES[i].slug;if(courseComplete(s))return s;}
   return null;
 }
 function updateContinue(){
@@ -5453,6 +5573,13 @@ function updateContinue(){
   var target=resumeTarget();
   if(target){
     var c=courseBySlug(target.slug);var L=lessonsOf(target.slug);var done=doneCount(target.slug);
+    if(target.idx>=L.length){
+      /* Próxima etapa pendente é o projeto prático final. */
+      var p=projectOf(target.slug);
+      t.innerHTML='Você concluiu as '+L.length+' aulas de <b style="color:var(--text)">'+c.title+'</b> · falta só a etapa final: <b style="color:var(--text)">🏁 Projeto prático — '+(p?p.t:'projeto do curso')+'</b> (+100 XP e o certificado)';
+      if(btn)btn.textContent='Ir para o projeto prático →';
+      return;
+    }
     t.innerHTML='Você parou em <b style="color:var(--text)">'+c.title+'</b> · próxima: <b style="color:var(--text)">Aula '+(target.idx+1)+' de '+L.length+' — '+L[target.idx].t+'</b> ('+done+' concluída'+(done===1?'':'s')+')';
     if(btn)btn.textContent='Continuar na aula '+(target.idx+1)+' →';
     return;
@@ -5482,17 +5609,18 @@ function renderReview(){
   var empty=document.getElementById('reviewEmpty');
   var countEl=document.getElementById('reviewCount');
   list.innerHTML='';
-  var totalDone=0,totalQuiz=0,groups=0;
+  var totalDone=0,totalQuiz=0,totalProj=0,groups=0;
   COURSES.forEach(function(c){
     var L=lessonsOf(c.slug);if(!L.length)return;
     var d=state.done[c.slug]||[];var qz=state.quizXp[c.slug]||[];
+    var pDone=projectDone(c.slug);var p=projectOf(c.slug);
     var idxs=[];
     for(var i=0;i<L.length;i++){if(d[i]||qz[i])idxs.push(i);}
-    if(!idxs.length)return;
+    if(!idxs.length&&!pDone)return;
     groups++;
     var doneN=doneCount(c.slug);
     var g=document.createElement('div');g.className='review-course';
-    g.innerHTML='<h4><span class="lang-ico">'+c.icon+'</span> '+c.title+' <span class="tag blue">'+doneN+' de '+L.length+' aulas concluídas</span></h4>';
+    g.innerHTML='<h4><span class="lang-ico">'+c.icon+'</span> '+c.title+' <span class="tag blue">'+doneN+' de '+L.length+' aulas concluídas</span>'+(pDone?' <span class="tag gold">🏁 Projeto prático ✓</span>':'')+'</h4>';
     idxs.forEach(function(i){
       if(d[i])totalDone++;
       if(qz[i])totalQuiz++;
@@ -5511,10 +5639,24 @@ function renderReview(){
       row.appendChild(acts);
       g.appendChild(row);
     });
+    if(pDone&&p){
+      /* O projeto prático concluído entra na revisão como etapa
+         própria: rever abre o projeto no modo revisão (sem pagar
+         os +100 XP de novo). */
+      totalProj++;
+      var prow=document.createElement('div');prow.className='review-item';
+      prow.innerHTML='<div class="ri-t">🏁 Projeto prático final · '+p.t+'<span>+100 XP já creditados · rever não paga XP de novo</span></div><div><span class="tag gold">✓ Projeto concluído</span></div>';
+      var pacts=document.createElement('div');pacts.className='ri-actions';
+      var pb=document.createElement('button');pb.className='btn btn-ghost btn-sm';pb.textContent='Rever projeto';
+      pb.onclick=(function(s){return function(){openCourse(s,lessonsOf(s).length,true);};})(c.slug);
+      pacts.appendChild(pb);
+      prow.appendChild(pacts);
+      g.appendChild(prow);
+    }
     list.appendChild(g);
   });
   if(empty)empty.style.display=groups?'none':'block';
-  if(countEl)countEl.textContent=totalDone+' aula'+(totalDone===1?'':'s')+' concluída'+(totalDone===1?'':'s')+' · '+totalQuiz+' quiz'+(totalQuiz===1?'':'zes')+' respondido'+(totalQuiz===1?'':'s');
+  if(countEl)countEl.textContent=totalDone+' aula'+(totalDone===1?'':'s')+' concluída'+(totalDone===1?'':'s')+' · '+totalQuiz+' quiz'+(totalQuiz===1?'':'zes')+' respondido'+(totalQuiz===1?'':'s')+' · '+totalProj+' projeto'+(totalProj===1?'':'s')+' prático'+(totalProj===1?'':'s')+' concluído'+(totalProj===1?'':'s');
 }
 /* ============ SUPABASE REAL (opcional) ============
    Para ativar o login de verdade (e-mail real com link de confirmação,
@@ -5719,12 +5861,52 @@ function syncQuizMeta(){
     },function(e){sbLogError('quizMeta',e);return false;});
   });
 }
+/* ===== Projeto prático concluído: persistência da marca =====
+   Mesmo desenho das marcas de quiz: a loja principal é
+   user_metadata.proj_done (lista de slugs com o projeto concluído),
+   que já existe em toda conta e não exige coluna nova no banco.
+   É ela que garante "+100 XP uma única vez por curso" entre
+   sessões. O reforço é a própria linha de progress: com o projeto
+   concluído, writeProgressRow grava completed=true — e a carga
+   trata completed=true como "curso fechado" (aulas + projeto),
+   restaurando a marca do projeto junto com o certificado. */
+function serializeProjDone(){
+  var out=[];
+  Object.keys(state.proj||{}).forEach(function(slug){if(state.proj[slug])out.push(slug);});
+  return out;
+}
+function applyProjDone(list){
+  if(!list||!list.length)return;
+  if(!state.proj)state.proj={};
+  for(var i=0;i<list.length;i++){var s=list[i];if(typeof s==='string'&&lessonsOf(s).length)state.proj[s]=true;}
+}
+function syncProjMeta(){
+  if(!sb||!state.userId||!state.realAccount)return;
+  var uid=state.userId;
+  sbQueue(function(){
+    if(state.userId!==uid||sbProgressUser!==uid)return false;
+    return Promise.resolve(sb.auth.getSession()).then(function(res){
+      var sess=res&&res.data?res.data.session:null;
+      if(!sess||!sess.user||sess.user.id!==uid)return false;
+      var data={};var cur=sess.user.user_metadata||{};
+      Object.keys(cur).forEach(function(k){data[k]=cur[k];});
+      data.proj_done=serializeProjDone();
+      return Promise.resolve(sb.auth.updateUser({data:data})).then(function(uRes){
+        if(uRes&&uRes.error){sbLogError('projMeta',uRes);return false;}
+        return true;
+      },function(e){sbLogError('projMeta',e);return false;});
+    },function(e){sbLogError('projMeta',e);return false;});
+  });
+}
 function writeProgressRow(slug){
   if(!sb||!state.userId||sbProgressUser!==state.userId)return Promise.resolve(false);
   var uid=state.userId;
   var total=lessonsOf(slug).length;
   var n=doneCount(slug);
-  var payload={user_id:uid,course_slug:slug,lessons_done:n,completed:total>0&&n>=total};
+  /* completed = curso FECHADO: as 16 aulas E o projeto prático
+     final. Só aulas (sem projeto) gravam completed=false — o
+     certificado depende das duas coisas. */
+  var payload={user_id:uid,course_slug:slug,lessons_done:n,completed:total>0&&n>=total&&projectDone(slug)};
   /* Escrita base (só as colunas originais da tabela): é o caminho que
      sempre funcionou e o recurso de todos os caminhos abaixo. */
   function baseWrite(){
@@ -5830,6 +6012,7 @@ function syncProgressToSupabase(slug){
      pago nos metadados da conta: se a carga inicial falhou na hora do
      quiz, a conclusão da aula (ou o próximo sync) tenta de novo. */
   syncQuizMeta();
+  syncProjMeta();
   sbQueue(function(){
     return loadProgressFromSupabase().then(function(){
       if(state.userId!==uid||sbProgressUser!==uid)return false;
@@ -5862,6 +6045,7 @@ function syncProfileOnly(){
 function syncAllProgressToSupabase(){
   if(!sb||!state.userId)return Promise.resolve(false);
   var uid=state.userId;
+  syncProjMeta();
   return sbQueue(function(){
     return loadProgressFromSupabase().then(function(){
       if(state.userId!==uid||sbProgressUser!==uid)return false;
@@ -5908,7 +6092,7 @@ function stagesDoneForXp(xp){var th=[500,1500,3000,5000,7500,10000],n=0;th.forEa
 function resetRealState(){
   state.xp=0;state.level=1;state.lessons=0;state.streak=0;state.badges=0;state.quizRight=0;
   state.xpToday=0;state.mission=0;state.missionPaid=false;state.stagesDone=0;
-  state.progress={};state.done={};state.quizXp={};state.certs={};state.last=null;
+  state.progress={};state.done={};state.quizXp={};state.certs={};state.proj={};state.last=null;
   renderDash();renderStages();renderCourses();updateContinue();
 }
 function loadProgressFromSupabase(){
@@ -5950,6 +6134,9 @@ function loadProgressFromSupabase(){
        ou não, sem depender de nenhuma coluna no banco. */
     var sUser=results[3];
     if(sUser&&sUser.user_metadata)applyQuizXpMap(sUser.user_metadata.quiz_xp);
+    /* Projetos práticos concluídos (user_metadata.proj_done): a
+       trava dos +100 XP únicos por curso vale entre sessões. */
+    if(sUser&&sUser.user_metadata)applyProjDone(sUser.user_metadata.proj_done);
     if(!pRes||pRes.error||!gRes||gRes.error){
       /* A falha fica registrada com o erro real do banco (nada de
          sumir em silêncio) e a carga NÃO é marcada como concluída:
@@ -5993,7 +6180,14 @@ function loadProgressFromSupabase(){
          XP duplicados por aula. */
       for(var i=0;i<n;i++){state.done[r.course_slug][i]=true;state.quizXp[r.course_slug][i]=true;}
       state.progress[r.course_slug]=doneCount(r.course_slug);
-      if(r.completed||n>=L.length)state.certs[r.course_slug]=true;
+      /* completed=true no banco = curso fechado (aulas + projeto):
+         restaura o certificado E a marca do projeto. Nas linhas
+         gravadas pela versão anterior (v7), completed=true valia
+         com as 16 aulas — quem já tinha o certificado não o perde:
+         o projeto entra como concluído junto. Já lessons_done=16
+         com completed=false é o estado novo "projeto pendente":
+         nada de certificado ainda, e o continue aponta ao projeto. */
+      if(r.completed){state.certs[r.course_slug]=true;state.proj[r.course_slug]=true;}
       total+=state.progress[r.course_slug];
     });
     /* Total de aulas concluídas = soma de TODAS as marcadas no estado
@@ -6007,7 +6201,9 @@ function loadProgressFromSupabase(){
     if(!state.last){
       for(var ci=0;ci<COURSES.length;ci++){
         var cSlug=COURSES[ci].slug;
-        if(state.progress[cSlug]>0&&state.progress[cSlug]<lessonsOf(cSlug).length){state.last={slug:cSlug,idx:firstIncomplete(cSlug)};break;}
+        /* Em andamento inclui "16 aulas feitas, projeto pendente":
+           firstIncomplete devolve a etapa do projeto nesse caso. */
+        if(courseInProgress(cSlug)){state.last={slug:cSlug,idx:firstIncomplete(cSlug)};break;}
       }
     }
     if(aRes&&!aRes.error&&aRes.data){
