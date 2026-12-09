@@ -5264,7 +5264,7 @@ function renderQuiz(){
       var b=document.createElement('button');b.textContent=o;
       b.onclick=function(){
         if(d.getAttribute('data-done'))return;d.setAttribute('data-done','1');
-        if(oi===shuffled.right){b.classList.add('right');state.quizRight++;fb.style.color='var(--green)';fb.textContent='✓ Correto! '+q.fb;addXp(30,'Inglês dev: resposta certa!');}
+        if(oi===shuffled.right){b.classList.add('right');state.quizRight++;fb.style.color='var(--green)';fb.textContent='✓ Correto! '+q.fb;addXp(30,'Inglês dev: resposta certa!');if(typeof recordXpEvent==='function')recordXpEvent('english','english:'+qi,null,qi);}
         else{b.classList.add('wrong');opts.children[shuffled.right].classList.add('right');fb.style.color='#FECACA';fb.textContent='✗ Não foi dessa vez. '+q.fb;}
         fb.classList.add('show');
         document.getElementById('quizScore').textContent=state.quizRight+' / '+QUIZ.length;
@@ -5272,6 +5272,14 @@ function renderQuiz(){
       };
       opts.appendChild(b);
     });
+    /* Pergunta já paga no servidor: mostra a resposta certa e trava.
+       (O typeof protege a primeira renderização, antes de o script do
+       Supabase declarar serverEnglishDone.) */
+    if(typeof serverEnglishDone!=='undefined'&&serverEnglishDone[qi]){
+      d.setAttribute('data-done','1');
+      var rb=opts.children[shuffled.right];if(rb)rb.classList.add('right');
+      fb.style.color='var(--green)';fb.textContent='✓ Correto! Os +30 XP desta pergunta já estão na sua conta.';fb.classList.add('show');
+    }
     d.appendChild(opts);d.appendChild(fb);box.appendChild(d);
   });
 }
@@ -5591,6 +5599,9 @@ function renderLesson(){
           if(!state.quizXp[slug])state.quizXp[slug]=[];
           state.quizXp[slug][idx]=true; /* marca ANTES de pagar: nenhum redesenho desta aula paga o quiz outra vez */
           bonusXp(15);
+          /* XP no servidor: registra o evento (o banco paga os +15 uma
+             única vez por aula/conta e recalcula o XP). */
+          if(typeof recordXpEvent==='function')recordXpEvent('quiz','quiz:'+slug+':'+idx,slug,idx);
           /* Grava a linha do curso já neste momento (com a marca do
              quiz na coluna quiz_done, quando ela existe): a trava
              passa a valer entre sessões mesmo se o aluno sair da
@@ -5627,13 +5638,15 @@ function completeLesson(){
   state.done[slug][idx]=true;
   state.progress[slug]=doneCount(slug);
   addXp(40,'Aula concluída!');
+  /* XP no servidor: registra o evento da aula (o banco paga os +40). */
+  if(typeof recordXpEvent==='function')recordXpEvent('lesson','lesson:'+slug+':'+idx,slug,idx);
   state.mission++;
-  if(state.mission>=5&&!state.missionPaid){state.missionPaid=true;bonusXp(300);setTimeout(function(){toast('★ Missão da semana cumprida! +300 XP de bônus');},600);}
+  if(state.mission>=5&&!state.missionPaid){state.missionPaid=true;bonusXp(300);if(serverXpMode){serverMissionCount++;if(typeof recordXpEvent==='function')recordXpEvent('mission','mission:'+isoWeekUTC(new Date())+':'+serverMissionCount,null,null);}setTimeout(function(){toast('★ Missão da semana cumprida! +300 XP de bônus');},600);}
   if(typeof syncProgressToSupabase==='function')syncProgressToSupabase(slug);
   updateContinue();
   var L=lessonsOf(slug);
   if(courseComplete(slug)){
-    renderPlayer();showCertificate(slug);
+    maybeShowCertificate(slug);
   }else if(doneCount(slug)>=L.length){
     /* As 16 aulas acabaram — mas o curso só fecha com o projeto
        prático final: o player já abre nele, como próxima etapa. */
@@ -5684,32 +5697,45 @@ function completeProject(){
   if(!state.proj)state.proj={};
   state.proj[slug]=true; /* marca ANTES de pagar: nenhum redesenho paga de novo */
   bonusXp(100);
+  /* XP no servidor: registra o evento do projeto (o banco paga os +100). */
+  if(typeof recordXpEvent==='function')recordXpEvent('project','project:'+slug,slug,null);
   toast('🏁 Projeto prático concluído! +100 XP — você aplicou o curso inteiro num projeto de verdade.');
   if(typeof syncProgressToSupabase==='function')syncProgressToSupabase(slug);
   if(typeof syncProjMeta==='function')syncProjMeta();
   updateContinue();
   if(courseComplete(slug)){
-    renderPlayer();showCertificate(slug);
+    maybeShowCertificate(slug);
   }else{
     renderPlayer();
   }
 }
+/* Escapa texto digitado pelo usuário antes de colocá-lo em HTML (certificado):
+   sem isso, um nome de cadastro com marcação HTML executaria no navegador. */
+function escHtml(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function showCertificate(slug){
   var c=courseBySlug(slug);
-  if(!state.certs[slug]){state.certs[slug]=true;state.badges++;bonusXp(100);}
+  if(!state.certs[slug]){state.certs[slug]=true;state.badges++;bonusXp(100);/* XP no servidor: registra o evento do certificado (+100, 1x por curso). */if(typeof recordXpEvent==='function')recordXpEvent('certificate','certificate:'+slug,slug,null);}
   var name=(typeof pendingName!=='undefined'&&pendingName)?pendingName.charAt(0).toUpperCase()+pendingName.slice(1):document.getElementById('dashName').textContent;
   var hoje=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
   var box=document.getElementById('plCert');box.style.display='block';
   box.innerHTML='<div class="cert"><span class="kicker">// Certificado de conclusão</span>'
     +'<p style="color:var(--muted);margin-top:10px">Certificamos que</p>'
-    +'<p class="c-name">'+name+'</p>'
+    +'<p class="c-name">'+escHtml(name)+'</p>'
     +'<p style="color:var(--muted)">concluiu o curso</p>'
     +'<p class="c-course">'+c.title+'</p>'
     +'<p style="color:var(--muted);font-size:14px;margin-top:8px">'+lessonsOf(slug).length+' aulas · projeto prático final concluído · exercícios e quizzes aprovados · '+hoje+' · GoodLearn</p>'
     +'<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px">'
     +'<button class="btn btn-gold btn-sm" id="btnCertDownload">Baixar certificado</button>'
     +'<button class="btn btn-blue btn-sm" id="btnCertNext">Escolher o próximo curso</button></div></div>';
-  document.getElementById('btnCertDownload').onclick=function(){downloadCertificate(c,name,hoje);};
+  document.getElementById('btnCertDownload').onclick=function(){
+    /* O download só sai com a conclusão confirmada no SERVIDOR. */
+    if(serverXpMode){
+      refreshServerCompletion(slug).then(function(ok){
+        if(ok)downloadCertificate(c,name,hoje);
+        else toast('O certificado só é liberado quando o curso está concluído no servidor. Conclua as aulas e o projeto para liberar.');
+      });
+    }else downloadCertificate(c,name,hoje);
+  };
   document.getElementById('btnCertNext').onclick=function(){closePlayer();document.getElementById('cursos').scrollIntoView({behavior:'smooth'});};
   toast('★ Curso concluído! Certificado liberado — parabéns, '+name+'!');
   box.scrollIntoView({behavior:'smooth',block:'center'});
@@ -5719,7 +5745,7 @@ function downloadCertificate(c,name,hoje){
   +'<style>body{font-family:Georgia,serif;background:#0A142E;color:#EDF2FF;display:grid;place-items:center;min-height:100vh;margin:0}'
   +'.cert{border:3px solid #D9A62E;border-radius:16px;padding:56px 64px;text-align:center;max-width:720px}'
   +'h1{color:#F0CD6B;font-size:34px;margin:6px 0}p{color:#9DABCC}.nome{font-size:30px;color:#EDF2FF;font-weight:bold}.curso{font-size:22px;color:#EDF2FF}</style></head>'
-  +'<body><div class="cert"><p>GOODLEARN · CERTIFICADO DE CONCLUSÃO</p><p>Certificamos que</p><p class="nome">'+name+'</p>'
+  +'<body><div class="cert"><p>GOODLEARN · CERTIFICADO DE CONCLUSÃO</p><p>Certificamos que</p><p class="nome">'+escHtml(name)+'</p>'
   +'<p>concluiu o curso</p><p class="curso">'+c.title+'</p><p>'+hoje+'</p></div></body></html>';
   var blob=new Blob([html],{type:'text/html'});
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);
@@ -5924,6 +5950,14 @@ try{ if(SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabase){ sb=window.supabase.cr
    alter table public.progress add column if not exists quiz_done text;
    Sem a coluna, nada quebra: a escrita detecta a ausência e segue
    só com os metadados da conta.
+
+   ===== Autoridade do XP no servidor (2026-12-07) =====
+   O XP/nível/certificado deixaram de confiar no navegador: a tabela
+   public.xp_events + trigger recalc_user_xp calculam tudo no Postgres
+   e o cliente não escreve mais xp/level (o banco recusa). A migração
+   completa está em sql/2026-12-07-xp-server-authority.sql — rodar UMA
+   vez no SQL Editor antes de publicar o cliente novo (o cliente
+   detecta a tabela sozinho e liga o modo servidor quando ela existe).
    =========================================================================== */
 /* ============ PERSISTÊNCIA POR CONTA (Supabase) ============
    Regras do round-trip que esta camada garante:
@@ -5993,21 +6027,25 @@ function ensureProfile(){
   if(!sb||!state.userId)return Promise.resolve(false);
   var uid=state.userId;
   return Promise.resolve(sb.from('profiles').upsert(
-    {id:uid,name:(typeof pendingName!=='undefined'&&pendingName)?pendingName:null,xp:state.xp||0,level:state.level||1,streak:state.streak||0},
+    /* O perfil nasce SEM xp/level: o servidor define (defaults 0/1) e o
+       cliente não tem permissão para escrever essas colunas. */
+    {id:uid,name:(typeof pendingName!=='undefined'&&pendingName)?pendingName:null,streak:state.streak||0},
     {onConflict:'id',ignoreDuplicates:true}
   )).then(function(res){if(!sbResult(res))sbLogError('ensureProfile',res);return sbResult(res);},function(e){sbLogError('ensureProfile',e);return false;});
 }
 function saveProfileToSupabase(){
   if(!sb||!state.userId||sbProgressUser!==state.userId)return Promise.resolve(false);
   var uid=state.userId;
-  var payload={id:uid,name:(typeof pendingName!=='undefined'&&pendingName)?pendingName:null,xp:state.xp,level:state.level,streak:state.streak};
+  /* O perfil grava SÓ nome/streak: xp/level são do servidor (o banco
+     recusa escrevê-los pelo navegador desde a migração de 2026-12-07). */
+  var payload={id:uid,name:(typeof pendingName!=='undefined'&&pendingName)?pendingName:null,streak:state.streak};
   return Promise.resolve(sb.from('profiles').upsert(payload,{onConflict:'id'})).then(function(res){
     if(sbResult(res))return true;
     /* Recurso se o upsert for recusado: atualiza a linha existente;
        se ela ainda não existir, insere. A falha final é registrada
        e avisada — nunca mais some em silêncio. */
     sbLogError('saveProfile/upsert',res);
-    return Promise.resolve(sb.from('profiles').update({name:payload.name,xp:payload.xp,level:payload.level,streak:payload.streak}).eq('id',uid).select('id')).then(function(uRes){
+    return Promise.resolve(sb.from('profiles').update({name:payload.name,streak:payload.streak}).eq('id',uid).select('id')).then(function(uRes){
       if(!uRes.error&&uRes.data&&uRes.data.length)return true;
       return Promise.resolve(sb.from('profiles').insert(payload)).then(function(iRes){
         if(sbResult(iRes))return true;
@@ -6242,7 +6280,9 @@ function syncProgressToSupabase(slug){
 }
 /* Chamado em TODA mudança de XP/nível/conquista fora da conclusão de
    aula (quiz da aula, quiz de inglês, certificado, missão, nível):
-   sem isso, esse XP só existia em memória e sumia no próximo login. */
+   sem isso, esse XP só existia em memória e sumia no próximo login.
+   Desde a migração de XP para o servidor (2026-12-07), esta função só
+   sincroniza nome/streak/conquistas — o XP em si vai por recordXpEvent. */
 function syncProfileOnly(){
   if(!sb||!state.userId||!state.realAccount)return;
   var uid=state.userId;
@@ -6252,6 +6292,219 @@ function syncProfileOnly(){
       state.stagesDone=stagesDoneForXp(state.xp);renderStages();
       return ensureProfile().then(function(){
         return saveProfileToSupabase().then(function(){return syncAchievementsToSupabase();});
+      });
+    });
+  });
+}
+/* ===== XP COM AUTORIDADE NO SERVIDOR (2026-12-07) =====
+   O XP/nível é calculado no Postgres (tabela xp_events + trigger
+   recalc_user_xp) e o cliente NÃO pode mais escrever xp/level em
+   profiles (o banco recusa). O navegador só REGISTRA os eventos
+   (aula, quiz, projeto, missão, inglês, certificado) e LÊ o XP do
+   banco. serverXpMode: null = ainda não detectado; true = o servidor
+   manda (tabela xp_events existe); false = modo legado (migração
+   ainda não aplicada — comportamento antigo). Uma vez true, fica
+   true na sessão: uma falha de rede não pode rebaixar para o modo
+   legado e tentar escrever xp direto (o banco recusaria). */
+var serverXpMode=null;
+var serverComplete={};    /* slug -> true quando o SERVIDOR confirma o curso */
+var serverEnglishDone={}; /* índice da pergunta de inglês já paga no servidor */
+var serverMissionCount=0; /* missões já pagas nesta semana ISO (UTC) */
+var serverEventKeys={};   /* event_key -> true (eventos que já existem) */
+var serverEventsHealed=false;
+function isoWeekUTC(d){
+  /* Semana ISO em UTC — igual ao to_char(current_date,'IYYY-"W"IW') do banco. */
+  var d2=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()));
+  var day=(d2.getUTCDay()+6)%7; /* segunda=0 */
+  d2.setUTCDate(d2.getUTCDate()-day+3); /* quinta da semana */
+  var first=new Date(Date.UTC(d2.getUTCFullYear(),0,4));
+  var fday=(first.getUTCDay()+6)%7;
+  first.setUTCDate(first.getUTCDate()-fday+3);
+  var week=1+Math.round((d2-first)/(7*24*60*60*1000));
+  var y=d2.getUTCFullYear();
+  return y+'-W'+(week<10?'0':'')+week;
+}
+function detectServerXp(){
+  /* Sonda se a tabela xp_events existe (migração já aplicada). */
+  if(!sb||!state.userId)return Promise.resolve(false);
+  return Promise.resolve(sb.from('xp_events').select('id',{head:true,limit:1})).then(function(res){
+    if(!res.error)serverXpMode=true;
+    else if(serverXpMode!==true)serverXpMode=false;
+    return serverXpMode;
+  },function(){if(serverXpMode!==true)serverXpMode=false;return false;});
+}
+function loadServerEvents(){
+  /* Lê os eventos do usuário e funde no estado local (união: o evento
+     só ADICIONA marcas — nunca remove o que veio do progresso/metadata). */
+  if(!sb||!state.userId||!serverXpMode)return Promise.resolve(false);
+  var uid=state.userId;
+  return Promise.resolve(sb.from('xp_events').select('event_type,course_slug,lesson_index,event_key').eq('user_id',uid)).then(function(res){
+    if(!res||res.error||!res.data){sbLogError('loadEvents',res||{});return false;}
+    var week=isoWeekUTC(new Date());serverMissionCount=0;
+    res.data.forEach(function(ev){
+      if(ev.event_key)serverEventKeys[ev.event_key]=true;
+      if(ev.event_type==='lesson'&&ev.course_slug&&typeof ev.lesson_index==='number'){
+        if(!state.done[ev.course_slug])state.done[ev.course_slug]=[];
+        state.done[ev.course_slug][ev.lesson_index]=true;
+        state.progress[ev.course_slug]=doneCount(ev.course_slug);
+      }else if(ev.event_type==='quiz'&&ev.course_slug&&typeof ev.lesson_index==='number'){
+        if(!state.quizXp[ev.course_slug])state.quizXp[ev.course_slug]=[];
+        state.quizXp[ev.course_slug][ev.lesson_index]=true;
+      }else if(ev.event_type==='project'&&ev.course_slug){
+        if(!state.proj)state.proj={};state.proj[ev.course_slug]=true;
+      }else if(ev.event_type==='certificate'&&ev.course_slug){
+        if(!state.certs)state.certs={};state.certs[ev.course_slug]=true;
+      }else if(ev.event_type==='english'&&typeof ev.lesson_index==='number'){
+        serverEnglishDone[ev.lesson_index]=true;
+      }else if(ev.event_type==='mission'&&ev.event_key&&ev.event_key.indexOf('mission:'+week+':')===0){
+        serverMissionCount++;
+      }
+    });
+    var en=0;Object.keys(serverEnglishDone).forEach(function(k){if(serverEnglishDone[k])en++;});
+    state.quizRight=Math.max(state.quizRight,en);
+    /* Redesenha o quiz de inglês com as perguntas já pagas travadas. */
+    if(typeof renderQuiz==='function'){
+      renderQuiz();
+      var qs=document.getElementById('quizScore');if(qs)qs.textContent=state.quizRight+' / '+QUIZ.length;
+    }
+    return true;
+  },function(e){sbLogError('loadEvents',e);return false;});
+}
+function loadServerCompletion(){
+  /* Lê a view course_completion: o SERVIDOR diz quais cursos fecharam. */
+  if(!sb||!state.userId||!serverXpMode)return Promise.resolve(false);
+  var uid=state.userId;
+  return Promise.resolve(sb.from('course_completion').select('course_slug,complete').eq('user_id',uid)).then(function(res){
+    if(!res||res.error||!res.data){sbLogError('loadCompletion',res||{});return false;}
+    res.data.forEach(function(r){serverComplete[r.course_slug]=!!r.complete;});
+    return true;
+  },function(e){sbLogError('loadCompletion',e);return false;});
+}
+function refreshServerXp(){
+  /* Relê o XP/nível AUTORITATIVO do banco (o servidor manda). */
+  if(!sb||!state.userId||!serverXpMode)return Promise.resolve(false);
+  var uid=state.userId;
+  return Promise.resolve(sb.from('profiles').select('xp,level').eq('id',uid)).then(function(res){
+    if(res&&!res.error&&res.data&&res.data[0]&&typeof res.data[0].xp==='number'){
+      state.xp=res.data[0].xp;state.level=res.data[0].level||1;
+      state.stagesDone=stagesDoneForXp(state.xp);renderStages();renderDash();
+      return true;
+    }
+    if(res)sbLogError('refreshXp',res);
+    return false;
+  },function(e){sbLogError('refreshXp',e);return false;});
+}
+function refreshServerCompletion(slug){
+  /* Relê a conclusão de UM curso na view do servidor. */
+  if(!sb||!state.userId||!serverXpMode)return Promise.resolve(false);
+  var uid=state.userId;
+  return Promise.resolve(sb.from('course_completion').select('complete').eq('user_id',uid).eq('course_slug',slug)).then(function(res){
+    if(res&&!res.error&&res.data&&res.data[0]){serverComplete[slug]=!!res.data[0].complete;return serverComplete[slug];}
+    return false;
+  },function(){return false;});
+}
+function insertXpEventRaw(payload){
+  /* Insert direto de UM evento (sem pontos: o servidor define; sem
+     fila — quem chama ordena). 409/23505 = evento já existe (já pago). */
+  if(!sb||!state.userId)return Promise.resolve(false);
+  return Promise.resolve(sb.from('xp_events').insert(payload)).then(function(res){
+    if(res&&res.error){
+      var code=(res.error.code||'');
+      if(code==='23505'||res.status===409){serverEventKeys[payload.event_key]=true;return true;}
+      sbLogError('xpEvent',res);
+      return false;
+    }
+    serverEventKeys[payload.event_key]=true;
+    return true;
+  },function(e){sbLogError('xpEvent',e);return false;});
+}
+function recordXpEvent(type,key,courseSlug,lessonIndex){
+  /* Registra UM evento de XP no servidor (via fila) e reconcilia o XP
+     local com o do banco. Em modo legado não faz nada: o fluxo antigo
+     (syncProfileOnly) continua valendo até a migração rodar. */
+  if(!sb||!state.userId||!state.realAccount||!serverXpMode)return Promise.resolve(false);
+  var uid=state.userId;
+  var payload={user_id:uid,event_type:type,event_key:key,
+    course_slug:courseSlug||null,
+    lesson_index:(typeof lessonIndex==='number'?lessonIndex:null)};
+  return sbQueue(function(){
+    if(state.userId!==uid||sbProgressUser!==uid)return false;
+    return insertXpEventRaw(payload).then(function(ok){
+      if(!ok)toast('⚠ Não conseguimos registrar este XP no servidor agora. Ele será registrado quando você entrar de novo.');
+      return refreshServerXp().then(function(){return ok;});
+    });
+  });
+}
+function healCourseEvents(slug){
+  /* Completa os eventos que faltam num curso (aulas do progresso sem
+     evento + projeto): cobre falhas de rede e a janela entre a migração
+     e a publicação do cliente novo. */
+  if(!sb||!state.userId||!serverXpMode)return Promise.resolve(false);
+  var uid=state.userId;
+  var chain=Promise.resolve(true);
+  var n=doneCount(slug);
+  for(var i=0;i<n;i++){
+    (function(ix){
+      chain=chain.then(function(){
+        if(serverEventKeys['lesson:'+slug+':'+ix])return true;
+        return insertXpEventRaw({user_id:uid,event_type:'lesson',course_slug:slug,lesson_index:ix,event_key:'lesson:'+slug+':'+ix});
+      });
+    })(i);
+  }
+  chain=chain.then(function(){
+    if(projectDone(slug)&&!serverEventKeys['project:'+slug])
+      return insertXpEventRaw({user_id:uid,event_type:'project',course_slug:slug,lesson_index:null,event_key:'project:'+slug});
+    return true;
+  });
+  return chain.then(function(){return refreshServerXp();});
+}
+function healServerEvents(){
+  /* Uma vez por login: completa eventos faltantes de todos os cursos e,
+     para cursos que o servidor já considera completos sem evento de
+     certificado, registra o certificado (o aluno já o ganhou). */
+  if(!sb||!state.userId||!serverXpMode||serverEventsHealed)return Promise.resolve(false);
+  serverEventsHealed=true;
+  var chain=Promise.resolve(true);
+  var failures=0;
+  Object.keys(state.progress||{}).forEach(function(slug){
+    chain=chain.then(function(){return healCourseEvents(slug).then(function(ok){if(!ok)failures++;return true;});});
+  });
+  return chain.then(function(){
+    var chain2=Promise.resolve(true);
+    Object.keys(state.progress||{}).forEach(function(slug){
+      chain2=chain2.then(function(){
+        return refreshServerCompletion(slug).then(function(ok){
+          if(ok&&!serverEventKeys['certificate:'+slug]){
+            state.certs[slug]=true;
+            return insertXpEventRaw({user_id:state.userId,event_type:'certificate',course_slug:slug,lesson_index:null,event_key:'certificate:'+slug}).then(function(ok2){if(!ok2)failures++;return true;});
+          }
+          return true;
+        });
+      });
+    });
+    return chain2.then(function(){
+      if(failures>0)serverEventsHealed=false; /* tenta de novo no próximo sync/login */
+      return refreshServerXp();
+    });
+  });
+}
+function maybeShowCertificate(slug){
+  /* Mostra o certificado quando a conclusão está confirmada. No modo
+     servidor, quem confirma é o BANCO (view); se faltar evento, tenta
+     completar e confere de novo antes de desistir. */
+  if(!serverXpMode){
+    renderPlayer();
+    if(courseComplete(slug))showCertificate(slug);
+    return;
+  }
+  sbQueue(function(){
+    return refreshServerCompletion(slug).then(function(ok){
+      if(ok){renderPlayer();showCertificate(slug);return;}
+      return healCourseEvents(slug).then(function(){
+        return refreshServerCompletion(slug).then(function(ok2){
+          renderPlayer();
+          if(ok2)showCertificate(slug);
+        });
       });
     });
   });
@@ -6310,6 +6563,7 @@ function resetRealState(){
   state.xp=0;state.level=1;state.lessons=0;state.streak=0;state.badges=0;state.quizRight=0;
   state.xpToday=0;state.mission=0;state.missionPaid=false;state.stagesDone=0;
   state.progress={};state.done={};state.quizXp={};state.certs={};state.proj={};state.last=null;
+  serverXpMode=null;serverComplete={};serverEnglishDone={};serverMissionCount=0;serverEventKeys={};serverEventsHealed=false;
   renderDash();renderStages();renderCourses();updateContinue();
 }
 function loadProgressFromSupabase(){
@@ -6337,12 +6591,18 @@ function loadProgressFromSupabase(){
      a carga NÃO é marcada como concluída: nada é gravado por cima
      do que está no banco e a próxima tentativa recarrega. */
   sbLoadPromise=ensureProfile().then(function(){
-    return Promise.all([
-      Promise.resolve(sb.from('profiles').select('*').eq('id',uid)),
-      Promise.resolve(sb.from('progress').select('*').eq('user_id',uid)),
-      Promise.resolve(sb.from('achievements').select('*').eq('user_id',uid)),
-      Promise.resolve(sb.auth.getSession()).then(function(r){return (r&&r.data&&r.data.session&&r.data.session.user&&r.data.session.user.id===uid)?r.data.session.user:null;},function(){return null;})
-    ]);
+    /* Detecta o modo servidor ANTES de fundir o estado: os eventos do
+       banco viram a fonte das marcas de aula/quiz/projeto/certificado. */
+    return detectServerXp().then(function(){
+      return Promise.all([
+        Promise.resolve(sb.from('profiles').select('*').eq('id',uid)),
+        Promise.resolve(sb.from('progress').select('*').eq('user_id',uid)),
+        Promise.resolve(sb.from('achievements').select('*').eq('user_id',uid)),
+        Promise.resolve(sb.auth.getSession()).then(function(r){return (r&&r.data&&r.data.session&&r.data.session.user&&r.data.session.user.id===uid)?r.data.session.user:null;},function(){return null;}),
+        loadServerEvents(),
+        loadServerCompletion()
+      ]);
+    });
   }).then(function(results){
     if(state.userId!==uid)return false; /* a conta mudou no meio da carga */
     var pRes=results[0],gRes=results[1],aRes=results[2];
@@ -6364,12 +6624,19 @@ function loadProgressFromSupabase(){
     }
     var row=pRes.data&&pRes.data[0];
     if(row){
-      /* Fusão, nunca regressão: numa retentativa de carga, o estado
-         local pode já ter XP/nível maiores que os do banco (aulas
-         feitas nesta sessão antes de a carga dar certo). Vale o
-         MAIOR dos dois — a carga nunca faz o aluno andar para trás. */
-      if(typeof row.xp==='number')state.xp=Math.max(state.xp,row.xp);
-      if(typeof row.level==='number'&&row.level>0)state.level=Math.max(state.level,row.level);
+      if(serverXpMode){
+        /* Modo servidor: o banco é a autoridade — o XP/nível local é
+           substituído pelo valor do servidor, sem Math.max. */
+        if(typeof row.xp==='number')state.xp=row.xp;
+        if(typeof row.level==='number'&&row.level>0)state.level=row.level;
+      }else{
+        /* Fusão, nunca regressão: numa retentativa de carga, o estado
+           local pode já ter XP/nível maiores que os do banco (aulas
+           feitas nesta sessão antes de a carga dar certo). Vale o
+           MAIOR dos dois — a carga nunca faz o aluno andar para trás. */
+        if(typeof row.xp==='number')state.xp=Math.max(state.xp,row.xp);
+        if(typeof row.level==='number'&&row.level>0)state.level=Math.max(state.level,row.level);
+      }
       if(typeof row.streak==='number')state.streak=Math.max(state.streak,row.streak);
       if(row.name){pendingName=row.name;document.getElementById('dashName').textContent=pendingName.charAt(0).toUpperCase()+pendingName.slice(1);document.getElementById('dashAvatar').textContent=(pendingName.charAt(0)||'A').toUpperCase();}
     }
@@ -6395,7 +6662,13 @@ function loadProgressFromSupabase(){
          XP do perfil — o quiz dela entra como JÁ PAGO, senão bastaria
          sair e entrar de novo para responder outra vez e ganhar +15
          XP duplicados por aula. */
-      for(var i=0;i<n;i++){state.done[r.course_slug][i]=true;state.quizXp[r.course_slug][i]=true;}
+      for(var i=0;i<n;i++){
+        state.done[r.course_slug][i]=true;
+        /* No modo servidor, o quiz só vale como pago se o EVENTO existe
+           (ou se estava nos metadados): aula concluída sem responder o
+           quiz não bloqueia os +15 — o aluno ainda pode responder. */
+        if(!serverXpMode)state.quizXp[r.course_slug][i]=true;
+      }
       state.progress[r.course_slug]=doneCount(r.course_slug);
       /* completed=true no banco = curso fechado (aulas + projeto):
          restaura o certificado E a marca do projeto. Nas linhas
@@ -6436,6 +6709,8 @@ function loadProgressFromSupabase(){
     sbLoadingUser=null;
     hideSyncError();
     renderDash();renderStages();renderCourses();updateContinue();
+    /* Completa eventos faltantes (uma vez por login, em segundo plano). */
+    if(serverXpMode)healServerEvents();
     return true;
   },function(e){
     sbLogError('load',e);
@@ -6608,6 +6883,7 @@ if(sb){
       sbSessionHandled=false;sbProgressUser=null;sbLoadingUser=null;sbLoadPromise=null;sbStateUser=null;
       hideSyncError();
       sbAchCount=0;sbAchLoaded=false;sbAchCol=undefined;
+      serverXpMode=null;serverComplete={};serverEnglishDone={};serverMissionCount=0;serverEventKeys={};serverEventsHealed=false;
       state.realAccount=false;
       try{sb.auth.signOut();}catch(e){}
       baseLogout();
