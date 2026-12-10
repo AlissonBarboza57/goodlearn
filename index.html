@@ -270,6 +270,11 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--mut
 .exercise .mm-expected b{color:var(--green)}
 .lesson .quiz-q{margin-top:18px}
 .done-banner{background:rgba(52,211,153,.1);border:1px solid var(--green);border-radius:12px;padding:13px 16px;font-weight:700;color:var(--green);margin-bottom:16px}
+.next-cta{margin-top:22px;background:rgba(217,166,46,.09);border:1.5px solid var(--gold);border-radius:16px;padding:20px;text-align:center}
+.next-cta-t{font-size:17px;font-weight:800;color:var(--gold-light);margin-bottom:6px}
+.next-cta p{color:var(--muted);font-size:14.5px;margin:0 0 14px}
+.next-cta-btn{font-size:16.5px;padding:14px 26px;width:100%;max-width:440px}
+.next-cta-sub{display:block;margin-top:10px;font-size:12.5px;color:var(--muted2);font-family:"JetBrains Mono"}
 .cert{border:2px solid var(--gold);border-radius:16px;padding:28px;text-align:center;background:var(--bg2)}
 .cert .c-name{font-family:"Plus Jakarta Sans";font-size:26px;font-weight:800;color:var(--gold-light);margin:8px 0}
 .cert .c-course{font-size:18px;font-weight:700}
@@ -1274,7 +1279,7 @@ def pares(limite):          # gerador
 # Usando o gerador: os valores nascem um a um, sob demanda
 for numero in pares(10):
     print(numero, end=' ')  # 0 2 4 6 8
-print()
+print('')  # só a quebra de linha que fecha a sequência
 
 # Gerador lendo um arquivo gigante SEM carregar tudo na memória
 def linhas_com_erro(caminho):
@@ -5567,6 +5572,28 @@ function renderLesson(){
     +(idx===lessonsOf(slug).length-1&&isDone?'<button class="btn btn-blue" id="btnProject">🏁 Projeto prático final →</button>':'')
     +'</div></div>';
   box.innerHTML=html;
+  /* CTA pós-conclusão (v10.1): com a aula concluída, um botão BEM
+     visível leva direto à próxima etapa — a aula seguinte do mesmo
+     curso ou, na última aula, o projeto prático final — sem obrigar
+     o aluno a voltar ao painel. No modo revisão não aparece:
+     revisar é reler com calma, não avançar. */
+  if(isDone&&!inReview){
+    var totalL=lessonsOf(slug).length;
+    var ctaEl=document.createElement('div');ctaEl.className='next-cta';
+    if(idx<totalL-1){
+      ctaEl.innerHTML='<div class="next-cta-t">✓ Aula '+(idx+1)+' concluída — mantenha o ritmo!</div><p>A próxima aula já está desbloqueada. Continue daqui mesmo, sem voltar ao painel.</p><button class="btn btn-gold next-cta-btn" id="btnNextCta" type="button">Continuar para a próxima aula →</button><span class="next-cta-sub">A seguir: Aula '+(idx+2)+' de '+totalL+' · '+lessonsOf(slug)[idx+1].t+'</span>';
+    }else{
+      ctaEl.innerHTML='<div class="next-cta-t">✓ Última aula do curso concluída!</div><p>Falta só a etapa final — continue daqui mesmo, sem voltar ao painel.</p><button class="btn btn-gold next-cta-btn" id="btnNextCta" type="button">Continuar para o 🏁 Projeto prático final →</button><span class="next-cta-sub">O projeto vale +100 XP e libera o seu certificado</span>';
+    }
+    var lessonEl=box.querySelector('.lesson');var navEl=box.querySelector('.lesson-nav');
+    if(lessonEl&&navEl)lessonEl.insertBefore(ctaEl,navEl);else if(lessonEl)lessonEl.appendChild(ctaEl);
+    var bnc=document.getElementById('btnNextCta');
+    if(bnc)bnc.onclick=function(){
+      if(current.idx<lessonsOf(slug).length-1)current.idx++;else current.idx=lessonsOf(slug).length;
+      if(!current.review)state.last={slug:slug,idx:current.idx};
+      renderPlayer();document.querySelector('.player-inner').scrollIntoView();
+    };
+  }
   var opts=box.querySelector('.quiz-opts');var fb=box.querySelector('.quiz-fb');var why=box.querySelector('.quiz-why');var answered=quizPaid;
   var shuffled=shuffledQuiz(l.q[1],l.q[2]);
   shuffled.opts.forEach(function(o,oi){
@@ -5655,7 +5682,10 @@ function completeLesson(){
     toast('🎓 Todas as '+L.length+' aulas concluídas! Falta só o 🏁 Projeto prático final (+100 XP) para fechar o curso e liberar o certificado.');
   }else{
     renderPlayer();
-    toast('Aula '+(idx+1)+' concluída! A próxima já está desbloqueada.');
+    /* Traz o botão "Continuar para a próxima aula" para a vista do
+       aluno no momento da conclusão — ele não precisa procurar. */
+    var nc=document.getElementById('btnNextCta');if(nc)setTimeout(function(){nc.scrollIntoView({behavior:'smooth',block:'center'});},60);
+    toast('Aula '+(idx+1)+' concluída! Toque em "Continuar para a próxima aula" para seguir.');
   }
 }
 /* ============ PROJETO PRÁTICO FINAL (etapa depois da aula 16) ============
@@ -6338,11 +6368,19 @@ function loadServerEvents(){
      só ADICIONA marcas — nunca remove o que veio do progresso/metadata). */
   if(!sb||!state.userId||!serverXpMode)return Promise.resolve(false);
   var uid=state.userId;
-  return Promise.resolve(sb.from('xp_events').select('event_type,course_slug,lesson_index,event_key').eq('user_id',uid)).then(function(res){
+  return Promise.resolve(sb.from('xp_events').select('event_type,course_slug,lesson_index,event_key,points,created_at').eq('user_id',uid)).then(function(res){
     if(!res||res.error||!res.data){sbLogError('loadEvents',res||{});return false;}
     var week=isoWeekUTC(new Date());serverMissionCount=0;
+    var xpTodayRecon=0;var nowD=new Date();
     res.data.forEach(function(ev){
       if(ev.event_key)serverEventKeys[ev.event_key]=true;
+      /* META DE HOJE (v10.1): soma os pontos dos eventos criados HOJE
+         na data LOCAL do aluno — é assim que a meta diária volta do
+         banco ao sair e entrar de novo, em vez de zerar. */
+      if(typeof ev.points==='number'&&ev.created_at){
+        var ed=new Date(ev.created_at);
+        if(!isNaN(ed.getTime())&&ed.getFullYear()===nowD.getFullYear()&&ed.getMonth()===nowD.getMonth()&&ed.getDate()===nowD.getDate())xpTodayRecon+=ev.points;
+      }
       if(ev.event_type==='lesson'&&ev.course_slug&&typeof ev.lesson_index==='number'){
         if(!state.done[ev.course_slug])state.done[ev.course_slug]=[];
         state.done[ev.course_slug][ev.lesson_index]=true;
@@ -6362,6 +6400,12 @@ function loadServerEvents(){
     });
     var en=0;Object.keys(serverEnglishDone).forEach(function(k){if(serverEnglishDone[k])en++;});
     state.quizRight=Math.max(state.quizRight,en);
+    /* Aplica a META DE HOJE reconstruída: vale o MAIOR entre o valor
+       vindo do banco e o XP de hoje já acumulado nesta sessão — a
+       carga nunca apaga XP ganho antes de ela terminar. O texto da
+       meta é redesenhado na hora (renderDash lê state.xpToday). */
+    state.xpToday=Math.max(state.xpToday,xpTodayRecon);
+    if(typeof renderDash==='function')renderDash();
     /* Redesenha o quiz de inglês com as perguntas já pagas travadas. */
     if(typeof renderQuiz==='function'){
       renderQuiz();
