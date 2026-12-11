@@ -313,6 +313,45 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--mut
 .goal-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .goal-top h5{margin:0;font-family:"Plus Jakarta Sans";font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .goal-top span{font-family:"JetBrains Mono";font-size:12.5px;color:var(--gold-light)}
+/* BUSCA GLOBAL (cursos + aulas) */
+.search-label{font-family:"Plus Jakarta Sans";font-weight:700;font-size:15px;margin-bottom:8px}
+.search-label span{color:var(--muted);font-weight:600;font-size:13.5px}
+.search-wrap{position:relative;flex:1;min-width:220px}
+.search-wrap input{width:100%;padding-right:48px;-webkit-appearance:none;appearance:none}
+.search-wrap input::-webkit-search-cancel-button{display:none}
+.search-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;min-height:36px;border:0;border-radius:9px;background:var(--panel3);color:var(--muted);cursor:pointer;font-size:15px;font-weight:700}
+.search-clear:hover{color:var(--text);background:var(--line)}
+.search-results{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:-8px 0 22px}
+.search-results h4{font-size:15px;margin-bottom:4px}
+.search-results .sr-count{font-family:"JetBrains Mono";font-size:12.5px;color:var(--gold-light);margin-bottom:10px}
+.sr-group{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted2);margin:12px 0 6px}
+.sr-item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line-soft);border-radius:12px;padding:12px 14px;margin-top:8px;cursor:pointer;color:var(--text);font-family:inherit}
+.sr-item:hover{border-color:var(--blue)}
+.sr-item .sr-t{flex:1;min-width:0;font-size:14.5px;font-weight:700;line-height:1.4}
+.sr-item .sr-t span{display:block;font-weight:600;color:var(--muted);font-size:13px;margin-top:2px}
+.sr-empty{color:var(--muted);font-size:14.5px;text-align:center;padding:14px 6px 6px}
+.sr-empty b{color:var(--text)}
+/* PARA REVISAR (aulas marcadas) */
+.bookmark-box{background:var(--panel2);border:1px solid var(--line-soft);border-radius:14px;padding:14px 16px;margin-top:14px}
+.bookmark-box h5{margin:0 0 4px;font-family:"Plus Jakarta Sans";font-size:14.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bookmark-count{font-family:"JetBrains Mono";font-size:12px;color:var(--gold-light);border:1px solid var(--gold-dim);border-radius:999px;padding:2px 9px;background:rgba(217,166,46,.07)}
+.bookmark-item{display:flex;gap:8px;align-items:stretch;margin-top:8px}
+.bm-open{flex:1;min-width:0;text-align:left;background:var(--bg);border:1px solid var(--line-soft);border-radius:11px;padding:10px 12px;cursor:pointer;color:var(--text);font-family:inherit;font-size:13.5px;font-weight:700;line-height:1.4}
+.bm-open:hover{border-color:var(--gold-dim)}
+.bm-open span{display:block;font-weight:600;color:var(--muted2);font-size:12px;margin-top:2px}
+.bm-remove{flex:0 0 40px;border:1px solid var(--line-soft);background:var(--bg);color:var(--muted);border-radius:11px;cursor:pointer;font-size:15px;font-weight:700}
+.bm-remove:hover{color:var(--red);border-color:var(--red)}
+.bookmark-empty{color:var(--muted);font-size:13.5px;margin-top:6px}
+.bookmark-empty b{color:var(--gold-light)}
+.lesson-tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.bookmark-btn{background:transparent;color:var(--gold-light);border:1px solid var(--gold-dim)}
+.bookmark-btn:hover{background:rgba(217,166,46,.1)}
+.bookmark-btn.on{background:rgba(217,166,46,.16);border-color:var(--gold);color:var(--gold-light)}
+@media(max-width:560px){
+  .search-wrap{min-width:0;flex-basis:100%}
+  .search-row select{flex:1}
+  .sr-item{padding:12px}
+}
 /* PREVIEW / LOCKED GATE */
 .preview-list{display:grid;gap:12px;margin-top:6px}
 .preview-item{display:flex;gap:14px;background:var(--panel);border:1px solid var(--line-soft);border-radius:14px;padding:16px}
@@ -570,6 +609,11 @@ body.unlocked #jornada{padding-top:40px}
             <p class="continue-meta" id="continueMeta"></p>
             <button class="btn btn-blue btn-sm" id="continueBtn" onclick="continueStudy()">Ir para a próxima aula →</button>
           </div>
+          <div class="bookmark-box" id="bookmarkBox">
+            <h5>🔖 Para revisar <span class="bookmark-count" id="bookmarkCount">0 aulas</span></h5>
+            <div id="bookmarkList"></div>
+            <p class="bookmark-empty" id="bookmarkEmpty">Nada marcado ainda. Abra uma aula e toque em <b>“Marcar para revisar”</b> — ela fica guardada aqui para você voltar depois, sem caçar no catálogo.</p>
+          </div>
           <div class="goal">
             <div class="goal-top"><h5>Meta de hoje</h5><span id="goalText">0 / 150 XP</span></div>
             <div class="xpbar" style="margin:8px 0 0"><i id="goalFill" style="width:0;background:var(--gold)"></i></div>
@@ -620,12 +664,17 @@ body.unlocked #jornada{padding-top:40px}
         <p>Cada curso tem 16 aulas completas dentro da plataforma, em progressão gradual — dos fundamentos ao nível avançado: explicação didática, código comentado passo a passo, exercício prático, um desafio extra que sobe de nível aula a aula e quiz com alternativas embaralhadas e a explicação de cada resposta. E toda aula fecha com dois blocos de fixação: <strong style="color:var(--text)">Revise em 1 minuto</strong>, com os 3 pontos-chave da aula em linguagem simples, e um mini-exercício <strong style="color:var(--text)">Mão na massa</strong>, com uma tarefa curta de código e o resultado esperado para você conferir na hora. E cada curso fecha com um <strong style="color:var(--text)">projeto prático final guiado</strong> — objetivo claro, passo a passo numerado e resultado esperado — que aplica o curso inteiro e vale <strong style="color:var(--text)">+100 XP</strong>. Conclua as aulas em ordem, conclua o projeto, some XP na jornada e, ao fechar um curso, receba seu certificado.</p>
       </div>
       <div class="filters" id="catFilters" role="group" aria-label="Filtrar por área"></div>
+      <p class="search-label">🔎 Busca rápida <span>— ache qualquer curso ou aula pelo nome, direto ao ponto</span></p>
       <div class="search-row">
-        <input class="fi" id="courseSearch" type="search" placeholder="Buscar: Python, React, SQL, Flutter…" aria-label="Buscar curso">
+        <div class="search-wrap">
+          <input class="fi" id="courseSearch" type="search" placeholder="Buscar curso ou aula: Python, recursão, JOIN…" aria-label="Buscar curso ou aula" autocomplete="off">
+          <button type="button" class="search-clear" id="courseSearchClear" aria-label="Apagar texto da busca" title="Apagar texto da busca" style="display:none">✕</button>
+        </div>
         <select id="levelFilter" aria-label="Filtrar por nível">
           <option value="">Todos os níveis</option><option>Fundamentos</option><option>Intermediário</option><option>Avançado</option><option>Expert</option>
         </select>
       </div>
+      <div class="search-results" id="searchResults" style="display:none" aria-live="polite"></div>
       <div class="course-grid" id="courseGrid"></div>
       <div class="empty" id="courseEmpty">Nenhum curso encontrado para esse filtro. Tente outra linguagem ou limpe a busca.</div>
     </div>
@@ -5187,6 +5236,9 @@ function renderDash(){
   /* A lista de revisão acompanha o painel: toda mudança de progresso
      (aula concluída, carga da conta, login) redesenha as duas coisas. */
   if(typeof renderReview==='function')renderReview();
+  /* O painel "Para revisar" acompanha o login: ao entrar, a lista
+     exibida passa a ser a da conta (a marcação é salva por usuário). */
+  if(typeof renderBookmarkPanel==='function')renderBookmarkPanel();
 }
 function addXp(amount,label){
   state.xp+=amount;state.xpToday+=amount;state.lessons+=1;
@@ -5211,14 +5263,18 @@ function renderFilters(){
     el.appendChild(b);
   });
 }
+/* Busca sem diferenciar maiúsculas nem acentos: "funcao" acha
+   "Funções", "LOGICA" acha "Lógica". Usada no filtro do catálogo
+   e na busca global de cursos + aulas. */
+function foldText(s){return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();}
 function renderCourses(){
-  var q=(document.getElementById('courseSearch').value||'').toLowerCase();
+  var q=foldText(document.getElementById('courseSearch').value||'');
   var lv=document.getElementById('levelFilter').value;
   var grid=document.getElementById('courseGrid');grid.innerHTML='';var count=0;
   COURSES.forEach(function(c){
     if(activeCat!=='Todos'&&c.cat!==activeCat)return;
     if(lv&&c.lvl!==lv)return;
-    if(q&&(c.title+' '+c.desc+' '+c.cat).toLowerCase().indexOf(q)===-1)return;
+    if(q&&foldText(c.title+' '+c.desc+' '+c.cat).indexOf(q)===-1)return;
     count++;
     var total=(window.LESSONS&&LESSONS[c.slug])?LESSONS[c.slug].length:4;
     var done=state.progress[c.slug]||0;
@@ -5553,9 +5609,11 @@ function renderLesson(){
      vez (o quiz segue valendo uma única vez por aula, por conta). */
   var inReview=!!(current&&current.review);
   var box=document.getElementById('plBody');
+  var marked=isBookmarked(slug,idx);
   var html='<div class="lesson"><h4>Aula '+(idx+1)+' · '+l.t+'</h4>'
     +'<p class="lmeta">⏱ '+l.m+' min de leitura e prática · '+(inReview?'🔁 modo revisão — praticar não paga XP de novo':'+40 XP ao concluir')+'</p>'
-    +(inReview?'<div class="review-banner">🔁 <b>Modo revisão</b> — releia a aula com calma e refaça o quiz para fixar. Nada aqui apaga seu progresso: a aula continua marcada como concluída e o XP dela não é pago outra vez.</div>':'')
+    +'<div class="lesson-tools"><button type="button" class="btn btn-sm bookmark-btn'+(marked?' on':'')+'" id="btnBookmark" aria-pressed="'+marked+'">'+(marked?'🔖 Na lista de revisão':'🔖 Marcar para revisar')+'</button></div>'
+    +(inReview?(isDone?'<div class="review-banner">🔁 <b>Modo revisão</b> — releia a aula com calma e refaça o quiz para fixar. Nada aqui apaga seu progresso: a aula continua marcada como concluída e o XP dela não é pago outra vez.</div>':'<div class="review-banner">👀 <b>Leitura adiantada</b> — esta aula ainda está bloqueada na sequência do curso. Você pode ler e praticar o quiz agora; para concluir e ganhar o XP dela, termine as aulas anteriores.</div>'):'')
     +(isDone?'<div class="done-banner">✓ Aula concluída — você já ganhou o XP dela. Revisar também fixa o conteúdo!</div>':'')
     +l.b
     +'<pre>'+l.code.replace(/</g,'&lt;')+'</pre>'
@@ -5649,6 +5707,14 @@ function renderLesson(){
     fb.classList.add('show');
     if(l.q[3]){why.innerHTML='<b>Por quê:</b> '+l.q[3];why.classList.add('show');}
   }
+  var bb=document.getElementById('btnBookmark');
+  if(bb)bb.onclick=function(){
+    var now=toggleBookmark(slug,idx);
+    bb.classList.toggle('on',now);
+    bb.setAttribute('aria-pressed',String(now));
+    bb.textContent=now?'🔖 Na lista de revisão':'🔖 Marcar para revisar';
+    toast(now?'🔖 Aula guardada em “Para revisar”, no seu painel.':'Aula removida da lista de revisão.');
+  };
   var bc=document.getElementById('btnComplete');
   if(bc)bc.onclick=completeLesson;
   var bpj=document.getElementById('btnProject');
@@ -5931,6 +5997,163 @@ function renderReview(){
   if(empty)empty.style.display=groups?'none':'block';
   if(countEl)countEl.textContent=totalDone+' aula'+(totalDone===1?'':'s')+' concluída'+(totalDone===1?'':'s')+' · '+totalQuiz+' quiz'+(totalQuiz===1?'':'zes')+' respondido'+(totalQuiz===1?'':'s')+' · '+totalProj+' projeto'+(totalProj===1?'':'s')+' prático'+(totalProj===1?'':'s')+' concluído'+(totalProj===1?'':'s');
 }
+/* ============ BUSCA GLOBAL + "PARA REVISAR" ============
+   Busca: o mesmo campo do catálogo agora também acha AULAS pelo
+   título (e cursos pelo nome), sem diferenciar maiúsculas/acentos,
+   com resultado clicável que leva direto à aula.
+   Para revisar: o aluno marca aulas com 🔖 e elas ficam numa lista
+   no painel, salva no navegador (localStorage) separada por conta
+   (id do Supabase ou e-mail; visitante usa uma chave própria, sem
+   quebrar nada). Não mexe em XP, progresso nem no banco. */
+function bookmarkKey(){
+  var who=state.userId||state.user||'visitante';
+  return 'goodlearn:para-revisar:'+who;
+}
+function loadBookmarks(){
+  try{
+    var raw=localStorage.getItem(bookmarkKey());
+    var list=raw?JSON.parse(raw):[];
+    if(!Array.isArray(list))return [];
+    /* Só mantém marcações que ainda apontam para uma aula real. */
+    return list.filter(function(b){
+      return b&&typeof b.i==='number'&&courseBySlug(b.s)&&b.i>=0&&b.i<lessonsOf(b.s).length;
+    });
+  }catch(e){return [];}
+}
+function saveBookmarks(list){
+  try{localStorage.setItem(bookmarkKey(),JSON.stringify(list));}catch(e){}
+}
+function isBookmarked(slug,idx){
+  return loadBookmarks().some(function(b){return b.s===slug&&b.i===idx;});
+}
+function toggleBookmark(slug,idx){
+  var list=loadBookmarks();
+  var pos=-1;
+  list.forEach(function(b,k){if(b.s===slug&&b.i===idx)pos=k;});
+  if(pos>=0){list.splice(pos,1);saveBookmarks(list);renderBookmarkPanel();return false;}
+  list.unshift({s:slug,i:idx}); /* mais recente primeiro */
+  saveBookmarks(list);renderBookmarkPanel();return true;
+}
+function removeBookmark(slug,idx){
+  saveBookmarks(loadBookmarks().filter(function(b){return !(b.s===slug&&b.i===idx);}));
+  renderBookmarkPanel();
+}
+/* Aula acessível na sequência normal do curso (já concluída, é a
+   primeira, ou a anterior foi concluída). Aula ainda bloqueada abre
+   em modo revisão/leitura adiantada: dá para ler e praticar, mas
+   concluir e ganhar XP continua exigindo a ordem do curso. */
+function lessonAccessible(slug,idx){
+  var d=state.done[slug]||[];
+  return idx===0||!!d[idx]||!!d[idx-1];
+}
+function openLessonSmart(slug,idx){
+  openCourse(slug,idx,!lessonAccessible(slug,idx));
+}
+function renderBookmarkPanel(){
+  var listEl=document.getElementById('bookmarkList');
+  if(!listEl)return;
+  var empty=document.getElementById('bookmarkEmpty');
+  var countEl=document.getElementById('bookmarkCount');
+  var list=loadBookmarks();
+  listEl.innerHTML='';
+  if(countEl)countEl.textContent=list.length+(list.length===1?' aula':' aulas');
+  if(empty)empty.style.display=list.length?'none':'block';
+  list.forEach(function(b){
+    var c=courseBySlug(b.s);var l=lessonsOf(b.s)[b.i];
+    if(!c||!l)return;
+    var done=!!(state.done[b.s]||[])[b.i];
+    var row=document.createElement('div');row.className='bookmark-item';
+    var open=document.createElement('button');open.type='button';open.className='bm-open';
+    open.innerHTML='🔖 Aula '+(b.i+1)+' · '+escHtml(l.t)+'<span>'+escHtml(c.title)+(done?' · ✓ concluída':'')+'</span>';
+    open.onclick=(function(s,ix){return function(){openLessonSmart(s,ix);};})(b.s,b.i);
+    var rm=document.createElement('button');rm.type='button';rm.className='bm-remove';
+    rm.textContent='✕';rm.title='Remover da lista de revisão';
+    rm.setAttribute('aria-label','Remover “'+l.t+'” da lista de revisão');
+    rm.onclick=(function(s,ix){return function(){removeBookmark(s,ix);toast('Aula removida da lista de revisão.');};})(b.s,b.i);
+    row.appendChild(open);row.appendChild(rm);
+    listEl.appendChild(row);
+  });
+}
+function clearGlobalSearch(refocus){
+  var input=document.getElementById('courseSearch');
+  if(input)input.value='';
+  renderCourses();renderGlobalSearch();
+  if(refocus&&input)input.focus();
+}
+function renderGlobalSearch(){
+  var input=document.getElementById('courseSearch');
+  var box=document.getElementById('searchResults');
+  var clearBtn=document.getElementById('courseSearchClear');
+  if(!input||!box)return;
+  var raw=(input.value||'').trim();
+  var q=foldText(raw);
+  if(clearBtn)clearBtn.style.display=raw?'block':'none';
+  if(q.length<2){box.style.display='none';box.innerHTML='';return;}
+  var courseHits=[],lessonHits=[];
+  COURSES.forEach(function(c){
+    if(foldText(c.title).indexOf(q)!==-1)courseHits.push(c);
+    lessonsOf(c.slug).forEach(function(l,i){
+      var t=foldText(l.t);
+      var pos=t.indexOf(q);
+      if(pos!==-1)lessonHits.push({c:c,l:l,i:i,rank:pos===0?0:1});
+    });
+  });
+  lessonHits.sort(function(a,b){return a.rank-b.rank;});
+  box.innerHTML='';box.style.display='block';
+  var head=document.createElement('h4');
+  head.textContent='Resultados para “'+raw+'”';
+  box.appendChild(head);
+  if(!courseHits.length&&!lessonHits.length){
+    var empty=document.createElement('p');empty.className='sr-empty';
+    empty.innerHTML='Nada por aqui para <b>“'+escHtml(raw)+'”</b> 😕<br>Tente outro termo — ex.: <b>recursão</b>, <b>JOIN</b>, <b>Flutter</b> — ou limpe a busca para ver o catálogo inteiro.';
+    box.appendChild(empty);
+    var clr=document.createElement('button');clr.type='button';clr.className='btn btn-ghost btn-sm';
+    clr.textContent='Limpar busca';clr.style.marginTop='10px';
+    clr.onclick=function(){clearGlobalSearch(true);};
+    var wrap=document.createElement('div');wrap.style.textAlign='center';wrap.appendChild(clr);
+    box.appendChild(wrap);
+    return;
+  }
+  var count=document.createElement('p');count.className='sr-count';
+  count.textContent=courseHits.length+(courseHits.length===1?' curso':' cursos')+' · '+lessonHits.length+(lessonHits.length===1?' aula encontrada':' aulas encontradas');
+  box.appendChild(count);
+  if(courseHits.length){
+    var g1=document.createElement('p');g1.className='sr-group';g1.textContent='Cursos';
+    box.appendChild(g1);
+    courseHits.forEach(function(c){
+      var b=document.createElement('button');b.type='button';b.className='sr-item';
+      b.innerHTML='<span class="lang-ico">'+escHtml(c.icon)+'</span><span class="sr-t">'+escHtml(c.title)+'<span>'+escHtml(c.cat)+' · '+escHtml(c.lvl)+' · '+lessonsOf(c.slug).length+' aulas</span></span><span class="tag blue">Abrir curso →</span>';
+      b.onclick=(function(s){return function(){openCourse(s);};})(c.slug);
+      box.appendChild(b);
+    });
+  }
+  if(lessonHits.length){
+    var g2=document.createElement('p');g2.className='sr-group';g2.textContent='Aulas';
+    box.appendChild(g2);
+    var MAX=24;
+    lessonHits.slice(0,MAX).forEach(function(h){
+      var done=!!(state.done[h.c.slug]||[])[h.i];
+      var locked=!lessonAccessible(h.c.slug,h.i);
+      var tag=done?'<span class="tag blue">✓ concluída</span>':(locked?'<span class="tag gold">🔒 leitura adiantada</span>':'<span class="tag blue">Abrir aula →</span>');
+      var b=document.createElement('button');b.type='button';b.className='sr-item';
+      b.innerHTML='<span class="sr-t">Aula '+(h.i+1)+' · '+escHtml(h.l.t)+'<span>'+escHtml(h.c.title)+'</span></span>'+tag;
+      b.onclick=(function(s,ix){return function(){openLessonSmart(s,ix);};})(h.c.slug,h.i);
+      box.appendChild(b);
+    });
+    if(lessonHits.length>MAX){
+      var more=document.createElement('p');more.className='sr-count';more.style.marginTop='10px';
+      more.textContent='Mostrando '+MAX+' de '+lessonHits.length+' aulas — refine a busca para achar mais rápido.';
+      box.appendChild(more);
+    }
+  }
+}
+(function(){
+  var input=document.getElementById('courseSearch');
+  if(input)input.addEventListener('input',renderGlobalSearch);
+  var clearBtn=document.getElementById('courseSearchClear');
+  if(clearBtn)clearBtn.addEventListener('click',function(){clearGlobalSearch(true);});
+})();
+
 /* ============ SUPABASE REAL (opcional) ============
    Para ativar o login de verdade (e-mail real com link de confirmação,
    Google e progresso salvo no banco), crie o projeto gratuito no Supabase,
@@ -6950,7 +7173,7 @@ if(sb){
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&state.userId&&state.realAccount)syncAllProgressToSupabase();});
   window.addEventListener('pagehide',function(){if(state.userId&&state.realAccount)syncAllProgressToSupabase();});
 }
-renderCourses();updateContinue();renderReview();
+renderCourses();updateContinue();renderReview();renderBookmarkPanel();
 </script>
 </body>
 </html>
