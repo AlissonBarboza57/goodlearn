@@ -152,8 +152,14 @@ input.fi:focus{outline:2px solid var(--blue);border-color:var(--blue)}
 .mission p{font-size:13.5px;color:var(--muted)}
 /* COURSES */
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.filters button{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:14px;font-family:"Plus Jakarta Sans"}
+.filters button{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:14px;font-family:"Plus Jakarta Sans";min-height:44px;display:inline-flex;align-items:center;gap:8px}
+.filters button:hover{border-color:var(--blue);color:var(--text)}
 .filters button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.filters .f-count{font-family:"JetBrains Mono";font-size:12px;font-weight:700;background:var(--panel3);border:1px solid var(--line);color:var(--gold-light);border-radius:999px;padding:1px 8px;line-height:1.5}
+.filters button.on .f-count{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff}
+.filter-label{font-family:"Plus Jakarta Sans";font-weight:700;font-size:15px;margin-bottom:8px}
+.filter-label span{color:var(--muted);font-weight:600;font-size:13.5px}
+.status-filters{margin-bottom:20px}
 .search-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
 .search-row input{flex:1;min-width:220px}
 .search-row select{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:11px;padding:10px 12px;font-weight:600;min-height:44px}
@@ -166,9 +172,19 @@ input.fi:focus{outline:2px solid var(--blue);border-color:var(--blue)}
 .course p{color:var(--muted);font-size:14.5px;flex:1}
 .c-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted2);font-weight:600}
 .c-meta b{color:var(--gold-light);font-family:"JetBrains Mono";font-weight:700}
-.c-prog{height:7px;background:var(--bg);border-radius:99px;overflow:hidden}
-.c-prog i{display:block;height:100%;background:var(--blue);width:0;transition:width .5s}
-.c-actions{display:flex;gap:8px}
+.c-prog-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--muted);font-weight:700}
+.c-prog-head b{font-family:"JetBrains Mono";color:var(--gold-light);font-size:14.5px;white-space:nowrap}
+.c-prog{height:9px;background:var(--bg);border:1px solid var(--line-soft);border-radius:99px;overflow:hidden}
+.c-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--blue-dark),var(--blue-bright));width:0;transition:width .5s}
+.c-prog.done i{background:linear-gradient(90deg,var(--gold),var(--gold-light))}
+.course p.c-prog-text{font-size:13px;color:var(--muted2);flex:none}
+.c-next{background:linear-gradient(160deg,rgba(217,166,46,.10),var(--panel2) 60%);border:1px solid var(--gold-dim);border-radius:14px;padding:14px}
+.c-next-label{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--gold-light)}
+.course .c-next p{color:var(--text);font-size:14.5px;margin:4px 0 12px;flex:none;line-height:1.45}
+.c-next-btn{width:100%;min-height:44px}
+.c-actions{display:flex;gap:8px;margin-top:auto}
+.c-actions .btn{min-height:44px}
+.empty-clear{min-height:44px;margin-top:14px}
 details.topics{border-top:1px solid var(--line-soft);padding-top:10px}
 details.topics summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--blue-bright);padding:6px 0;min-height:36px}
 details.topics ul{margin:8px 0 4px;padding-left:18px;color:var(--muted);font-size:14px;display:grid;gap:4px}
@@ -661,9 +677,11 @@ body.unlocked #jornada{padding-top:40px}
       <div class="sec-head">
         <span class="kicker">// Catálogo completo</span>
         <h2>18 cursos longos — 16 aulas por curso, do fundamento ao avançado</h2>
-        <p>Cada curso tem 16 aulas completas dentro da plataforma, em progressão gradual — dos fundamentos ao nível avançado: explicação didática, código comentado passo a passo, exercício prático, um desafio extra que sobe de nível aula a aula e quiz com alternativas embaralhadas e a explicação de cada resposta. E toda aula fecha com dois blocos de fixação: <strong style="color:var(--text)">Revise em 1 minuto</strong>, com os 3 pontos-chave da aula em linguagem simples, e um mini-exercício <strong style="color:var(--text)">Mão na massa</strong>, com uma tarefa curta de código e o resultado esperado para você conferir na hora. E cada curso fecha com um <strong style="color:var(--text)">projeto prático final guiado</strong> — objetivo claro, passo a passo numerado e resultado esperado — que aplica o curso inteiro e vale <strong style="color:var(--text)">+100 XP</strong>. Conclua as aulas em ordem, conclua o projeto, some XP na jornada e, ao fechar um curso, receba seu certificado.</p>
+        <p>Cada curso tem 16 aulas completas dentro da plataforma, em progressão gradual — dos fundamentos ao nível avançado: explicação didática, código comentado passo a passo, exercício prático, um desafio extra que sobe de nível aula a aula e quiz com alternativas embaralhadas e a explicação de cada resposta. E toda aula fecha com dois blocos de fixação: <strong style="color:var(--text)">Revise em 1 minuto</strong>, com os 3 pontos-chave da aula em linguagem simples, e um mini-exercício <strong style="color:var(--text)">Mão na massa</strong>, com uma tarefa curta de código e o resultado esperado para você conferir na hora. E cada curso fecha com um <strong style="color:var(--text)">projeto prático final guiado</strong> — objetivo claro, passo a passo numerado e resultado esperado — que aplica o curso inteiro e vale <strong style="color:var(--text)">+100 XP</strong>. Conclua as aulas em ordem, conclua o projeto, some XP na jornada e, ao fechar um curso, receba seu certificado. Cada card mostra a <strong style="color:var(--text)">porcentagem que você já concluiu</strong> e, nos cursos em andamento, a <strong style="color:var(--text)">próxima aula com botão direto</strong> para continuar — e o filtro <strong style="color:var(--text)">Meu progresso</strong> separa os cursos em andamento, concluídos e não iniciados.</p>
       </div>
       <div class="filters" id="catFilters" role="group" aria-label="Filtrar por área"></div>
+      <p class="filter-label">📈 Meu progresso <span>— veja só os cursos que você já começou, concluiu ou ainda não iniciou</span></p>
+      <div class="filters status-filters" id="statusFilters" role="group" aria-label="Filtrar cursos pelo meu progresso"></div>
       <p class="search-label">🔎 Busca rápida <span>— ache qualquer curso ou aula pelo nome, direto ao ponto</span></p>
       <div class="search-row">
         <div class="search-wrap">
@@ -676,7 +694,7 @@ body.unlocked #jornada{padding-top:40px}
       </div>
       <div class="search-results" id="searchResults" style="display:none" aria-live="polite"></div>
       <div class="course-grid" id="courseGrid"></div>
-      <div class="empty" id="courseEmpty">Nenhum curso encontrado para esse filtro. Tente outra linguagem ou limpe a busca.</div>
+      <div class="empty" id="courseEmpty"><p id="courseEmptyText">Nenhum curso encontrado para esse filtro. Tente outra linguagem ou limpe a busca.</p><button type="button" class="btn btn-blue btn-sm empty-clear" id="courseEmptyClear">Limpar filtros e ver todos os cursos</button></div>
     </div>
   </section>
 
@@ -5267,35 +5285,149 @@ function renderFilters(){
    "Funções", "LOGICA" acha "Lógica". Usada no filtro do catálogo
    e na busca global de cursos + aulas. */
 function foldText(s){return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();}
+/* ============ PROGRESSO POR CURSO + FILTRO POR STATUS (v12) ============
+   Tudo sai do progresso já salvo do aluno (state.done/state.progress
+   e state.proj, restaurados da conta no login) — nada é inventado:
+   - concluído: as 16 aulas E o projeto prático final feitos;
+   - em andamento: já começou (pelo menos 1 aula, ou o projeto) e
+     ainda não fechou — aulas prontas com projeto pendente também
+     contam como em andamento, e a próxima etapa é o projeto;
+   - não iniciado: nenhuma aula concluída ainda.
+   A porcentagem conta as 17 etapas do curso (16 aulas + 1 projeto),
+   a mesma conta que a barra do card já fazia: 16 aulas sem o projeto
+   mostram 94%, e 100% só com o curso fechado de verdade. */
+var STATUS_FILTERS=[
+  {id:'todos',label:'Todos'},
+  {id:'andamento',label:'Em andamento'},
+  {id:'concluidos',label:'Concluídos'},
+  {id:'nao-iniciados',label:'Não iniciados'}
+];
+var activeStatus='todos';
+function courseProgressInfo(c){
+  var lessons=(window.LESSONS&&LESSONS[c.slug])?LESSONS[c.slug]:[];
+  var total=lessons.length||4;
+  var doneArr=state.done[c.slug]||[];
+  var doneFromArr=0;
+  doneArr.forEach(function(x){if(x)doneFromArr++;});
+  var done=Math.min(total,Math.max(state.progress[c.slug]||0,doneFromArr));
+  var projDone=!!(state.proj&&state.proj[c.slug]);
+  var finished=done>=total&&projDone;
+  var status=finished?'concluidos':((done>0||projDone)?'andamento':'nao-iniciados');
+  /* Próxima etapa de quem está em andamento: a primeira aula ainda
+     não concluída — ou o índice total, que no player é a etapa do
+     projeto prático final. Se só o contador salvo existir (sem o
+     mapa aula a aula), a próxima é a aula seguinte à última contada. */
+  var nextIdx=-1;
+  if(status==='andamento'){
+    nextIdx=total;
+    for(var i=0;i<total;i++){if(!doneArr[i]){nextIdx=i;break;}}
+    if(nextIdx===0&&done>0&&doneFromArr===0)nextIdx=Math.min(done,total);
+  }
+  var stepsDone=done+(projDone?1:0);
+  return {
+    lessons:lessons,total:total,done:done,projDone:projDone,
+    finished:finished,status:status,nextIdx:nextIdx,
+    pct:Math.round(stepsDone/(total+1)*100)
+  };
+}
+function renderStatusFilters(counts){
+  var el=document.getElementById('statusFilters');if(!el)return;
+  el.innerHTML='';
+  STATUS_FILTERS.forEach(function(f){
+    var b=document.createElement('button');b.type='button';
+    b.setAttribute('data-status',f.id);
+    b.setAttribute('aria-pressed',activeStatus===f.id?'true':'false');
+    b.setAttribute('aria-label',f.label+': '+counts[f.id]+(counts[f.id]===1?' curso':' cursos'));
+    if(activeStatus===f.id)b.className='on';
+    b.innerHTML=f.label+' <span class="f-count">'+counts[f.id]+'</span>';
+    b.onclick=function(){
+      activeStatus=f.id;renderCourses();
+      /* O botão é redesenhado com os contadores: devolve o foco a ele
+         para quem navega pelo teclado não perder o lugar. */
+      var nb=document.querySelector('#statusFilters button[data-status="'+f.id+'"]');
+      if(nb)nb.focus({preventScroll:true});
+    };
+    el.appendChild(b);
+  });
+}
+function clearCourseFilters(){
+  activeCat='Todos';activeStatus='todos';
+  var s=document.getElementById('courseSearch');if(s)s.value='';
+  var lv=document.getElementById('levelFilter');if(lv)lv.value='';
+  renderFilters();renderCourses();
+  if(typeof renderGlobalSearch==='function')renderGlobalSearch();
+}
 function renderCourses(){
   var q=foldText(document.getElementById('courseSearch').value||'');
   var lv=document.getElementById('levelFilter').value;
   var grid=document.getElementById('courseGrid');grid.innerHTML='';var count=0;
+  /* Contadores do filtro de status: quantos cursos estão em cada
+     estado no catálogo inteiro, pelo progresso salvo do aluno. */
+  var statusCounts={todos:COURSES.length,andamento:0,concluidos:0,'nao-iniciados':0};
+  var infoBySlug={};
   COURSES.forEach(function(c){
+    var info=courseProgressInfo(c);
+    infoBySlug[c.slug]=info;
+    statusCounts[info.status]++;
+  });
+  renderStatusFilters(statusCounts);
+  COURSES.forEach(function(c){
+    var info=infoBySlug[c.slug];
     if(activeCat!=='Todos'&&c.cat!==activeCat)return;
+    if(activeStatus!=='todos'&&info.status!==activeStatus)return;
     if(lv&&c.lvl!==lv)return;
     if(q&&foldText(c.title+' '+c.desc+' '+c.cat).indexOf(q)===-1)return;
     count++;
-    var total=(window.LESSONS&&LESSONS[c.slug])?LESSONS[c.slug].length:4;
-    var done=state.progress[c.slug]||0;
+    var total=info.total,done=info.done,projDone=info.projDone,finished=info.finished;
     var hrs=(total*25/60).toFixed(1).replace('.',',');
-    /* O curso só está concluído com as aulas E o projeto prático
-       final (state.proj): a barra conta 17 etapas (16 aulas + 1 projeto). */
-    var projDone=!!(state.proj&&state.proj[c.slug]);
-    var finished=done>=total&&projDone;
-    var stepsDone=done+(projDone?1:0);
     var card=document.createElement('article');card.className='course';
     card.innerHTML='<div class="c-top"><span class="lang-ico">'+c.icon+'</span><span class="tag '+(finished?'gold':(c.lvl==='Expert'?'gold':'blue'))+'">'+(finished?'Concluído ★':c.lvl)+'</span></div>'
       +'<h3>'+c.title+'</h3><p>'+c.desc+'</p>'
       +'<div class="c-meta"><span>⏱ ≈'+hrs+'h</span><span>▶ '+total+' aulas completas</span><span><b>+'+c.xp+' XP</b></span></div>'
-      +'<div class="c-prog"><i style="width:'+Math.round(stepsDone/(total+1)*100)+'%"></i></div>'
-      +'<p style="font-size:13px;color:var(--muted2)">'+done+' de '+total+' aulas concluídas · 🏁 projeto prático '+(projDone?'<b style="color:var(--green)">✓ concluído</b>':(done>=total?'<b style="color:var(--gold-light)">te esperando (+100 XP)</b>':'no final do curso (+100 XP)'))+'</p>'
+      +'<div class="c-prog-head"><span>Seu progresso</span><b>'+info.pct+'% concluído</b></div>'
+      +'<div class="c-prog'+(finished?' done':'')+'" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+info.pct+'"><i style="width:'+info.pct+'%"></i></div>'
+      +'<p class="c-prog-text">'+done+' de '+total+' aulas concluídas · 🏁 projeto prático '+(projDone?'<b style="color:var(--green)">✓ concluído</b>':(done>=total?'<b style="color:var(--gold-light)">te esperando (+100 XP)</b>':'no final do curso (+100 XP)'))+'</p>'
       +'<details class="topics"><summary>O que você vai aprender</summary><ul>'+c.topics.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul></details>'
-      +'<div class="c-actions"><button class="btn '+(finished?'btn-gold':'btn-blue')+' btn-sm" style="flex:1" data-open="'+c.slug+'">'+(finished?'Revisar curso':'Estudar agora')+'</button></div>';
+      +'<div class="c-actions"><button class="btn '+(finished?'btn-gold':(info.status==='andamento'?'btn-ghost':'btn-blue'))+' btn-sm" style="flex:1" data-open="'+c.slug+'">'+(finished?'Revisar curso':(info.status==='andamento'?'Abrir o curso':'Estudar agora'))+'</button></div>';
+    card.querySelector('.c-prog').setAttribute('aria-label','Progresso em '+c.title+': '+info.pct+'% concluído, '+done+' de '+total+' aulas');
+    /* Curso em andamento: o card indica a próxima aula (ou o projeto
+       prático, quando as aulas acabaram) com botão direto para ela. */
+    if(info.status==='andamento'){
+      var isProject=info.nextIdx>=total;
+      var nextTitle=isProject
+        ?((window.PROJECTS&&PROJECTS[c.slug])?PROJECTS[c.slug].t:'Projeto prático final')
+        :(info.lessons[info.nextIdx]?info.lessons[info.nextIdx].t:'');
+      var nextBox=document.createElement('div');nextBox.className='c-next';
+      var nextLbl=document.createElement('span');nextLbl.className='c-next-label';
+      nextLbl.textContent=isProject?'🏁 Próxima etapa':'▶ Próxima aula';
+      var nextP=document.createElement('p');
+      var nextB=document.createElement('b');
+      nextB.textContent=isProject?'Projeto prático final':'Aula '+(info.nextIdx+1)+' de '+total;
+      nextP.appendChild(nextB);
+      nextP.appendChild(document.createTextNode(' — '+nextTitle+(isProject?' (+100 XP e o certificado)':'')));
+      var nextBtn=document.createElement('button');nextBtn.type='button';
+      nextBtn.className='btn btn-gold btn-sm c-next-btn';
+      nextBtn.textContent=isProject?'Ir para o projeto prático →':'Continuar na aula '+(info.nextIdx+1)+' →';
+      nextBtn.setAttribute('aria-label',isProject
+        ?'Ir para o projeto prático final de '+c.title+': '+nextTitle
+        :'Continuar '+c.title+' na aula '+(info.nextIdx+1)+' de '+total+': '+nextTitle);
+      nextBtn.onclick=(function(slug,idx){return function(){openCourse(slug,idx);};})(c.slug,info.nextIdx);
+      nextBox.appendChild(nextLbl);nextBox.appendChild(nextP);nextBox.appendChild(nextBtn);
+      card.insertBefore(nextBox,card.querySelector('details.topics'));
+    }
     card.querySelector('[data-open]').onclick=function(){openCourse(c.slug);};
     grid.appendChild(card);
   });
-  document.getElementById('courseEmpty').style.display=count?'none':'block';
+  var emptyEl=document.getElementById('courseEmpty');
+  emptyEl.style.display=count?'none':'block';
+  if(!count){
+    var msg;
+    if(activeStatus==='andamento'&&statusCounts.andamento===0)msg='Você ainda não começou nenhum curso. Escolha um curso e toque em “Estudar agora” — assim que concluir a primeira aula, ele aparece aqui em “Em andamento”.';
+    else if(activeStatus==='concluidos'&&statusCounts.concluidos===0)msg='Nenhum curso concluído ainda. Conclua as 16 aulas e o projeto prático final de um curso para ele aparecer aqui — com certificado.';
+    else if(activeStatus==='nao-iniciados'&&statusCounts['nao-iniciados']===0)msg='Você já começou todos os cursos. Parabéns pelo ritmo!';
+    else msg='Nenhum curso encontrado com essa combinação de filtros. Limpe os filtros para ver os '+COURSES.length+' cursos de novo.';
+    document.getElementById('courseEmptyText').textContent=msg;
+  }
 }
 
 /* ============ ENGLISH ============ */
@@ -5505,6 +5637,7 @@ function logout(){
 /* ============ INIT ============ */
 document.getElementById('courseSearch').addEventListener('input',renderCourses);
 document.getElementById('levelFilter').addEventListener('change',renderCourses);
+document.getElementById('courseEmptyClear').addEventListener('click',clearCourseFilters);
 document.querySelectorAll('.gated-link').forEach(function(a){a.addEventListener('click',function(e){if(!isUnlocked()){e.preventDefault();toast('🔒 Esse conteúdo abre depois do login. Crie sua conta grátis ou entre.');goAuth('login');}});});
 document.querySelectorAll('.teaser,.preview-item').forEach(function(el){el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();goAuth('register');}});});
 renderStages();renderDash();renderFilters();renderCourses();renderVocab();renderQuiz();
