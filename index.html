@@ -301,6 +301,32 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--mut
 .continue-box .continue-rec{font-size:15px;font-weight:700;color:var(--text);line-height:1.45;margin-bottom:6px}
 .continue-box .continue-bar{margin:2px 0 6px}
 .continue-box .continue-meta{font-family:"JetBrains Mono";font-size:12px;color:var(--gold-light);margin-bottom:12px}
+/* HOJE NA GOODLEARN — próximo passo único no início da área logada */
+.today-box{background:var(--panel);border:1px solid var(--gold-dim);border-radius:20px;padding:24px;margin-bottom:36px}
+.today-head h3{font-size:21px}
+.today-head p{color:var(--muted);font-size:14.5px;margin-top:2px}
+.today-next{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line-soft);border-radius:14px;padding:18px;margin-top:16px}
+.today-next .tn-t{flex:1;min-width:220px}
+.today-next .tn-label{font-family:"JetBrains Mono";font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-light)}
+.today-next .tn-title{font-family:"Plus Jakarta Sans";font-size:18px;font-weight:800;line-height:1.35;margin-top:3px}
+.today-next .tn-sub{color:var(--muted);font-size:14px;margin-top:3px}
+.today-review{display:flex;gap:16px;align-items:center;flex-wrap:wrap;border:1px dashed var(--gold-dim);border-radius:14px;padding:16px 18px;margin-top:12px}
+.today-review .tn-t{flex:1;min-width:220px}
+.today-review .tn-label{font-family:"JetBrains Mono";font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-light)}
+.today-review .tn-title{font-family:"Plus Jakarta Sans";font-size:16px;font-weight:800;line-height:1.35;margin-top:3px}
+.today-review .tn-sub{color:var(--muted);font-size:13.5px;margin-top:2px}
+.today-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:16px}
+.today-stat{background:var(--panel2);border:1px solid var(--line-soft);border-radius:14px;padding:14px 10px;text-align:center}
+.today-stat b{display:block;font-family:"Plus Jakarta Sans";font-size:20px;color:var(--text)}
+.today-stat b i{font-style:normal;color:var(--gold-light)}
+.today-stat span{font-size:12.5px;color:var(--muted);font-weight:600}
+@media(max-width:760px){
+  .today-box{padding:18px}
+  .today-next,.today-review{flex-direction:column;align-items:stretch}
+  .today-next .btn,.today-review .btn{width:100%}
+  .today-stats{grid-template-columns:repeat(2,1fr)}
+  .today-stat:last-child{grid-column:1/-1}
+}
 /* REVIEW — "Revisar o que aprendi" */
 .review-box{margin-top:28px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px}
 .review-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap}
@@ -593,6 +619,21 @@ body.unlocked #jornada{padding-top:40px}
   <!-- JOURNEY / GAMIFICATION -->
   <section id="jornada" class="gated">
     <div class="wrap">
+      <div class="today-box" id="todayBox" aria-label="Hoje na GoodLearn">
+        <div class="today-head">
+          <h3>☀️ Hoje na GoodLearn</h3>
+          <p>Seu próximo passo, direto ao ponto — sem precisar procurar onde parou.</p>
+        </div>
+        <div class="today-next" id="todayNext"></div>
+        <div class="today-review" id="todayReview" style="display:none"></div>
+        <div class="today-stats" aria-label="Seu progresso até aqui">
+          <div class="today-stat"><b id="todayLessons">0 <i>de 288</i></b><span>aulas concluídas</span></div>
+          <div class="today-stat"><b id="todayCourses">0 <i>de 18</i></b><span>cursos concluídos</span></div>
+          <div class="today-stat"><b id="todayProjects">0 <i>de 18</i></b><span>projetos práticos concluídos</span></div>
+          <div class="today-stat"><b id="todayXp">0 XP</b><span>XP total</span></div>
+          <div class="today-stat"><b id="todayLevel">Nv. 1</b><span>nível atual</span></div>
+        </div>
+      </div>
       <div class="sec-head">
         <span class="kicker">// Sistema de avanço em etapas</span>
         <h2>Suba de nível como num jogo — mas aprendendo de verdade</h2>
@@ -5257,6 +5298,9 @@ function renderDash(){
   /* O painel "Para revisar" acompanha o login: ao entrar, a lista
      exibida passa a ser a da conta (a marcação é salva por usuário). */
   if(typeof renderBookmarkPanel==='function')renderBookmarkPanel();
+  /* O painel "Hoje na GoodLearn" lê o mesmo progresso: acompanha
+     login, carga da conta e cada aula/projeto concluído. */
+  if(typeof renderToday==='function')renderToday();
 }
 function addXp(amount,label){
   state.xp+=amount;state.xpToday+=amount;state.lessons+=1;
@@ -6071,6 +6115,84 @@ function continueStudy(){
   if(finishedCourseSlug()){document.getElementById('cursos').scrollIntoView({behavior:'smooth'});return;}
   openCourse('logica');
 }
+/* ============ HOJE NA GOODLEARN (próximo passo único) ============
+   Painel no início da área logada, calculado só do progresso que já
+   existe (state.done/state.proj/state.xp/state.level e a lista
+   "Para revisar") — nenhum dado novo é inventado:
+   1) próximo passo = mesma retomada do "Continue de onde parou"
+      (resumeTarget); se nenhum curso está em andamento, a primeira
+      aula/projeto pendente do primeiro curso ainda não concluído;
+   2) revisão = item mais antigo da lista "Para revisar" (a lista é
+      guardada da marcação mais recente para a mais antiga, então o
+      mais antigo é o último); sem itens, o bloco some por completo;
+   3) contadores derivados do progresso salvo. */
+function todayTarget(){
+  var t=resumeTarget();
+  if(t)return t;
+  for(var i=0;i<COURSES.length;i++){
+    var slug=COURSES[i].slug;
+    if(lessonsOf(slug).length&&!courseComplete(slug))return {slug:slug,idx:firstIncomplete(slug)};
+  }
+  return null;
+}
+function renderToday(){
+  var box=document.getElementById('todayBox');
+  if(!box)return;
+  var nextEl=document.getElementById('todayNext');
+  var reviewEl=document.getElementById('todayReview');
+  /* Contadores reais, derivados do progresso já existente. */
+  var lessonsDone=0,lessonsTotal=0,coursesDone=0,projectsDone=0;
+  COURSES.forEach(function(c){
+    lessonsTotal+=lessonsOf(c.slug).length;
+    lessonsDone+=doneCount(c.slug);
+    if(courseComplete(c.slug))coursesDone++;
+    if(projectDone(c.slug))projectsDone++;
+  });
+  document.getElementById('todayLessons').innerHTML=lessonsDone+' <i>de '+lessonsTotal+'</i>';
+  document.getElementById('todayCourses').innerHTML=coursesDone+' <i>de '+COURSES.length+'</i>';
+  document.getElementById('todayProjects').innerHTML=projectsDone+' <i>de '+COURSES.length+'</i>';
+  document.getElementById('todayXp').textContent=(state.xp||0).toLocaleString('pt-BR')+' XP';
+  document.getElementById('todayLevel').textContent='Nv. '+(state.level||1);
+  /* Revisão mais antiga pendente (oculta o bloco se a lista estiver vazia). */
+  var bookmarks=(typeof loadBookmarks==='function')?loadBookmarks():[];
+  var oldest=bookmarks.length?bookmarks[bookmarks.length-1]:null;
+  if(oldest&&courseBySlug(oldest.s)&&lessonsOf(oldest.s)[oldest.i]){
+    var rc=courseBySlug(oldest.s);var rl=lessonsOf(oldest.s)[oldest.i];
+    reviewEl.style.display='flex';
+    reviewEl.innerHTML='<div class="tn-t"><p class="tn-label">🔖 Para revisar · a mais antiga da sua lista</p>'
+      +'<p class="tn-title">Aula '+(oldest.i+1)+' · '+escHtml(rl.t)+'</p>'
+      +'<p class="tn-sub">'+escHtml(rc.title)+(((state.done[oldest.s]||[])[oldest.i])?' · ✓ já concluída':'')+'</p></div>'
+      +'<button type="button" class="btn btn-ghost" id="todayReviewBtn">Revisar agora →</button>';
+    document.getElementById('todayReviewBtn').onclick=(function(s,ix){return function(){openLessonSmart(s,ix);};})(oldest.s,oldest.i);
+  }else{
+    reviewEl.style.display='none';
+    reviewEl.innerHTML='';
+  }
+  /* Próximo passo único. */
+  var target=todayTarget();
+  if(!target){
+    nextEl.innerHTML='<div class="tn-t"><p class="tn-label">🎉 Parabéns!</p>'
+      +'<p class="tn-title">Você concluiu todas as aulas e todos os projetos práticos da GoodLearn.</p>'
+      +'<p class="tn-sub">'+(oldest?'Que tal revisar a aula mais antiga da sua lista “Para revisar”, logo abaixo?':'Agora é manter o conhecimento vivo: revise o que aprendeu quando quiser.')+'</p></div>'
+      +'<button type="button" class="btn btn-gold" id="todayNextBtn">Revisar o que aprendi ↓</button>';
+    document.getElementById('todayNextBtn').onclick=function(){document.getElementById('reviewBox').scrollIntoView({behavior:'smooth'});};
+    return;
+  }
+  var c=courseBySlug(target.slug);var L=lessonsOf(target.slug);var done=doneCount(target.slug);
+  if(target.idx>=L.length){
+    var p=projectOf(target.slug);
+    nextEl.innerHTML='<div class="tn-t"><p class="tn-label">Seu próximo passo</p>'
+      +'<p class="tn-title">🏁 Projeto prático final — '+escHtml(p?p.t:'projeto do curso')+'</p>'
+      +'<p class="tn-sub">'+escHtml(c.title)+' · as '+L.length+' aulas já estão concluídas · o projeto vale +100 XP e libera o certificado</p></div>'
+      +'<button type="button" class="btn btn-gold" id="todayNextBtn">Abrir o projeto prático →</button>';
+  }else{
+    nextEl.innerHTML='<div class="tn-t"><p class="tn-label">Seu próximo passo</p>'
+      +'<p class="tn-title">Aula '+(target.idx+1)+' de '+L.length+' — '+escHtml(L[target.idx].t)+'</p>'
+      +'<p class="tn-sub">'+escHtml(c.title)+' · '+done+' de '+L.length+' aulas concluídas · esta aula vale 55 XP (quiz + conclusão)</p></div>'
+      +'<button type="button" class="btn btn-gold" id="todayNextBtn">Abrir esta aula →</button>';
+  }
+  document.getElementById('todayNextBtn').onclick=(function(s,ix){return function(){openCourse(s,ix);};})(target.slug,target.idx);
+}
 /* ============ REVISAR O QUE APRENDI ============
    Lista, por curso, tudo o que o aluno já concluiu (state.done) e
    todos os quizzes já respondidos (state.quizXp) — os dois vindos do
@@ -6206,6 +6328,8 @@ function renderBookmarkPanel(){
     row.appendChild(open);row.appendChild(rm);
     listEl.appendChild(row);
   });
+  /* Marcar/desmarcar uma revisão também atualiza o "Hoje na GoodLearn". */
+  if(typeof renderToday==='function')renderToday();
 }
 function clearGlobalSearch(refocus){
   var input=document.getElementById('courseSearch');
