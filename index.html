@@ -315,7 +315,7 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--mut
 .today-review .tn-label{font-family:"JetBrains Mono";font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-light)}
 .today-review .tn-title{font-family:"Plus Jakarta Sans";font-size:16px;font-weight:800;line-height:1.35;margin-top:3px}
 .today-review .tn-sub{color:var(--muted);font-size:13.5px;margin-top:2px}
-.today-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:16px}
+.today-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
 .today-stat{background:var(--panel2);border:1px solid var(--line-soft);border-radius:14px;padding:14px 10px;text-align:center}
 .today-stat b{display:block;font-family:"Plus Jakarta Sans";font-size:20px;color:var(--text)}
 .today-stat b i{font-style:normal;color:var(--gold-light)}
@@ -327,6 +327,44 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--mut
   .today-stats{grid-template-columns:repeat(2,1fr)}
   .today-stat:last-child{grid-column:1/-1}
 }
+/* SUA JORNADA — nível, XP e marcos no topo da área logada */
+.sj-box{background:linear-gradient(135deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;padding:24px;margin-bottom:20px}
+.sj-head h3{font-size:21px}
+.sj-head p{color:var(--muted);font-size:14.5px;margin-top:2px}
+.sj-top{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.sj-medal{width:92px;height:92px;flex:0 0 auto;border-radius:50%;border:2px solid var(--gold-dim);background:rgba(217,166,46,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.sj-medal b{font-family:"Plus Jakarta Sans";font-size:26px;line-height:1;color:var(--gold-light)}
+.sj-medal span{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.sj-xp{flex:1;min-width:240px}
+.sj-xp-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sj-xp-total{font-family:"Plus Jakarta Sans";font-size:22px;font-weight:800;color:var(--text)}
+.sj-xp-total i{font-style:normal;color:var(--gold-light)}
+.sj-rank{color:var(--muted);font-size:13.5px;font-weight:600}
+.sj-bar{height:14px;background:var(--bg);border:1px solid var(--line-soft);border-radius:99px;overflow:hidden;margin:10px 0 8px}
+.sj-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold-dim),var(--gold-light));transition:width .6s ease}
+.sj-next{color:var(--muted);font-size:14px}
+.sj-next b{color:var(--gold-light)}
+.sj-ms-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:22px}
+.sj-ms-head h4{font-size:15px}
+.sj-ms-count{font-family:"JetBrains Mono";font-size:12.5px;color:var(--gold-light)}
+.sj-ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px;margin-top:12px;list-style:none}
+.sj-m{background:var(--panel2);border:1px solid var(--line-soft);border-radius:14px;padding:14px}
+.sj-m.earned{border-color:var(--gold-dim);background:rgba(217,166,46,.07)}
+.sj-m .sj-m-ico{font-size:17px;line-height:1}
+.sj-m h5{font-size:14.5px;margin-top:8px;line-height:1.35}
+.sj-m.locked h5{color:var(--muted)}
+.sj-m p{color:var(--muted);font-size:13px;line-height:1.5;margin-top:4px}
+.sj-m .sj-m-prog{font-family:"JetBrains Mono";font-size:12px;color:var(--gold-light);margin-top:8px}
+.sj-m.locked .sj-m-prog{color:var(--muted2)}
+.sj-m .sj-m-status{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:3px 10px;margin-top:10px;border:1px solid var(--line);color:var(--muted2)}
+.sj-m.earned .sj-m-status{border-color:var(--gold-dim);color:var(--gold-light)}
+@media(max-width:760px){
+  .sj-box{padding:18px}
+  .sj-medal{width:76px;height:76px}
+  .sj-medal b{font-size:22px}
+  .sj-xp{min-width:min(240px,100%)}
+}
+@media(prefers-reduced-motion:reduce){.sj-bar i{transition:none}}
 /* REVIEW — "Revisar o que aprendi" */
 .review-box{margin-top:28px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px}
 .review-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap}
@@ -619,6 +657,28 @@ body.unlocked #jornada{padding-top:40px}
   <!-- JOURNEY / GAMIFICATION -->
   <section id="jornada" class="gated">
     <div class="wrap">
+      <div class="sj-box" id="journeyBox" aria-label="Sua jornada">
+        <div class="sj-head">
+          <h3>🧭 Sua jornada</h3>
+          <p>Seu nível, seu XP e os marcos que você já conquistou — tudo a partir do seu progresso salvo.</p>
+        </div>
+        <div class="sj-top">
+          <div class="sj-medal"><b id="sjLevel">Nv. 1</b><span>Nível atual</span></div>
+          <div class="sj-xp">
+            <div class="sj-xp-line">
+              <span class="sj-xp-total" id="sjXp">0 <i>XP</i></span>
+              <span class="sj-rank" id="sjRank">Patente: Explorador de Código</span>
+            </div>
+            <div class="sj-bar" role="progressbar" aria-label="Progresso para o próximo nível" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="sjBar"><i id="sjFill"></i></div>
+            <p class="sj-next" id="sjNext">Faltam <b>150 XP</b> para o Nível 2.</p>
+          </div>
+        </div>
+        <div class="sj-ms-head">
+          <h4>Marcos da jornada</h4>
+          <span class="sj-ms-count" id="sjMilestoneCount">0 de 5 concluídos</span>
+        </div>
+        <ul class="sj-ms" id="sjMilestones"></ul>
+      </div>
       <div class="today-box" id="todayBox" aria-label="Hoje na GoodLearn">
         <div class="today-head">
           <h3>☀️ Hoje na GoodLearn</h3>
@@ -630,8 +690,6 @@ body.unlocked #jornada{padding-top:40px}
           <div class="today-stat"><b id="todayLessons">0 <i>de 288</i></b><span>aulas concluídas</span></div>
           <div class="today-stat"><b id="todayCourses">0 <i>de 18</i></b><span>cursos concluídos</span></div>
           <div class="today-stat"><b id="todayProjects">0 <i>de 18</i></b><span>projetos práticos concluídos</span></div>
-          <div class="today-stat"><b id="todayXp">0 XP</b><span>XP total</span></div>
-          <div class="today-stat"><b id="todayLevel">Nv. 1</b><span>nível atual</span></div>
         </div>
       </div>
       <div class="sec-head">
@@ -5281,10 +5339,11 @@ function renderDash(){
   document.getElementById('dashLevel').textContent='Nv. '+state.level;
   document.getElementById('dashRank').textContent='Patente: '+rankFor(state.level);
   var cur=LEVELS[state.level-1]||0, nxt=LEVELS[state.level]||cur+500;
-  var pct=Math.min(100,Math.round((state.xp-cur)/(nxt-cur)*100));
+  var isMaxLevel=state.level>=LEVELS.length;
+  var pct=isMaxLevel?100:Math.max(0,Math.min(100,Math.round((state.xp-cur)/Math.max(1,nxt-cur)*100)));
   document.getElementById('xpFill').style.width=pct+'%';
   document.getElementById('xpText').textContent=state.xp.toLocaleString('pt-BR')+' XP';
-  document.getElementById('xpNext').textContent='faltam '+(nxt-state.xp)+' XP p/ o Nv. '+(state.level+1);
+  document.getElementById('xpNext').textContent=isMaxLevel?'nível máximo da trilha atual':'faltam '+Math.max(0,nxt-state.xp).toLocaleString('pt-BR')+' XP p/ o Nv. '+(state.level+1);
   document.getElementById('statLessons').textContent=state.lessons;
   document.getElementById('statStreak').textContent=state.streak+' 🔥';
   document.getElementById('statBadges').textContent=state.badges;
@@ -5301,6 +5360,9 @@ function renderDash(){
   /* O painel "Hoje na GoodLearn" lê o mesmo progresso: acompanha
      login, carga da conta e cada aula/projeto concluído. */
   if(typeof renderToday==='function')renderToday();
+  /* "Sua jornada" lê o mesmo XP/progresso: acompanha login, carga
+     da conta e cada aula/projeto concluído, sem conceder XP. */
+  if(typeof renderJourney==='function')renderJourney();
 }
 function addXp(amount,label){
   state.xp+=amount;state.xpToday+=amount;state.lessons+=1;
@@ -6115,6 +6177,71 @@ function continueStudy(){
   if(finishedCourseSlug()){document.getElementById('cursos').scrollIntoView({behavior:'smooth'});return;}
   openCourse('logica');
 }
+/* ============ SUA JORNADA (nível, XP e marcos) ============
+   Bloco no topo da área logada, calculado só do progresso que já
+   existe (state.xp/state.level/state.done/state.proj) e da mesma
+   tabela de níveis do painel do aluno (LEVELS) — nenhuma fonte nova
+   de XP, nenhum botão que conceda XP: os marcos apenas refletem o
+   progresso real já salvo. O próximo passo continua sendo só do
+   painel "Hoje na GoodLearn", logo abaixo. */
+function renderJourney(){
+  var box=document.getElementById('journeyBox');
+  if(!box)return;
+  var xp=state.xp||0, level=state.level||1;
+  var lessonsDone=0,lessonsTotal=0,coursesDone=0;
+  if(typeof COURSES!=='undefined'){
+    COURSES.forEach(function(c){
+      lessonsTotal+=lessonsOf(c.slug).length;
+      lessonsDone+=doneCount(c.slug);
+      if(courseComplete(c.slug))coursesDone++;
+    });
+  }
+  if(!lessonsTotal)lessonsTotal=288;
+  var half=Math.ceil(lessonsTotal/2);
+  function fmt(n){return n.toLocaleString('pt-BR');}
+  /* Barra para o próximo nível: mesma conta do renderDash. */
+  var cur=LEVELS[level-1]||0;
+  var isMax=level>=LEVELS.length;
+  var nxt=isMax?cur:(LEVELS[level]||cur+500);
+  var pct=isMax?100:Math.max(0,Math.min(100,Math.round((xp-cur)/Math.max(1,nxt-cur)*100)));
+  document.getElementById('sjLevel').textContent='Nv. '+level;
+  document.getElementById('sjRank').textContent='Patente: '+rankFor(level);
+  document.getElementById('sjXp').innerHTML=fmt(xp)+' <i>XP</i>';
+  document.getElementById('sjFill').style.width=pct+'%';
+  document.getElementById('sjBar').setAttribute('aria-valuenow',pct);
+  document.getElementById('sjNext').innerHTML=isMax
+    ?'Você está no <b>nível máximo</b> da trilha atual — continue concluindo aulas e projetos para acumular XP.'
+    :'Faltam <b>'+fmt(Math.max(0,nxt-xp))+' XP</b> para o Nível '+(level+1)+' (próximo nível aos '+fmt(nxt)+' XP).';
+  /* Marcos honestos, derivados do progresso real já salvo. */
+  var milestones=[
+    {t:'Primeira aula concluída',ok:lessonsDone>=1,
+     d:lessonsDone>=1?'Você já deu o primeiro passo na trilha.':'Conclua sua primeira aula para desbloquear.',
+     p:fmt(Math.min(lessonsDone,1))+' de 1 aula'},
+    {t:'10 aulas concluídas',ok:lessonsDone>=10,
+     d:lessonsDone>=10?'Ritmo de quem está pegando o jeito.':'Continue avançando aula a aula.',
+     p:fmt(Math.min(lessonsDone,10))+' de 10 aulas'},
+    {t:'Primeiro curso concluído',ok:coursesDone>=1,
+     d:coursesDone>=1?'Curso completo, com projeto prático e certificado liberado.':'Termine as 16 aulas e o projeto prático de um curso.',
+     p:fmt(Math.min(coursesDone,1))+' de 1 curso'},
+    {t:'1.000 XP conquistados',ok:xp>=1000,
+     d:xp>=1000?'Você já passou da marca dos mil XP.':'Cada aula vale 55 XP: 15 do quiz + 40 da conclusão.',
+     p:fmt(Math.min(xp,1000))+' de 1.000 XP'},
+    {t:'Metade da trilha',ok:lessonsDone>=half,
+     d:lessonsDone>=half?'Metade das aulas da GoodLearn já ficou para trás.':'Chegue à metade das '+fmt(lessonsTotal)+' aulas da GoodLearn.',
+     p:fmt(Math.min(lessonsDone,half))+' de '+fmt(half)+' aulas'}
+  ];
+  var earned=0;
+  document.getElementById('sjMilestones').innerHTML=milestones.map(function(m){
+    if(m.ok)earned++;
+    return '<li class="sj-m '+(m.ok?'earned':'locked')+'">'
+      +'<span class="sj-m-ico" aria-hidden="true">'+(m.ok?'★':'🔒')+'</span>'
+      +'<h5>'+m.t+'</h5><p>'+m.d+'</p>'
+      +'<p class="sj-m-prog">'+m.p+'</p>'
+      +'<span class="sj-m-status">'+(m.ok?'✓ Concluído':'Bloqueado')+'</span></li>';
+  }).join('');
+  document.getElementById('sjMilestoneCount').textContent=earned+' de '+milestones.length+' concluídos';
+}
+renderJourney();
 /* ============ HOJE NA GOODLEARN (próximo passo único) ============
    Painel no início da área logada, calculado só do progresso que já
    existe (state.done/state.proj/state.xp/state.level e a lista
@@ -6151,8 +6278,6 @@ function renderToday(){
   document.getElementById('todayLessons').innerHTML=lessonsDone+' <i>de '+lessonsTotal+'</i>';
   document.getElementById('todayCourses').innerHTML=coursesDone+' <i>de '+COURSES.length+'</i>';
   document.getElementById('todayProjects').innerHTML=projectsDone+' <i>de '+COURSES.length+'</i>';
-  document.getElementById('todayXp').textContent=(state.xp||0).toLocaleString('pt-BR')+' XP';
-  document.getElementById('todayLevel').textContent='Nv. '+(state.level||1);
   /* Revisão mais antiga pendente (oculta o bloco se a lista estiver vazia). */
   var bookmarks=(typeof loadBookmarks==='function')?loadBookmarks():[];
   var oldest=bookmarks.length?bookmarks[bookmarks.length-1]:null;
