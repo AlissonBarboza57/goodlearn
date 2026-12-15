@@ -207,7 +207,36 @@ details.topics ul{margin:8px 0 4px;padding-left:18px;color:var(--muted);font-siz
 .vocab .w{font-family:"JetBrains Mono";font-weight:700;color:var(--sky);font-size:16px}
 .vocab .pron{font-size:12.5px;color:var(--gold-light);font-family:"JetBrains Mono"}
 .vocab p{font-size:14px;color:var(--muted);margin-top:6px}
-.vocab code{display:block;margin-top:8px;background:var(--bg);border:1px solid var(--line-soft);border-radius:8px;padding:8px 10px;font-family:"JetBrains Mono";font-size:12.5px;color:var(--text);overflow-x:auto;white-space:nowrap}
+.vocab code{display:block;margin-top:10px;background:var(--bg);border:1px solid var(--line-soft);border-radius:8px;padding:8px 10px;font-family:"JetBrains Mono";font-size:12.5px;line-height:1.55;color:var(--text);white-space:pre-wrap;word-break:break-word}
+.vocab-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.vocab .trans{display:block;font-family:"Plus Jakarta Sans";font-weight:800;font-size:15.5px;color:var(--text);margin-top:7px;line-height:1.35}
+.vocab .pron{display:inline-block;margin-top:6px;background:rgba(217,166,46,.08);border:1px solid var(--gold-dim);border-radius:999px;padding:2px 9px}
+.vocab .ex-label{display:block;margin-top:12px;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted2)}
+/* GLOSSÁRIO "INGLÊS PARA PROGRAMADORES" (v15) */
+.glossary-tools{margin-bottom:8px}
+.glossary-search-row{margin-bottom:14px}
+.gloss-count{font-family:"JetBrains Mono";font-size:13px;color:var(--gold-light);margin:2px 0 6px}
+.gloss-cat{margin-top:30px}
+.gloss-cat:first-child{margin-top:14px}
+.gloss-cat-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.gloss-cat-head h3{font-size:20px}
+.gloss-cat-head p{color:var(--muted);font-size:14px;flex:1;min-width:min(280px,100%)}
+.gloss-cat-count{font-family:"JetBrains Mono";font-size:12.5px;color:var(--gold-light);border:1px solid var(--gold-dim);background:rgba(217,166,46,.07);border-radius:999px;padding:3px 11px;white-space:nowrap}
+.gloss-empty{margin-top:18px}
+.gloss-empty b{color:var(--text)}
+/* Atalho para o glossário: painel do aluno, catálogo e player */
+.glossary-shortcut{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:linear-gradient(160deg,rgba(125,211,252,.10),var(--panel2) 60%);border:1px solid rgba(125,211,252,.4);border-radius:14px;padding:16px 18px;margin-top:16px}
+.glossary-shortcut .gs-t{flex:1;min-width:min(260px,100%)}
+.glossary-shortcut h4,.glossary-shortcut h5{font-size:16px;margin:0 0 3px}
+.glossary-shortcut p{color:var(--muted);font-size:14px}
+.glossary-shortcut.courses-shortcut{margin:0 0 22px}
+.player-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:560px){
+  .glossary-shortcut{flex-direction:column;align-items:stretch}
+  .glossary-shortcut .btn{width:100%}
+  .player-actions{width:100%}
+  .player-actions .btn{flex:1}
+}
 .phrase{display:flex;gap:14px;background:var(--panel);border:1px solid var(--line-soft);border-radius:14px;padding:16px;margin-bottom:10px;flex-wrap:wrap}
 .phrase .en{font-family:"JetBrains Mono";color:var(--sky);font-weight:600;flex:1;min-width:240px}
 .phrase .pt{color:var(--muted);flex:1;min-width:240px;font-size:14.5px}
@@ -252,10 +281,16 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--mut
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:var(--panel3);border:1px solid var(--gold-dim);color:var(--text);border-radius:12px;padding:13px 18px;font-weight:700;font-size:14.5px;z-index:99;transition:.3s;max-width:92vw;text-align:center}
 .toast.show{transform:translateX(-50%) translateY(0)}
 /* LESSON PLAYER */
-.player{position:fixed;inset:0;background:rgba(2,6,16,.86);z-index:90;display:none;overflow-y:auto;padding:18px 12px}
+.player{position:fixed;inset:0;width:100%;max-width:100vw;background:rgba(2,6,16,.86);z-index:90;display:none;overflow-y:auto;overflow-x:hidden;padding:18px 12px}
 .player.open{display:block}
-.player-inner{max-width:880px;margin:10px auto 30px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px}
+.player-inner{width:100%;max-width:880px;margin:10px auto 30px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px}
 .player-head{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.player-head>div{min-width:0}
+.player-head h3{overflow-wrap:break-word}
+.lesson pre,.lesson .quiz-q,.exercise{max-width:100%}
+.quiz-opts{grid-template-columns:minmax(0,1fr)}
+.quiz-opts button{min-width:0;overflow-wrap:break-word}
+@media(max-width:560px){.player-inner{padding:20px}}
 .player-head h3{font-size:24px;margin-top:6px}
 .pl-prog{height:9px;background:var(--bg);border:1px solid var(--line-soft);border-radius:99px;overflow:hidden;margin:16px 0 6px}
 .pl-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--blue-dark),var(--blue-bright));width:0;transition:width .5s}
@@ -485,7 +520,7 @@ body.unlocked #jornada{padding-top:40px}
   <div class="wrap nav">
     <a class="logo" href="#top"><span class="logo-mark">&lt;/&gt;</span><span>Good<em>Learn</em></span></a>
     <nav class="nav-links" aria-label="Principal">
-      <a href="#previa" class="pre-login">Prévia</a><a href="#acesso" class="pre-login" onclick="goAuth('login');return false;">Criar conta / Entrar</a><a href="#cursos" class="gated-link">Cursos</a><a href="#jornada" class="gated-link">Jornada</a><a href="#ingles" class="gated-link">Inglês Dev</a>
+      <a href="#previa" class="pre-login">Prévia</a><a href="#acesso" class="pre-login" onclick="goAuth('login');return false;">Criar conta / Entrar</a><a href="#cursos" class="gated-link">Cursos</a><a href="#jornada" class="gated-link">Jornada</a><a href="#ingles" class="gated-link" title="Glossário Inglês para programadores">📖 Glossário</a>
     </nav>
     <a class="btn btn-ghost btn-sm pre-login" href="#acesso" onclick="goAuth('login');return false;" style="margin-left:auto">Acessar conta</a>
     <a class="btn btn-gold btn-sm" href="#acesso" id="headerCta" onclick="return headerCtaGo(event)">Criar conta grátis</a>
@@ -543,7 +578,7 @@ body.unlocked #jornada{padding-top:40px}
             <div class="preview-item" onclick="goAuth('register')" title="Criar conta grátis para desbloquear" role="button" tabindex="0"><span class="pi-ico">🎓</span><div><h4>18 cursos completos <span class="lock">Bloqueado</span></h4><p>Python, JavaScript, TypeScript + React, Java, Go, Rust, Flutter, SQL e mais — 16 aulas por curso, em progressão do fundamento ao avançado.</p></div></div>
             <div class="preview-item" onclick="goAuth('register')" title="Criar conta grátis para desbloquear" role="button" tabindex="0"><span class="pi-ico">▶</span><div><h4>288 aulas com código, exercício e quiz <span class="lock">Bloqueado</span></h4><p>Cada aula abre no player da plataforma: explicação didática, código comentado passo a passo, exercício prático, desafio extra progressivo e quiz no final — com a explicação de por que cada resposta está certa.</p></div></div>
             <div class="preview-item" onclick="goAuth('register')" title="Criar conta grátis para desbloquear" role="button" tabindex="0"><span class="pi-ico">🏆</span><div><h4>Jornada, XP, patentes e certificados <span class="lock">Bloqueado</span></h4><p>7 etapas até o nível expert, meta diária, missão da semana, sequência de dias, conquistas e certificado ao concluir cada curso.</p></div></div>
-            <div class="preview-item" onclick="goAuth('register')" title="Criar conta grátis para desbloquear" role="button" tabindex="0"><span class="pi-ico">🌍</span><div><h4>Inglês para programadores <span class="lock">Bloqueado</span></h4><p>Vocabulário do código, mensagens de erro traduzidas e leitura de documentação — para você entender o que está codando.</p></div></div>
+            <div class="preview-item" onclick="goAuth('register')" title="Criar conta grátis para desbloquear" role="button" tabindex="0"><span class="pi-ico">🌍</span><div><h4>Inglês para programadores <span class="lock">Bloqueado</span></h4><p>Um glossário com busca dos termos do código — tradução, pronúncia e exemplo de cada palavra —, mensagens de erro traduzidas e leitura de documentação.</p></div></div>
             <div class="preview-item" onclick="goAuth('register')" title="Criar conta grátis para desbloquear" role="button" tabindex="0"><span class="pi-ico">💾</span><div><h4>Seu progresso salvo na conta <span class="lock">Com login</span></h4><p>Continue de onde parou: aulas concluídas, XP e conquistas ficam ligados ao seu login, não só a esta visita.</p></div></div>
           </div>
           <p style="color:var(--muted);font-size:14.5px;margin-top:16px">Sem conta, você fica só na prévia. Com conta, a plataforma completa aparece logo abaixo do login — cursos, jornada, Inglês Dev e todos os conteúdos, sem exceção.</p>
@@ -691,6 +726,13 @@ body.unlocked #jornada{padding-top:40px}
           <div class="today-stat"><b id="todayCourses">0 <i>de 18</i></b><span>cursos concluídos</span></div>
           <div class="today-stat"><b id="todayProjects">0 <i>de 18</i></b><span>projetos práticos concluídos</span></div>
         </div>
+        <div class="glossary-shortcut">
+          <div class="gs-t">
+            <h4>📖 Inglês para programadores</h4>
+            <p>Travou numa palavra do código — <i>loop</i>, <i>deploy</i>, <i>request</i>? Abra o glossário: cada termo tem tradução, dica de pronúncia e um exemplo de uso, com busca sem acento.</p>
+          </div>
+          <button type="button" class="btn btn-blue" onclick="openGlossary()">Abrir o glossário →</button>
+        </div>
       </div>
       <div class="sec-head">
         <span class="kicker">// Sistema de avanço em etapas</span>
@@ -778,6 +820,13 @@ body.unlocked #jornada{padding-top:40px}
         <h2>18 cursos longos — 16 aulas por curso, do fundamento ao avançado</h2>
         <p>Cada curso tem 16 aulas completas dentro da plataforma, em progressão gradual — dos fundamentos ao nível avançado: explicação didática, código comentado passo a passo, exercício prático, um desafio extra que sobe de nível aula a aula e quiz com alternativas embaralhadas e a explicação de cada resposta. E toda aula fecha com dois blocos de fixação: <strong style="color:var(--text)">Revise em 1 minuto</strong>, com os 3 pontos-chave da aula em linguagem simples, e um mini-exercício <strong style="color:var(--text)">Mão na massa</strong>, com uma tarefa curta de código e o resultado esperado para você conferir na hora. E cada curso fecha com um <strong style="color:var(--text)">projeto prático final guiado</strong> — objetivo claro, passo a passo numerado e resultado esperado — que aplica o curso inteiro e vale <strong style="color:var(--text)">+100 XP</strong>. Conclua as aulas em ordem, conclua o projeto, some XP na jornada e, ao fechar um curso, receba seu certificado. Cada card mostra a <strong style="color:var(--text)">porcentagem que você já concluiu</strong> e, nos cursos em andamento, a <strong style="color:var(--text)">próxima aula com botão direto</strong> para continuar — e o filtro <strong style="color:var(--text)">Meu progresso</strong> separa os cursos em andamento, concluídos e não iniciados.</p>
       </div>
+      <div class="glossary-shortcut courses-shortcut">
+        <div class="gs-t">
+          <h4>📖 Inglês para programadores — glossário com busca</h4>
+          <p>Antes ou durante qualquer curso: procure termos como <i>function</i>, <i>array</i>, <i>backend</i> ou <i>commit</i> (pode digitar sem acento, em inglês ou em português) e veja a tradução, como pronunciar e um exemplo em código. Dentro de cada curso, o botão do glossário também fica no topo da aula.</p>
+        </div>
+        <button type="button" class="btn btn-blue" onclick="openGlossary()">Buscar um termo →</button>
+      </div>
       <div class="filters" id="catFilters" role="group" aria-label="Filtrar por área"></div>
       <p class="filter-label">📈 Meu progresso <span>— veja só os cursos que você já começou, concluiu ou ainda não iniciou</span></p>
       <div class="filters status-filters" id="statusFilters" role="group" aria-label="Filtrar cursos pelo meu progresso"></div>
@@ -817,18 +866,33 @@ body.unlocked #jornada{padding-top:40px}
     <div class="wrap">
       <div class="sec-head">
         <span class="kicker">// Inglês para programadores</span>
-        <h2>Inglês intermediário para quem quer entender o que está codando</h2>
-        <p>Você não precisa ser fluente para programar — precisa entender o inglês <em>do código</em>: os verbos das funções, as mensagens de erro e a documentação. Esta trilha parte do zero absoluto e ensina exatamente esse vocabulário, sempre com exemplos reais de código.</p>
+        <h2>Glossário de inglês para programadores</h2>
+        <p>Você não precisa ser fluente para programar — precisa entender o inglês <em>do código</em>. Aqui ficam os termos que mais aparecem nas aulas, agrupados por categoria: cada um com <strong style="color:var(--text)">tradução</strong>, explicação em português simples, <strong style="color:var(--text)">dica de pronúncia</strong> e um <strong style="color:var(--text)">exemplo de uso</strong>. Busque em inglês ou em português, com ou sem acento — “funcao”, “variavel” e “banco de dados” funcionam.</p>
       </div>
       <div class="en-tabs" role="tablist">
-        <button class="on" data-en="vocab" onclick="enTab(this)">Vocabulário do código</button>
+        <button class="on" data-en="vocab" onclick="enTab(this)">📖 Glossário de termos</button>
         <button data-en="errors" onclick="enTab(this)">Mensagens de erro</button>
         <button data-en="docs" onclick="enTab(this)">Lendo documentação</button>
         <button data-en="quiz" onclick="enTab(this)">Teste seu inglês dev</button>
       </div>
 
       <div class="en-panel on" id="en-vocab">
-        <div class="vocab-grid" id="vocabGrid"></div>
+        <div class="glossary-tools">
+          <p class="search-label">🔎 Buscar um termo <span>— em inglês ou em português, pode digitar sem acento</span></p>
+          <div class="search-row glossary-search-row">
+            <div class="search-wrap">
+              <input class="fi" id="glossarySearch" type="search" placeholder="Buscar: loop, função, banco de dados, commit…" aria-label="Buscar termo no glossário" autocomplete="off">
+              <button type="button" class="search-clear" id="glossarySearchClear" aria-label="Apagar texto da busca do glossário" title="Apagar texto da busca" style="display:none">✕</button>
+            </div>
+          </div>
+          <div class="filters" id="glossaryCats" role="group" aria-label="Filtrar glossário por categoria"></div>
+          <p class="gloss-count" id="glossaryCount" aria-live="polite"></p>
+        </div>
+        <div id="glossaryList"></div>
+        <div class="empty gloss-empty" id="glossaryEmpty">
+          <p id="glossaryEmptyText">Nenhum termo encontrado.</p>
+          <button type="button" class="btn btn-blue btn-sm empty-clear" id="glossaryEmptyClear">Limpar busca e ver todos os termos</button>
+        </div>
       </div>
 
       <div class="en-panel" id="en-errors">
@@ -913,6 +977,7 @@ body.unlocked #jornada{padding-top:40px}
       <nav aria-label="Links do rodapé" style="display:flex;flex-direction:column;gap:2px;align-items:flex-start">
         <span style="font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted2);margin-bottom:6px">Links úteis</span>
         <a href="#cursos" class="foot-link gated-link">Ir para os cursos</a>
+        <a href="#ingles" class="foot-link gated-link">Glossário: Inglês para programadores</a>
         <a href="#privacidade" class="foot-link">Política de Privacidade</a>
         <a href="mailto:contato.goodlearn@outlook.com" class="foot-link">Contato</a>
       </nav>
@@ -932,7 +997,10 @@ body.unlocked #jornada{padding-top:40px}
         <h3 id="plTitle">Curso</h3>
         <p style="color:var(--muted);font-size:14px" id="plMeta"></p>
       </div>
-      <button class="btn btn-ghost btn-sm" onclick="closePlayer()" type="button">Fechar ✕</button>
+      <div class="player-actions">
+        <button class="btn btn-ghost btn-sm" onclick="openGlossary()" type="button" title="Abrir o glossário Inglês para programadores">📖 Glossário de inglês</button>
+        <button class="btn btn-ghost btn-sm" onclick="closePlayer()" type="button">Fechar ✕</button>
+      </div>
     </div>
     <div class="pl-prog"><i id="plProgFill"></i></div>
     <p class="mono" style="font-size:12.5px;color:var(--muted)" id="plProgText"></p>
@@ -5260,19 +5328,86 @@ var PROJECTS={
  git:{t:"Fluxo completo com branches e pull request",goal:"Executar, num repositório seu, o fluxo de trabalho profissional completo: branch de feature, commits pequenos e claros, pull request com descrição, revisão, resolução de um conflito de verdade e release com tag.",steps:["<b>Prepare o repositório:</b> um projeto qualquer (pode ser um dos projetos desta plataforma) com <code>README</code> explicando o que é e um <code>.gitignore</code> adequado à linguagem.","<b>Crie a branch de feature</b> a partir da principal com um nome descritivo (ex.: <code>feature/tela-de-relatorios</code>) — nada de trabalhar direto na branch principal.","<b>Commits pequenos e descritivos:</b> pelo menos 4 commits, cada um com uma mudança só e mensagem que explica o porquê (ex.: “Adiciona filtro por categoria para reduzir cliques na busca”).","<b>Abra o pull request</b> no GitHub com título claro e descrição: o que mudou, como testar e o que merece atenção na revisão. Envie os commits com push da branch.","<b>Provoque e resolva um conflito:</b> altere a mesma linha na branch principal (pelo site do GitHub) e na sua branch, tente o merge, resolva o conflito no editor entendendo cada lado e confirme com um novo commit.","<b>Desafio final:</b> depois do merge aprovado, crie a tag <code>v1.0.0</code> e escreva o changelog da versão a partir dos commits do PR."],result:"Um histórico de repositório que parece de time profissional: branch organizada, commits que contam a história, PR revisado, conflito resolvido sem pânico e release marcada — o fluxo inteiro, feito por você."},
  devops:{t:"Deploy containerizado com pipeline",goal:"Tirar um projeto seu da sua máquina e colocar no mundo do jeito profissional: empacotado em Docker, com variáveis de ambiente separadas por ambiente e um pipeline que testa e publica a cada push.",steps:["<b>Escolha o projeto e prepare o terreno:</b> pegue um projeto dos cursos (a API de tarefas do Node.js funciona muito bem), garanta que ele sobe localmente com um comando só e liste o que ele precisa (porta, variáveis, banco).","<b>Escreva o Dockerfile:</b> imagem enxuta, dependências instaladas em camada separada para aproveitar o cache, usuário não-root e o comando de partida — o build tem que funcionar do zero com <code>docker build</code>.","<b>docker-compose para o ambiente completo:</b> app + banco como serviços, volumes para os dados sobreviverem ao restart e um <code>.env.example</code> documentando cada variável (segredo de verdade nunca vai para o repositório).","<b>Pipeline de CI:</b> um workflow (GitHub Actions) que, a cada push, instala, roda os testes/lint e monta a imagem — o pipeline vermelho bloqueia a publicação.","<b>Faça o deploy:</b> publique numa plataforma (Render, Railway, Fly.io ou uma VPS) usando a imagem ou o repositório, configure as variáveis no painel da plataforma e anote a URL pública.","<b>Desafio final:</b> verificação pós-deploy — abra a URL, teste a rota de saúde, leia os logs da plataforma e escreva no README o passo a passo para repetir o deploy do zero."],result:"Seu projeto no ar, com URL pública, rodando dentro de um container reproduzível e republicado automaticamente a cada push que passa no pipeline — o caminho completo entre “funciona na minha máquina” e “está no mundo”."}
 };
-var VOCAB=[
- ["function","/fânk-shan/","Função — bloco de código que executa uma tarefa e pode ser reutilizado.","function somar(a, b) { }"],
- ["variable","/vê-ri-â-bol/","Variável — um nome que guarda um valor na memória.","let idade = 25;"],
- ["return","/ri-târn/","Retornar — devolver um resultado de dentro da função.","return a + b;"],
- ["loop","/lup/","Laço — repetir um bloco várias vezes (for, while).","for (let i = 0; i < 5; i++)"],
- ["array","/â-rei/","Lista ordenada de valores guardados juntos.","const cores = ['azul','ouro'];"],
- ["string","/string/","Texto — sequência de caracteres entre aspas.","const nome = 'Ana';"],
- ["boolean","/bu-li-an/","Valor lógico: apenas true (verdadeiro) ou false (falso).","const ativo = true;"],
- ["bug","/bâg/","Erro no código — comportamento diferente do esperado.","// fix the bug in login"],
- ["deploy","/di-plói/","Publicar o sistema para os usuários usarem de verdade.","npm run deploy"],
- ["fetch","/fétch/","Buscar — fazer uma requisição para pegar dados de uma API.","fetch('/api/cursos')"],
- ["undefined","/an-di-faind/","Indefinido — a variável existe, mas não tem valor nenhum.","let x; // undefined"],
- ["null","/nâl/","Nulo — ausência de valor colocada de propósito pelo dev.","let user = null;"]
+/* ============ GLOSSÁRIO "INGLÊS PARA PROGRAMADORES" (v15) ============
+   Termos agrupados por categoria, cada um com tradução, explicação
+   em português simples, dica de pronúncia (escrita do jeito que um
+   brasileiro lê) e um exemplo de uso. A busca usa o mesmo foldText
+   da busca global: ignora acentos e maiúsculas e procura no termo,
+   na tradução, na explicação, na categoria e no exemplo.
+   Campos de cada termo:
+   [categoria, termo em inglês, pronúncia, tradução, explicação, exemplo] */
+var GLOSSARY_CATS=[
+ {id:"fundamentos",label:"Fundamentos",desc:"As palavras que aparecem em qualquer linguagem, desde a primeira aula."},
+ {id:"javascript",label:"JavaScript",desc:"O vocabulário do JavaScript moderno, do const às Promises."},
+ {id:"python",label:"Python",desc:"Os termos que você mais vai ler e escrever nos cursos de Python."},
+ {id:"web",label:"Web",desc:"Como sites e aplicativos conversam: navegador, servidor, API e banco de dados."},
+ {id:"git",label:"Git e ferramentas",desc:"Versionamento, publicação e as ferramentas do dia a dia de quem programa."}
+];
+var GLOSSARY=[
+ ["fundamentos","variable","fala-se: vê-ri-â-bol","variável","Um nome que guarda um valor na memória, como uma caixa com etiqueta. Você pode trocar o valor guardado quando precisar.","let idade = 25;"],
+ ["fundamentos","function","fala-se: fânk-shan","função","Um bloco de código com nome que faz uma tarefa. Você escreve uma vez e chama quantas vezes quiser, sem repetir o código.","function somar(a, b) { return a + b; }"],
+ ["fundamentos","parameter","fala-se: pâ-râ-mi-ter","parâmetro","O valor que uma função recebe para trabalhar. Na declaração ele é um nome provisório; ao chamar a função, você entrega o valor de verdade.","function saudar(nome) { }  // nome é o parâmetro"],
+ ["fundamentos","return","fala-se: ri-târn","retornar / devolver","Entrega o resultado de dentro da função para quem chamou. Depois do return, a função termina na hora.","return a + b;"],
+ ["fundamentos","loop","fala-se: lup","laço de repetição","Estrutura que repete um bloco de código várias vezes, até uma condição mandar parar. for e while são os loops mais comuns.","for (let i = 0; i < 5; i++) { }"],
+ ["fundamentos","condition","fala-se: con-dí-shan","condição","Uma pergunta que o código faz e que só pode ser verdadeira ou falsa. É ela que decide qual caminho o programa segue no if.","if (idade >= 18) { }  // a condição é idade >= 18"],
+ ["fundamentos","array","fala-se: â-rêi","lista / vetor","Vários valores guardados juntos, em ordem, dentro de uma única variável. Cada valor tem uma posição (índice), começando do zero.","const cores = [\"azul\", \"ouro\", \"verde\"];"],
+ ["fundamentos","object","fala-se: ób-djekt","objeto","Um conjunto de informações de uma mesma coisa, guardadas com nomes: nome, idade e e-mail de um aluno, por exemplo.","const aluno = { nome: \"Ana\", xp: 55 };"],
+ ["fundamentos","string","fala-se: stríng","texto","Qualquer sequência de letras, números e símbolos entre aspas. Para o computador, string é texto — mesmo quando parece número.","const nome = \"Ana\";"],
+ ["fundamentos","boolean","fala-se: bu-li-an","valor lógico (verdadeiro ou falso)","Um valor que só tem duas possibilidades: true (verdadeiro) ou false (falso). É a base de toda decisão no código.","const ativo = true;"],
+ ["fundamentos","bug","fala-se: bâg","erro / defeito no código","Um comportamento errado do programa: ele faz algo diferente do que deveria. O nome vem de “inseto” em inglês.","// bug: o total sai errado quando há desconto"],
+ ["fundamentos","debug","fala-se: di-bâg","depurar (caçar e corrigir erros)","Investigar o código passo a passo para descobrir onde o bug nasce e corrigir a causa, não só o sintoma.","console.log(total);  // espiar o valor para depurar"],
+ ["fundamentos","error","fala-se: é-ror","erro","O aviso de que algo deu errado — muitas vezes com uma mensagem em inglês explicando o motivo. Ler a mensagem é o primeiro passo da correção.","Error: User not found  // usuário não encontrado"],
+ ["javascript","const","fala-se: cónst","constante","Declara um valor que não pode ser trocado depois. É a forma padrão de declarar no JavaScript moderno; use let só quando o valor precisa mudar.","const preco = 49.90;"],
+ ["javascript","arrow function","fala-se: é-rou fânk-shan","função de seta","Uma forma curta de escrever funções, com a seta =>. Aparece o tempo todo em map, filter e eventos.","const dobrar = n => n * 2;"],
+ ["javascript","callback","fala-se: cól-bék","função chamada de volta","Uma função que você entrega para outra executar depois, quando algo acontecer — um clique, uma resposta da rede, um temporizador.","botao.addEventListener(\"click\", salvar);  // salvar é o callback"],
+ ["javascript","promise","fala-se: pró-mis","promessa (resultado que vem depois)","Representa um resultado que ainda não chegou, como a resposta de uma API. Ela pode se cumprir (deu certo) ou ser rejeitada (deu erro).","fetch(\"/api/cursos\")  // devolve uma Promise"],
+ ["javascript","async / await","fala-se: êi-sínc / â-uêit","assíncrono / aguardar","async marca uma função que trabalha com esperas (rede, arquivos); await pausa só aquela função até o resultado chegar, sem travar a página.","const resposta = await fetch(\"/api/cursos\");"],
+ ["javascript","event","fala-se: i-vént","evento","Algo que acontece na página e o código pode reagir: um clique, uma tecla, o envio de um formulário.","botao.addEventListener(\"click\", function (event) { });"],
+ ["javascript","method","fala-se: mé-tod","método","Uma função que pertence a um objeto. Você chama com ponto: o método age sobre os dados daquele objeto.","nome.toUpperCase();  // método que deixa o texto maiúsculo"],
+ ["javascript","property","fala-se: pró-per-ti","propriedade","Cada informação guardada dentro de um objeto, com nome e valor. aluno.nome e aluno.xp são propriedades do objeto aluno.","aluno.nome  // lê a propriedade nome"],
+ ["javascript","scope","fala-se: scôup","escopo","A região do código onde uma variável existe e pode ser usada. Variável criada dentro de uma função só vive lá dentro.","function teste() { const segredo = 1; }  // segredo só existe aqui"],
+ ["javascript","closure","fala-se: clôu-jer","fechamento (função que lembra)","Uma função que “lembra” das variáveis do lugar onde nasceu, mesmo depois que a função de fora terminou. É assim que contadores privados funcionam.","function criarContador() { let n = 0; return () => ++n; }"],
+ ["javascript","undefined","fala-se: an-di-fáind","indefinido","A variável existe, mas ainda não recebeu valor nenhum. É o “vazio” padrão do JavaScript — e a causa de muitos erros.","let x;  // x é undefined"],
+ ["javascript","null","fala-se: nâl","nulo","Ausência de valor colocada de propósito por quem programa: “aqui não há nada, e é assim mesmo”. Diferente do undefined, que é esquecimento.","let usuario = null;  // ninguém logado, de propósito"],
+ ["python","def","fala-se: déf","definir (criar uma função)","A palavra que cria uma função em Python — é a abreviação de define (definir). Tudo o que estiver indentado abaixo faz parte da função.","def somar(a, b):\n    return a + b"],
+ ["python","print","fala-se: prînt","mostrar na tela / imprimir","Mostra um valor na tela. É a ferramenta número um para conferir o que o programa está fazendo enquanto você aprende.","print(\"Olá, mundo!\")"],
+ ["python","indentation","fala-se: in-den-têi-shan","indentação (o recuo do código)","Os espaços no começo da linha que mostram o que está dentro de quê. Em Python a indentação não é enfeite: é ela que organiza os blocos.","if idade >= 18:\n    print(\"maior de idade\")  # indentado = dentro do if"],
+ ["python","list","fala-se: líst","lista","A coleção ordenada do Python, parecida com o array de outras linguagens: vários valores juntos, que você pode adicionar, remover e percorrer.","cores = [\"azul\", \"ouro\", \"verde\"]"],
+ ["python","dictionary","fala-se: dík-sha-né-ri","dicionário","Guarda informações com nome, em pares chave: valor — como o objeto do JavaScript. Você busca pelo nome, não pela posição.","aluno = {\"nome\": \"Ana\", \"xp\": 55}"],
+ ["python","tuple","fala-se: tâ-pol","tupla","Uma sequência de valores que não pode ser alterada depois de criada. Boa para dados fixos, como coordenadas ou os dias da semana.","ponto = (10, 20)  # tupla: não muda"],
+ ["python","append","fala-se: â-pênd","acrescentar ao final","Método que adiciona um item no final de uma lista. É o jeito mais comum de fazer uma lista crescer em Python.","cores.append(\"roxo\")"],
+ ["python","import","fala-se: ím-port","importar","Traz código pronto de outro arquivo ou biblioteca para usar no seu programa, sem precisar escrever tudo do zero.","import math  # traz as funções de matemática"],
+ ["python","module","fala-se: mó-djul","módulo","Um arquivo de código reutilizável, com funções e variáveis prontas. Bibliotecas são conjuntos de módulos organizados.","import random  # random é um módulo do Python"],
+ ["python","exception","fala-se: ek-sép-shan","exceção (erro tratável)","Um erro que interrompe o programa se ninguém tratar. Com try/except você prevê o problema e decide o que fazer, em vez de quebrar.","try:\n    numero = int(texto)\nexcept ValueError:\n    print(\"não é um número\")"],
+ ["python","None","fala-se: nân","nenhum / nada","O “nada” oficial do Python: indica ausência de valor de propósito, como o null de outras linguagens. Escreve-se com N maiúsculo.","resultado = None  # ainda não há resultado"],
+ ["python","f-string","fala-se: éf-stríng","texto formatado","Um texto com a letra f antes das aspas que aceita variáveis dentro das chaves, montando a frase já com os valores.","print(f\"Olá, {nome}! Você tem {xp} XP.\")"],
+ ["web","frontend","fala-se: frânt-ênd","parte da frente (o que o usuário vê)","Tudo o que aparece e acontece no navegador ou no aplicativo: telas, botões, textos e cliques. É a “frente da loja” do sistema.","// frontend: HTML, CSS e JavaScript da página"],
+ ["web","backend","fala-se: bék-ênd","parte de trás (servidor e regras)","A parte que o usuário não vê: regras do sistema, login, cálculos e banco de dados, rodando num servidor. É a “cozinha” do restaurante.","// backend: valida o login e soma o XP no servidor"],
+ ["web","framework","fala-se: frêim-uârk","estrutura pronta / arcabouço","Um conjunto organizado de ferramentas que já resolve a estrutura básica de um sistema, para você construir em cima. React, Laravel e Django são frameworks.","// React é um framework: ele organiza telas e estado"],
+ ["web","library","fala-se: lái-bre-ri","biblioteca","Código pronto que você chama quando precisa, para uma tarefa específica. Diferente do framework, quem manda no fluxo é o seu código.","import math  # biblioteca de matemática do Python"],
+ ["web","database","fala-se: dêi-ta-bêis","banco de dados","Onde as informações ficam guardadas de forma organizada e permanente: usuários, aulas concluídas, XP. Sem ele, tudo some ao fechar a página.","SELECT nome, xp FROM alunos;  -- consulta ao banco de dados"],
+ ["web","server","fala-se: sâr-ver","servidor","Um computador (ou programa) que fica esperando pedidos e responde: entrega páginas, dados e resultados para quem pediu.","// o servidor recebe o pedido e devolve os cursos"],
+ ["web","client","fala-se: clái-ent","cliente","Quem faz o pedido ao servidor: o navegador, o aplicativo do celular ou outro sistema. Cliente pede, servidor responde.","// cliente (navegador) pede → servidor responde"],
+ ["web","request","fala-se: ri-quést","requisição / pedido","O pedido que o cliente envia ao servidor: “me manda os cursos”, “salva esta aula como concluída”. Toda conversa na web começa com uma request.","fetch(\"/api/cursos\")  // envia uma request"],
+ ["web","response","fala-se: ris-póns","resposta","O que o servidor devolve depois do pedido: os dados pedidos e um código de status, como 200 (deu certo) ou 404 (não encontrei).","// response: 200 OK + a lista de cursos em JSON"],
+ ["web","API","fala-se: êi-pi-ái","ponte de comunicação entre sistemas","Um conjunto de endereços e regras para um sistema conversar com outro. É pela API que o frontend pede dados ao backend. A sigla vem de Application Programming Interface.","fetch(\"/api/cursos\")  // conversa com a API de cursos"],
+ ["web","endpoint","fala-se: ênd-póint","endereço de uma rota da API","Cada endereço específico de uma API, responsável por uma coisa: /api/cursos lista cursos, /api/login faz login.","GET /api/cursos  // endpoint que lista os cursos"],
+ ["web","JSON","fala-se: djêi-son","formato de dados em texto","O formato mais usado para trocar dados entre sistemas: texto organizado com nomes e valores, que qualquer linguagem consegue ler.","{\"curso\": \"Python\", \"xp\": 55}"],
+ ["web","browser","fala-se: bráu-zer","navegador","O programa que abre sites e roda o frontend: Chrome, Firefox, Safari, Edge. É dentro dele que HTML, CSS e JavaScript viram a página.","// o browser executa o JavaScript da página"],
+ ["web","fetch","fala-se: fétch","buscar (pedir dados)","A função do JavaScript que busca dados numa API: envia a request e devolve uma Promise com a response.","const resposta = await fetch(\"/api/cursos\");"],
+ ["git","repository","fala-se: ri-pó-zi-tó-ri","repositório","A pasta do projeto junto com todo o histórico de mudanças guardado pelo Git. Costuma ser abreviado para repo.","git status  // como está o repositório agora?"],
+ ["git","clone","fala-se: clôun","clonar (copiar o repositório)","Baixar uma cópia completa de um repositório que está na internet (como no GitHub) para o seu computador, com todo o histórico.","git clone https://github.com/usuario/projeto.git"],
+ ["git","commit","fala-se: cô-mít","registro de uma mudança","Salvar um ponto no histórico do projeto, com uma mensagem explicando o que mudou. É como um “salvar” com nome e data, que nunca se perde.","git commit -m \"Adiciona tela de login\""],
+ ["git","push","fala-se: púch","enviar (empurrar para o remoto)","Enviar seus commits do computador para o repositório na internet (GitHub), para a equipe ver e o trabalho ficar guardado.","git push  // envia seus commits para o GitHub"],
+ ["git","pull","fala-se: pul","puxar (baixar atualizações)","Baixar para o seu computador as mudanças que estão no repositório remoto, feitas por você em outro lugar ou pela equipe.","git pull  // traz as novidades do GitHub"],
+ ["git","branch","fala-se: bréntch","ramificação (linha paralela)","Uma linha separada de trabalho dentro do projeto: você desenvolve uma novidade sem mexer na versão principal, e junta depois se der certo.","git checkout -b nova-tela  // cria a branch nova-tela"],
+ ["git","merge","fala-se: mârdj","mesclar (juntar)","Juntar o trabalho de uma branch em outra — por exemplo, trazer a novidade pronta para a versão principal do projeto.","git merge nova-tela  // junta a branch na atual"],
+ ["git","pull request","fala-se: pul ri-quést","pedido para juntar mudanças (PR)","O pedido formal, no GitHub, para juntar sua branch na principal — com espaço para a equipe revisar o código antes de aceitar.","PR #12: Adiciona glossário de inglês"],
+ ["git","conflict","fala-se: cón-flict","conflito","Quando duas pessoas alteram a mesma parte do mesmo arquivo e o Git não sabe qual versão vale. Você escolhe o que fica, na mão.","<<<<<<< HEAD  // marca de conflito para resolver"],
+ ["git","deploy","fala-se: di-plói","publicar / colocar no ar","Publicar o sistema para os usuários usarem de verdade, fora do seu computador: site no ar, aplicativo na loja, API respondendo.","npm run deploy  // publica a nova versão"],
+ ["git","terminal","fala-se: târ-mi-nal","terminal (tela de comandos)","A tela de texto onde você digita comandos para o computador: rodar programas, usar o Git, instalar pacotes. Todo dev vive um pouco nele.","$ git status  // comando digitado no terminal"],
+ ["git","package","fala-se: pé-quidj","pacote","Um conjunto de código pronto, empacotado para instalar e reutilizar — uma biblioteca distribuída de forma organizada.","npm install react  // instala o pacote react"],
+ ["git","install","fala-se: ins-tól","instalar","Colocar um programa ou pacote no computador, pronto para usar. Nos cursos, aparece em comandos como pip install e npm install.","pip install requests  // instala a biblioteca requests"]
 ];
 var QUIZ=[
  {q:"O que esta linha faz?",code:"const total = prices.reduce((a,b)=>a+b, 0)",opts:["Apaga todos os preços da lista","Soma todos os preços e guarda em total","Ordena os preços do menor para o maior"],right:1,fb:"reduce = 'reduzir a um valor só'. Aqui ele soma (a+b) todos os itens de prices."},
@@ -5494,7 +5629,7 @@ function renderCourses(){
       +'<div class="c-prog'+(finished?' done':'')+'" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+info.pct+'"><i style="width:'+info.pct+'%"></i></div>'
       +'<p class="c-prog-text">'+done+' de '+total+' aulas concluídas · 🏁 projeto prático '+(projDone?'<b style="color:var(--green)">✓ concluído</b>':(done>=total?'<b style="color:var(--gold-light)">te esperando (+100 XP)</b>':'no final do curso (+100 XP)'))+'</p>'
       +'<details class="topics"><summary>O que você vai aprender</summary><ul>'+c.topics.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul></details>'
-      +'<div class="c-actions"><button class="btn '+(finished?'btn-gold':(info.status==='andamento'?'btn-ghost':'btn-blue'))+' btn-sm" style="flex:1" data-open="'+c.slug+'">'+(finished?'Revisar curso':(info.status==='andamento'?'Abrir o curso':'Estudar agora'))+'</button></div>';
+      +'<div class="c-actions"><button class="btn '+(finished?'btn-gold':(info.status==='andamento'?'btn-ghost':'btn-blue'))+' btn-sm" style="flex:1" data-open="'+c.slug+'">'+(finished?'Revisar curso':(info.status==='andamento'?'Abrir o curso':'Estudar agora'))+'</button><button class="btn btn-ghost btn-sm" type="button" data-glossary aria-label="Abrir o glossário Inglês para programadores (termos que aparecem em '+c.title+')" title="Glossário: Inglês para programadores">📖 Inglês</button></div>';
     card.querySelector('.c-prog').setAttribute('aria-label','Progresso em '+c.title+': '+info.pct+'% concluído, '+done+' de '+total+' aulas');
     /* Curso em andamento: o card indica a próxima aula (ou o projeto
        prático, quando as aulas acabaram) com botão direto para ela. */
@@ -5522,6 +5657,7 @@ function renderCourses(){
       card.insertBefore(nextBox,card.querySelector('details.topics'));
     }
     card.querySelector('[data-open]').onclick=function(){openCourse(c.slug);};
+    card.querySelector('[data-glossary]').onclick=function(){openGlossary();};
     grid.appendChild(card);
   });
   var emptyEl=document.getElementById('courseEmpty');
@@ -5543,13 +5679,139 @@ function enTab(btn){
   document.querySelectorAll('.en-panel').forEach(function(p){p.classList.remove('on')});
   document.getElementById('en-'+btn.getAttribute('data-en')).classList.add('on');
 }
-function renderVocab(){
-  var g=document.getElementById('vocabGrid');
-  VOCAB.forEach(function(v){
-    var d=document.createElement('div');d.className='vocab';
-    d.innerHTML='<span class="w">'+v[0]+'</span> <span class="pron">'+v[1]+'</span><p>'+v[2]+'</p><code>'+v[3].replace(/</g,'&lt;')+'</code>';
-    g.appendChild(d);
+/* ============ GLOSSÁRIO "INGLÊS PARA PROGRAMADORES" (v15) ============
+   Busca sem acento com o mesmo foldText da busca global (vale para
+   o termo em inglês, a tradução, a explicação, a categoria e o
+   exemplo; várias palavras precisam aparecer todas, então
+   "banco de dados" acha database). Os termos ficam agrupados por
+   categoria, com filtro por categoria e contagem do resultado. */
+var activeGlossCat='todas';
+function glossCatLabel(id){
+  for(var i=0;i<GLOSSARY_CATS.length;i++)if(GLOSSARY_CATS[i].id===id)return GLOSSARY_CATS[i].label;
+  return id;
+}
+function renderGlossCats(){
+  var el=document.getElementById('glossaryCats');if(!el)return;
+  el.innerHTML='';
+  var counts={todas:GLOSSARY.length};
+  GLOSSARY.forEach(function(t){counts[t[0]]=(counts[t[0]]||0)+1;});
+  var opts=[{id:'todas',label:'Todas'}].concat(GLOSSARY_CATS);
+  opts.forEach(function(c){
+    var b=document.createElement('button');b.type='button';
+    b.setAttribute('data-gloss-cat',c.id);
+    b.setAttribute('aria-pressed',activeGlossCat===c.id?'true':'false');
+    b.setAttribute('aria-label',(c.id==='todas'?'Todas as categorias':c.label)+': '+counts[c.id]+(counts[c.id]===1?' termo':' termos'));
+    if(activeGlossCat===c.id)b.className='on';
+    b.innerHTML=c.label+' <span class="f-count">'+counts[c.id]+'</span>';
+    b.onclick=function(){
+      activeGlossCat=c.id;renderGlossary();
+      /* O botão é redesenhado com os contadores: devolve o foco a ele
+         para quem navega pelo teclado não perder o lugar. */
+      var nb=document.querySelector('#glossaryCats button[data-gloss-cat="'+c.id+'"]');
+      if(nb)nb.focus({preventScroll:true});
+    };
+    el.appendChild(b);
   });
+}
+function glossMatches(t,words){
+  if(!words.length)return true;
+  var hay=foldText(t[1]+' '+t[3]+' '+t[4]+' '+glossCatLabel(t[0])+' '+t[5]);
+  return words.every(function(w){return hay.indexOf(w)!==-1;});
+}
+function glossRank(t,q){
+  var term=foldText(t[1]),trans=foldText(t[3]);
+  if(term===q||trans===q)return 0;
+  if(term.indexOf(q)===0||trans.indexOf(q)===0)return 1;
+  if(term.indexOf(q)!==-1||trans.indexOf(q)!==-1)return 2;
+  return 3;
+}
+function renderGlossary(){
+  var list=document.getElementById('glossaryList');if(!list)return;
+  renderGlossCats();
+  var input=document.getElementById('glossarySearch');
+  var raw=input?(input.value||'').trim():'';
+  var q=foldText(raw);
+  var words=q?q.split(/\s+/):[];
+  var clearBtn=document.getElementById('glossarySearchClear');
+  if(clearBtn)clearBtn.style.display=raw?'block':'none';
+  var hits=GLOSSARY.filter(function(t){
+    return (activeGlossCat==='todas'||t[0]===activeGlossCat)&&glossMatches(t,words);
+  });
+  list.innerHTML='';
+  var total=0;
+  GLOSSARY_CATS.forEach(function(cat){
+    var terms=hits.filter(function(t){return t[0]===cat.id;});
+    if(!terms.length)return;
+    if(q)terms=terms.slice().sort(function(a,b){return glossRank(a,q)-glossRank(b,q);});
+    total+=terms.length;
+    var sec=document.createElement('div');sec.className='gloss-cat';
+    var head=document.createElement('div');head.className='gloss-cat-head';
+    var h=document.createElement('h3');h.textContent=cat.label;head.appendChild(h);
+    var desc=document.createElement('p');desc.textContent=cat.desc;head.appendChild(desc);
+    var cnt=document.createElement('span');cnt.className='gloss-cat-count';
+    cnt.textContent=terms.length+(terms.length===1?' termo':' termos');
+    head.appendChild(cnt);
+    sec.appendChild(head);
+    var grid=document.createElement('div');grid.className='vocab-grid';
+    terms.forEach(function(t){
+      var d=document.createElement('article');d.className='vocab';
+      var top=document.createElement('div');top.className='vocab-top';
+      var w=document.createElement('span');w.className='w';w.textContent=t[1];top.appendChild(w);
+      var tag=document.createElement('span');tag.className='tag blue';tag.textContent=cat.label;top.appendChild(tag);
+      d.appendChild(top);
+      var trans=document.createElement('span');trans.className='trans';trans.textContent=t[3];d.appendChild(trans);
+      var pron=document.createElement('span');pron.className='pron';pron.textContent='🔊 '+t[2];d.appendChild(pron);
+      var p=document.createElement('p');p.textContent=t[4];d.appendChild(p);
+      if(t[5]){
+        var lab=document.createElement('span');lab.className='ex-label';lab.textContent='Exemplo de uso';d.appendChild(lab);
+        var code=document.createElement('code');code.textContent=t[5];d.appendChild(code);
+      }
+      grid.appendChild(d);
+    });
+    sec.appendChild(grid);
+    list.appendChild(sec);
+  });
+  var countEl=document.getElementById('glossaryCount');
+  if(countEl){
+    if(raw||activeGlossCat!=='todas'){
+      countEl.textContent=total+(total===1?' termo encontrado':' termos encontrados')
+        +(raw?' para “'+raw+'”':'')
+        +(activeGlossCat!=='todas'?' em '+glossCatLabel(activeGlossCat):'')
+        +' · '+GLOSSARY.length+' termos no glossário';
+    }else{
+      countEl.textContent=GLOSSARY.length+' termos · '+GLOSSARY_CATS.length+' categorias · busca sem acento, em inglês ou português';
+    }
+  }
+  var empty=document.getElementById('glossaryEmpty');
+  if(empty){
+    empty.style.display=total?'none':'block';
+    if(!total){
+      document.getElementById('glossaryEmptyText').textContent=
+        'Nenhum termo encontrado'+(raw?' para “'+raw+'”':'')
+        +(activeGlossCat!=='todas'?' em '+glossCatLabel(activeGlossCat):'')
+        +'. Tente outra palavra — em inglês ou português, com ou sem acento (ex.: loop, função, banco de dados, commit) — ou limpe a busca para ver o glossário inteiro.';
+    }
+  }
+}
+function clearGlossary(refocus){
+  activeGlossCat='todas';
+  var input=document.getElementById('glossarySearch');
+  if(input)input.value='';
+  renderGlossary();
+  if(refocus&&input)input.focus();
+}
+/* Acesso ao glossário a partir da área logada, do catálogo, dos cards
+   dos cursos e do topo de cada aula/projeto (player): abre a aba do
+   glossário e rola até ela. Sem login, o glossário continua
+   bloqueado como o resto da plataforma. */
+function openGlossary(){
+  if(!isUnlocked()){toast('🔒 O glossário abre depois do login. Crie sua conta grátis ou entre.');goAuth('login');return;}
+  var player=document.getElementById('player');
+  if(player&&player.classList.contains('open')&&typeof closePlayer==='function')closePlayer();
+  var tab=document.querySelector('.en-tabs button[data-en="vocab"]');
+  if(tab)enTab(tab);
+  var sec=document.getElementById('ingles');
+  if(sec)sec.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }
 function renderQuiz(){
   var box=document.getElementById('quizBox');box.innerHTML='';
@@ -5746,7 +6008,10 @@ document.getElementById('levelFilter').addEventListener('change',renderCourses);
 document.getElementById('courseEmptyClear').addEventListener('click',clearCourseFilters);
 document.querySelectorAll('.gated-link').forEach(function(a){a.addEventListener('click',function(e){if(!isUnlocked()){e.preventDefault();toast('🔒 Esse conteúdo abre depois do login. Crie sua conta grátis ou entre.');goAuth('login');}});});
 document.querySelectorAll('.teaser,.preview-item').forEach(function(el){el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();goAuth('register');}});});
-renderStages();renderDash();renderFilters();renderCourses();renderVocab();renderQuiz();
+document.getElementById('glossarySearch').addEventListener('input',renderGlossary);
+document.getElementById('glossarySearchClear').addEventListener('click',function(){clearGlossary(true);});
+document.getElementById('glossaryEmptyClear').addEventListener('click',function(){clearGlossary(true);});
+renderStages();renderDash();renderFilters();renderCourses();renderGlossary();renderQuiz();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
