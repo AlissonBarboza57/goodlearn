@@ -337,7 +337,7 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--mut
 .continue-box .continue-bar{margin:2px 0 6px}
 .continue-box .continue-meta{font-family:"JetBrains Mono";font-size:12px;color:var(--gold-light);margin-bottom:12px}
 /* HOJE NA GOODLEARN — próximo passo único no início da área logada */
-.today-box{background:var(--panel);border:1px solid var(--gold-dim);border-radius:20px;padding:24px;margin-bottom:36px}
+.today-box{background:var(--panel);border:1px solid var(--gold-dim);border-radius:20px;padding:24px;margin-bottom:20px}
 .today-head h3{font-size:21px}
 .today-head p{color:var(--muted);font-size:14.5px;margin-top:2px}
 .today-next{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line-soft);border-radius:14px;padding:18px;margin-top:16px}
@@ -362,6 +362,54 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--mut
   .today-stats{grid-template-columns:repeat(2,1fr)}
   .today-stat:last-child{grid-column:1/-1}
 }
+/* SUA SEMANA — XP dos últimos 7 dias, meta semanal e sequência */
+.week-box{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;margin-bottom:36px}
+.week-head h3{font-size:21px}
+.week-head p{color:var(--muted);font-size:14.5px;margin-top:2px}
+.week-grid{display:grid;grid-template-columns:1.7fr 1fr;gap:16px;margin-top:18px;align-items:start}
+.week-chart-card{background:var(--panel2);border:1px solid var(--line-soft);border-radius:14px;padding:18px}
+.week-chart-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.week-chart-head h4{font-size:15px}
+.week-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);font-weight:600}
+.week-legend span{display:inline-flex;align-items:center;gap:6px}
+.week-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;background:linear-gradient(180deg,var(--blue-bright),var(--blue-dark))}
+.week-legend i.today{background:linear-gradient(180deg,var(--gold-light),var(--gold))}
+.week-legend i.goal{width:18px;height:0;border-top:2px dashed var(--gold);border-radius:0;background:none}
+.week-chart-wrap{position:relative}
+.week-chart{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;list-style:none;margin:0;padding:0}
+.week-col{display:flex;flex-direction:column;align-items:center;min-width:0;border-radius:10px}
+.week-col.today{background:rgba(217,166,46,.07);box-shadow:inset 0 0 0 1px rgba(217,166,46,.35)}
+.week-value{height:20px;line-height:20px;margin-bottom:6px;font-family:"JetBrains Mono";font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.week-col.today .week-value{color:var(--gold-light)}
+.week-bar-wrap{height:118px;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.week-bar{display:block;width:100%;max-width:46px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,var(--blue-bright),var(--blue-dark));transition:height .5s ease}
+.week-col.today .week-bar{background:linear-gradient(180deg,var(--gold-light),var(--gold))}
+.week-col.zero .week-bar{background:var(--line)}
+.week-day{height:20px;line-height:20px;margin-top:8px;font-size:13px;font-weight:700;color:var(--muted);text-transform:capitalize;white-space:nowrap}
+.week-col.today .week-day{color:var(--gold-light)}
+.week-date{height:16px;line-height:16px;font-family:"JetBrains Mono";font-size:11px;color:var(--muted2);white-space:nowrap}
+.week-goal-line{position:absolute;left:0;right:0;border-top:2px dashed rgba(217,166,46,.55);pointer-events:none}
+.week-side{display:grid;gap:12px}
+.week-stat{background:var(--panel2);border:1px solid var(--line-soft);border-radius:14px;padding:16px 18px}
+.week-stat p.week-stat-label{font-family:"JetBrains Mono";font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-light);margin-top:0}
+.week-stat p.week-stat-big{font-family:"Plus Jakarta Sans";font-size:26px;font-weight:800;line-height:1.2;margin-top:4px;color:var(--text)}
+.week-stat p.week-stat-big i{font-style:normal;color:var(--gold-light);font-size:18px}
+.week-stat p{color:var(--muted);font-size:13.5px;margin-top:4px}
+.week-stat p b{color:var(--text)}
+.week-goal-bar{height:12px;background:var(--bg);border:1px solid var(--line-soft);border-radius:99px;overflow:hidden;margin:12px 0 8px}
+.week-goal-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold-dim),var(--gold-light));transition:width .6s ease}
+@media(max-width:860px){
+  .week-grid{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  .week-box{padding:18px}
+  .week-chart{gap:5px}
+  .week-chart-card{padding:14px 10px}
+  .week-value{font-size:11px}
+  .week-day{font-size:12px}
+  .week-date{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.week-bar,.week-goal-bar i{transition:none}}
 /* SUA JORNADA — nível, XP e marcos no topo da área logada */
 .sj-box{background:linear-gradient(135deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;padding:24px;margin-bottom:20px}
 .sj-head h3{font-size:21px}
@@ -732,6 +780,46 @@ body.unlocked #jornada{padding-top:40px}
             <p>Travou numa palavra do código — <i>loop</i>, <i>deploy</i>, <i>request</i>? Abra o glossário: cada termo tem tradução, dica de pronúncia e um exemplo de uso, com busca sem acento.</p>
           </div>
           <button type="button" class="btn btn-blue" onclick="openGlossary()">Abrir o glossário →</button>
+        </div>
+      </div>
+      <div class="week-box" id="weekBox" aria-label="Sua semana">
+        <div class="week-head">
+          <h3>📅 Sua semana</h3>
+          <p>Seu XP nos últimos 7 dias. Constância vence intensidade: um pouco de estudo todo dia mantém sua sequência viva.</p>
+        </div>
+        <div class="week-grid">
+          <div class="week-chart-card">
+            <div class="week-chart-head">
+              <h4>XP ganho por dia</h4>
+              <div class="week-legend" aria-hidden="true">
+                <span><i class="today"></i>hoje</span>
+                <span><i></i>dias anteriores</span>
+                <span><i class="goal"></i>meta diária · 150 XP</span>
+              </div>
+            </div>
+            <div class="week-chart-wrap">
+              <ul class="week-chart" id="weekChart" aria-label="Gráfico de barras do XP ganho em cada um dos últimos 7 dias"></ul>
+              <div class="week-goal-line" id="weekGoalLine" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="week-side">
+            <div class="week-stat">
+              <p class="week-stat-label">Total da semana</p>
+              <p class="week-stat-big" id="weekTotal">0 <i>XP</i></p>
+              <div class="week-goal-bar" role="progressbar" aria-label="Progresso para a meta semanal de 1.050 XP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="weekGoalBar"><i id="weekGoalFill"></i></div>
+              <p id="weekGoalText">Meta semanal: <b>1.050 XP</b> (150 XP por dia × 7 dias).</p>
+            </div>
+            <div class="week-stat">
+              <p class="week-stat-label">Sequência atual (streak)</p>
+              <p class="week-stat-big" id="weekStreak">🔥 0 dias</p>
+              <p id="weekStreakSub">Ganhe XP hoje para começar sua sequência de dias estudando.</p>
+            </div>
+            <div class="week-stat">
+              <p class="week-stat-label">Melhor dia da semana</p>
+              <p class="week-stat-big" id="weekBest">—</p>
+              <p id="weekBestSub">Nenhum XP nos últimos 7 dias ainda. Hoje é um bom dia para começar.</p>
+            </div>
+          </div>
         </div>
       </div>
       <div class="sec-head">
@@ -5417,7 +5505,7 @@ var QUIZ=[
 ];
 
 /* ============ STATE (sessão, em memória) ============ */
-var state={xp:450,level:3,lessons:18,streak:6,badges:4,quizRight:0,user:null,userId:null,realAccount:false,stagesDone:2,progress:{},done:{},quizXp:{},xpToday:0,mission:0,missionPaid:false,last:null,certs:{},proj:{}};
+var state={xp:450,level:3,lessons:18,streak:6,badges:4,quizRight:0,user:null,userId:null,realAccount:false,stagesDone:2,progress:{},done:{},quizXp:{},xpToday:0,xpByDay:{},xpByDayFromServer:false,mission:0,missionPaid:false,last:null,certs:{},proj:{}};
 var LEVELS=[0,150,350,600,900,1250,1650,2100,2600,3200,4000];
 var RANKS=["Explorador de Código","Aprendiz Digital","Construtor Web","Desenvolvedor em Ascensão","Arquiteto de Sistemas","Mestre Full-Stack","Lenda do Código"];
 
@@ -5470,6 +5558,127 @@ function renderStages(){
   });
 }
 function rankFor(level){return RANKS[Math.min(RANKS.length-1,Math.floor((level-1)/2))];}
+/* ============ SUA SEMANA (XP dos últimos 7 dias) ============
+   Fonte dos números, sem inventar dado novo:
+   - logado na conta real: state.xpByDay é reconstruído dos MESMOS
+     eventos de XP do servidor (xp_events) que alimentam a
+     "META DE HOJE" — ver loadServerEvents — então sair e entrar
+     de novo não zera a semana nem a sequência;
+   - sem login no servidor (demonstração/modo legado): vale o XP
+     ganho nesta sessão, registrado dia a dia em state.xpByDay por
+     recordLocalXp a cada addXp/bonusXp (fallback local).
+   O dia de hoje nunca fica abaixo de state.xpToday, para a barra
+   de hoje e a "META DE HOJE" nunca discordarem. */
+var WEEKDAY_FULL=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+var WEEKDAY_SHORT=['dom','seg','ter','qua','qui','sex','sáb'];
+function xpDayKey(d){
+  var m=d.getMonth()+1,day=d.getDate();
+  return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(day<10?'0':'')+day;
+}
+function dateDaysAgo(n){
+  var now=new Date();
+  return new Date(now.getFullYear(),now.getMonth(),now.getDate()-n);
+}
+function recordLocalXp(amount){
+  if(!(amount>0))return;
+  if(!state.xpByDay)state.xpByDay={};
+  var k=xpDayKey(new Date());
+  state.xpByDay[k]=(state.xpByDay[k]||0)+amount;
+}
+function effectiveXpByDay(){
+  var byDay={};
+  var src=state.xpByDay||{};
+  Object.keys(src).forEach(function(k){byDay[k]=src[k];});
+  var todayKey=xpDayKey(new Date());
+  byDay[todayKey]=Math.max(byDay[todayKey]||0,state.xpToday||0);
+  return byDay;
+}
+/* Sequência atual: dias consecutivos com pelo menos 1 XP. Se hoje
+   ainda está em andamento (0 XP até agora), a sequência conta a
+   partir de ontem — ela só quebra quando um dia inteiro passa sem
+   estudo, nunca no começo da manhã. */
+function computeXpStreak(byDay){
+  var start=(byDay[xpDayKey(dateDaysAgo(0))]>=1)?0:1;
+  var streak=0;
+  for(var i=start;i<start+3650;i++){
+    if(byDay[xpDayKey(dateDaysAgo(i))]>=1)streak++;
+    else break;
+  }
+  return streak;
+}
+function renderWeek(){
+  var box=document.getElementById('weekBox');
+  if(!box)return;
+  function fmt(n){return n.toLocaleString('pt-BR');}
+  function pad2(n){return (n<10?'0':'')+n;}
+  var byDay=effectiveXpByDay();
+  var days=[],total=0,maxDay=0;
+  for(var i=6;i>=0;i--){
+    var d=dateDaysAgo(i);
+    var xp=Math.max(0,byDay[xpDayKey(d)]||0);
+    days.push({date:d,xp:xp,isToday:i===0});
+    total+=xp;
+    if(xp>maxDay)maxDay=xp;
+  }
+  /* Barras proporcionais ao maior dia — e nunca menores que a meta
+     diária de 150 XP, para a linha da meta ficar sempre no gráfico. */
+  var scale=Math.max(150,maxDay);
+  var chart=document.getElementById('weekChart');
+  if(chart){
+    chart.innerHTML=days.map(function(day){
+      var h=day.xp>0?Math.max(6,Math.round(day.xp/scale*118)):4;
+      var cls=day.isToday?' today':(day.xp>0?'':' zero');
+      var dateLabel=pad2(day.date.getDate())+'/'+pad2(day.date.getMonth()+1);
+      return '<li class="week-col'+cls+'" aria-label="'+WEEKDAY_FULL[day.date.getDay()]+', '+dateLabel+': '+fmt(day.xp)+' XP'+(day.isToday?' (hoje)':'')+'">'
+        +'<span class="week-value">'+fmt(day.xp)+'</span>'
+        +'<span class="week-bar-wrap"><i class="week-bar" style="height:'+h+'px"></i></span>'
+        +'<span class="week-day">'+(day.isToday?'hoje':WEEKDAY_SHORT[day.date.getDay()])+'</span>'
+        +'<span class="week-date">'+dateLabel+'</span></li>';
+    }).join('');
+  }
+  var goalLine=document.getElementById('weekGoalLine');
+  if(goalLine){
+    /* 44px = rótulos abaixo das barras (dia 20 + margem 8 + data 16). */
+    goalLine.style.bottom=(44+Math.round(150/scale*118))+'px';
+  }
+  /* Total da semana x meta semanal implícita: 150 XP/dia × 7 = 1.050. */
+  var weekGoal=1050;
+  var pct=Math.round(total/weekGoal*100);
+  document.getElementById('weekTotal').innerHTML=fmt(total)+' <i>XP</i>';
+  document.getElementById('weekGoalFill').style.width=Math.min(100,pct)+'%';
+  document.getElementById('weekGoalBar').setAttribute('aria-valuenow',Math.min(100,pct));
+  document.getElementById('weekGoalText').innerHTML=total>=weekGoal
+    ?'<b>Meta semanal batida ★</b> — '+fmt(total)+' de '+fmt(weekGoal)+' XP ('+fmt(pct)+'% da meta de 150 XP por dia × 7 dias).'
+    :'Meta semanal: <b>'+fmt(weekGoal)+' XP</b> (150 XP por dia × 7 dias) · faltam <b>'+fmt(weekGoal-total)+' XP</b> · '+fmt(pct)+'% da meta.';
+  /* Sequência atual de dias consecutivos estudando. */
+  var streak=computeXpStreak(byDay);
+  var todayXp=days[days.length-1].xp;
+  document.getElementById('weekStreak').textContent='🔥 '+fmt(streak)+(streak===1?' dia':' dias');
+  document.getElementById('weekStreakSub').textContent=streak===0
+    ?'Ganhe XP hoje para começar sua sequência de dias estudando.'
+    :(todayXp>=1
+      ?'Você já estudou hoje — sequência garantida. Volte amanhã para continuar.'
+      :'Hoje ainda está em andamento: ganhe XP hoje para manter a sequência viva.');
+  /* Com os eventos do servidor carregados, a sequência calculada
+     deles é a oficial: o "dias seguidos" do painel do aluno passa
+     a mostrar o mesmo número (e é ele que o perfil salva). */
+  if(state.xpByDayFromServer){
+    state.streak=streak;
+    var statStreak=document.getElementById('statStreak');
+    if(statStreak)statStreak.textContent=streak+' 🔥';
+  }
+  /* Melhor dia dos últimos 7 (em empate, o mais recente). */
+  var best=null;
+  days.forEach(function(day){if(day.xp>0&&(!best||day.xp>=best.xp))best=day;});
+  if(best){
+    var bestName=WEEKDAY_FULL[best.date.getDay()];
+    document.getElementById('weekBest').textContent=bestName.charAt(0).toUpperCase()+bestName.slice(1);
+    document.getElementById('weekBestSub').innerHTML='<b>'+fmt(best.xp)+' XP</b> · '+WEEKDAY_SHORT[best.date.getDay()]+', '+pad2(best.date.getDate())+'/'+pad2(best.date.getMonth()+1)+(best.isToday?' (hoje)':'');
+  }else{
+    document.getElementById('weekBest').textContent='—';
+    document.getElementById('weekBestSub').textContent='Nenhum XP nos últimos 7 dias ainda. Hoje é um bom dia para começar.';
+  }
+}
 function renderDash(){
   document.getElementById('dashLevel').textContent='Nv. '+state.level;
   document.getElementById('dashRank').textContent='Patente: '+rankFor(state.level);
@@ -5498,9 +5707,13 @@ function renderDash(){
   /* "Sua jornada" lê o mesmo XP/progresso: acompanha login, carga
      da conta e cada aula/projeto concluído, sem conceder XP. */
   if(typeof renderJourney==='function')renderJourney();
+  /* "Sua semana" lê o XP por dia (eventos do servidor ou fallback
+     local da sessão): acompanha login, carga da conta e cada XP. */
+  if(typeof renderWeek==='function')renderWeek();
 }
 function addXp(amount,label){
   state.xp+=amount;state.xpToday+=amount;state.lessons+=1;
+  recordLocalXp(amount); /* fallback local do painel "Sua semana" */
   while(state.level<LEVELS.length && state.xp>=(LEVELS[state.level]||Infinity)){
     state.level++;toast('🎉 Subiu para o nível '+state.level+' — '+rankFor(state.level)+'!');
     if(state.level>=5 && !document.getElementById('badgeApi').classList.contains('earned')){
@@ -6030,6 +6243,7 @@ function courseComplete(slug){var L=lessonsOf(slug);return L.length>0&&doneCount
 function firstIncomplete(slug){var d=state.done[slug]||[];var L=lessonsOf(slug);for(var i=0;i<L.length;i++)if(!d[i])return i;if(!projectDone(slug))return L.length;return L.length-1;}
 function bonusXp(n){
   state.xp+=n;state.xpToday+=n;
+  recordLocalXp(n); /* fallback local do painel "Sua semana" */
   while(state.level<LEVELS.length&&state.xp>=(LEVELS[state.level]||Infinity)){
     state.level++;toast('🎉 Subiu para o nível '+state.level+' — '+rankFor(state.level)+'!');
     if(state.level>=5){var b=document.getElementById('badgeApi');if(b&&!b.classList.contains('earned')){b.classList.add('earned');b.textContent='★ Arquiteto de APIs';state.badges++;}}
@@ -7239,17 +7453,24 @@ function loadServerEvents(){
   if(!sb||!state.userId||!serverXpMode)return Promise.resolve(false);
   var uid=state.userId;
   return Promise.resolve(sb.from('xp_events').select('event_type,course_slug,lesson_index,event_key,points,created_at').eq('user_id',uid)).then(function(res){
+    if(state.userId!==uid)return false; /* a conta mudou no meio da carga */
     if(!res||res.error||!res.data){sbLogError('loadEvents',res||{});return false;}
     var week=isoWeekUTC(new Date());serverMissionCount=0;
-    var xpTodayRecon=0;var nowD=new Date();
+    var xpTodayRecon=0;var nowD=new Date();var todayKey=xpDayKey(nowD);
+    var xpByDayRecon={};
     res.data.forEach(function(ev){
       if(ev.event_key)serverEventKeys[ev.event_key]=true;
-      /* META DE HOJE (v10.1): soma os pontos dos eventos criados HOJE
-         na data LOCAL do aluno — é assim que a meta diária volta do
+      /* META DE HOJE (v10.1) + SUA SEMANA (v16): soma os pontos dos
+         eventos por dia, na data LOCAL do aluno — é assim que a meta
+         diária, o gráfico dos últimos 7 dias e a sequência voltam do
          banco ao sair e entrar de novo, em vez de zerar. */
       if(typeof ev.points==='number'&&ev.created_at){
         var ed=new Date(ev.created_at);
-        if(!isNaN(ed.getTime())&&ed.getFullYear()===nowD.getFullYear()&&ed.getMonth()===nowD.getMonth()&&ed.getDate()===nowD.getDate())xpTodayRecon+=ev.points;
+        if(!isNaN(ed.getTime())){
+          var dayKey=xpDayKey(ed);
+          xpByDayRecon[dayKey]=(xpByDayRecon[dayKey]||0)+ev.points;
+          if(dayKey===todayKey)xpTodayRecon+=ev.points;
+        }
       }
       if(ev.event_type==='lesson'&&ev.course_slug&&typeof ev.lesson_index==='number'){
         if(!state.done[ev.course_slug])state.done[ev.course_slug]=[];
@@ -7273,8 +7494,16 @@ function loadServerEvents(){
     /* Aplica a META DE HOJE reconstruída: vale o MAIOR entre o valor
        vindo do banco e o XP de hoje já acumulado nesta sessão — a
        carga nunca apaga XP ganho antes de ela terminar. O texto da
-       meta é redesenhado na hora (renderDash lê state.xpToday). */
+       meta é redesenhado na hora (renderDash lê state.xpToday).
+       O XP por dia da "Sua semana" funde do mesmo jeito, dia a dia:
+       o maior entre o banco e o já acumulado nesta sessão, para
+       nenhum XP ser contado duas vezes nem sumir na carga. */
     state.xpToday=Math.max(state.xpToday,xpTodayRecon);
+    if(!state.xpByDay)state.xpByDay={};
+    Object.keys(xpByDayRecon).forEach(function(k){
+      state.xpByDay[k]=Math.max(state.xpByDay[k]||0,xpByDayRecon[k]);
+    });
+    state.xpByDayFromServer=true;
     if(typeof renderDash==='function')renderDash();
     /* Redesenha o quiz de inglês com as perguntas já pagas travadas. */
     if(typeof renderQuiz==='function'){
@@ -7475,7 +7704,7 @@ var sbStateUser=null;     /* userId dono do estado local atual: o reset só acon
 function stagesDoneForXp(xp){var th=[500,1500,3000,5000,7500,10000],n=0;th.forEach(function(t){if(xp>=t)n++;});return Math.min(n,STAGES.length-1);}
 function resetRealState(){
   state.xp=0;state.level=1;state.lessons=0;state.streak=0;state.badges=0;state.quizRight=0;
-  state.xpToday=0;state.mission=0;state.missionPaid=false;state.stagesDone=0;
+  state.xpToday=0;state.xpByDay={};state.xpByDayFromServer=false;state.mission=0;state.missionPaid=false;state.stagesDone=0;
   state.progress={};state.done={};state.quizXp={};state.certs={};state.proj={};state.last=null;
   serverXpMode=null;serverComplete={};serverEnglishDone={};serverMissionCount=0;serverEventKeys={};serverEventsHealed=false;
   renderDash();renderStages();renderCourses();updateContinue();
@@ -7798,6 +8027,10 @@ if(sb){
       hideSyncError();
       sbAchCount=0;sbAchLoaded=false;sbAchCol=undefined;
       serverXpMode=null;serverComplete={};serverEnglishDone={};serverMissionCount=0;serverEventKeys={};serverEventsHealed=false;
+      /* Limpa o XP por dia em memória: ao entrar de novo, a "Sua
+         semana" é reconstruída dos eventos do servidor — nunca
+         mostra dados da conta anterior nem volta zerada. */
+      state.xpByDay={};state.xpByDayFromServer=false;
       state.realAccount=false;
       try{sb.auth.signOut();}catch(e){}
       baseLogout();
