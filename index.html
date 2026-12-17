@@ -299,25 +299,25 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--mut
 .pl-lessons button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .pl-lessons button.done{border-color:var(--green);color:var(--green)}
 .pl-lessons button:disabled{opacity:.45;cursor:not-allowed}
-.lesson h4{font-size:21px;margin-bottom:4px}
+.lesson h4{font-size:calc(21px*var(--lfs,1));margin-bottom:4px}
 .lesson .lmeta{font-family:"JetBrains Mono";font-size:12.5px;color:var(--gold-light);margin-bottom:14px}
-.lesson p{color:var(--muted);margin-bottom:12px;font-size:15.5px}
+.lesson p{color:var(--muted);margin-bottom:12px;font-size:calc(15.5px*var(--lfs,1))}
 .lesson p b,.lesson p strong{color:var(--text)}
-.lesson pre{background:#020610;border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;font-family:"JetBrains Mono";font-size:13px;line-height:1.6;color:#C7D6FA;margin:0 0 16px}
+.lesson pre{background:#020610;border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;font-family:"JetBrains Mono";font-size:calc(13px*var(--lfs,1));line-height:1.6;color:#C7D6FA;margin:0 0 16px}
 .exercise{background:var(--panel2);border:1px solid var(--line-soft);border-radius:14px;padding:16px;margin-bottom:16px}
-.exercise h5{margin:0 0 6px;font-family:"Plus Jakarta Sans";font-size:14.5px;color:var(--gold-light)}
-.exercise p{margin:0;font-size:14.5px}
+.exercise h5{margin:0 0 6px;font-family:"Plus Jakarta Sans";font-size:calc(14.5px*var(--lfs,1));color:var(--gold-light)}
+.exercise p{margin:0;font-size:calc(14.5px*var(--lfs,1))}
 .exercise.challenge{background:linear-gradient(160deg,rgba(217,166,46,.09),var(--panel2) 55%);border-color:var(--gold-dim)}
 .exercise.challenge h5{color:var(--gold);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .exercise .lvl-tag{font-family:"JetBrains Mono";font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--gold-light);border:1px solid var(--gold-dim);border-radius:999px;padding:2px 9px;text-transform:uppercase}
 .exercise.revise{background:linear-gradient(160deg,rgba(125,211,252,.09),var(--panel2) 55%);border-color:rgba(125,211,252,.35)}
 .exercise.revise h5{color:var(--sky)}
 .exercise.revise ol{margin:0;padding-left:22px}
-.exercise.revise li{font-size:14.5px;margin-bottom:7px}
+.exercise.revise li{font-size:calc(14.5px*var(--lfs,1));margin-bottom:7px}
 .exercise.revise li:last-child{margin-bottom:0}
 .exercise.hands{background:linear-gradient(160deg,rgba(52,211,153,.09),var(--panel2) 55%);border-color:rgba(52,211,153,.35)}
 .exercise.hands h5{color:var(--green)}
-.exercise .mm-expected{margin-top:12px;background:var(--bg);border:1px dashed rgba(52,211,153,.45);border-radius:10px;padding:10px 12px;font-size:14px}
+.exercise .mm-expected{margin-top:12px;background:var(--bg);border:1px dashed rgba(52,211,153,.45);border-radius:10px;padding:10px 12px;font-size:calc(14px*var(--lfs,1))}
 .exercise .mm-expected b{color:var(--green)}
 .lesson .quiz-q{margin-top:18px}
 .done-banner{background:rgba(52,211,153,.1);border:1px solid var(--green);border-radius:12px;padding:13px 16px;font-weight:700;color:var(--green);margin-bottom:16px}
@@ -468,7 +468,7 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--mut
 .pl-lessons button.proj.on{background:var(--gold);border-color:var(--gold);color:#241A02}
 .pl-lessons button.proj.done{border-color:var(--green);color:var(--green);background:var(--bg)}
 .proj-steps{list-style:none;counter-reset:pstep;margin:0 0 16px;padding:0}
-.proj-steps li{counter-increment:pstep;display:flex;gap:13px;background:var(--panel2);border:1px solid var(--line-soft);border-radius:12px;padding:13px 15px;margin-bottom:9px;font-size:14.5px;color:var(--muted);line-height:1.55}
+.proj-steps li{counter-increment:pstep;display:flex;gap:13px;background:var(--panel2);border:1px solid var(--line-soft);border-radius:12px;padding:13px 15px;margin-bottom:9px;font-size:calc(14.5px*var(--lfs,1));color:var(--muted);line-height:1.55}
 .proj-steps li::before{content:counter(pstep);flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-family:"Plus Jakarta Sans";font-weight:800;font-size:14px;display:grid;place-items:center;margin-top:1px}
 .proj-steps li b{color:var(--text)}
 .proj-steps li code{font-family:"JetBrains Mono";font-size:12.5px;color:var(--gold-light)}
@@ -506,10 +506,29 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--mut
 .bm-remove:hover{color:var(--red);border-color:var(--red)}
 .bookmark-empty{color:var(--muted);font-size:13.5px;margin-top:6px}
 .bookmark-empty b{color:var(--gold-light)}
-.lesson-tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.lesson-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
 .bookmark-btn{background:transparent;color:var(--gold-light);border:1px solid var(--gold-dim)}
 .bookmark-btn:hover{background:rgba(217,166,46,.1)}
 .bookmark-btn.on{background:rgba(217,166,46,.16);border-color:var(--gold);color:var(--gold-light)}
+/* TAMANHO DA FONTE DA AULA (A− / A / A+): --lfs multiplica só o texto
+   do conteúdo da aula (corpo, código, exercícios e quiz). Painéis,
+   botões de navegação e o restante da página não mudam. */
+.lesson{--lfs:1}
+.lesson[data-fs="pequena"]{--lfs:.9}
+.lesson[data-fs="grande"]{--lfs:1.16}
+.lesson .quiz-q h4{font-size:calc(21px*var(--lfs,1))}
+.lesson .quiz-question{color:var(--muted);font-size:calc(14.5px*var(--lfs,1));margin:6px 0 12px}
+.lesson .quiz-opts button{font-size:calc(15px*var(--lfs,1))}
+.lesson .quiz-fb,.lesson .quiz-why{font-size:calc(15.5px*var(--lfs,1))}
+.font-size-ctl{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
+.font-size-label{font-family:"JetBrains Mono";font-size:12px;color:var(--muted2);margin-right:2px}
+.font-btn{min-width:42px;min-height:40px;padding:6px 10px;background:transparent;border:1px solid var(--gold-dim);border-radius:10px;color:var(--gold-light);font-family:"Plus Jakarta Sans";font-weight:800;cursor:pointer;line-height:1}
+.font-btn:hover{background:rgba(217,166,46,.1)}
+.font-btn.on{background:rgba(217,166,46,.16);border-color:var(--gold);color:var(--gold-light)}
+.font-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.font-btn.fs-pequena{font-size:12.5px}
+.font-btn.fs-normal{font-size:14.5px}
+.font-btn.fs-grande{font-size:17px}
 @media(max-width:560px){
   .search-wrap{min-width:0;flex-basis:100%}
   .search-row select{flex:1}
@@ -6328,16 +6347,17 @@ function renderLesson(){
   var inReview=!!(current&&current.review);
   var box=document.getElementById('plBody');
   var marked=isBookmarked(slug,idx);
-  var html='<div class="lesson"><h4>Aula '+(idx+1)+' · '+l.t+'</h4>'
+  var fontSize=loadLessonFontSize();
+  var html='<div class="lesson" data-fs="'+fontSize+'"><h4>Aula '+(idx+1)+' · '+l.t+'</h4>'
     +'<p class="lmeta">⏱ '+l.m+' min de leitura e prática · '+(inReview?'🔁 modo revisão — praticar não paga XP de novo':'+40 XP ao concluir')+'</p>'
-    +'<div class="lesson-tools"><button type="button" class="btn btn-sm bookmark-btn'+(marked?' on':'')+'" id="btnBookmark" aria-pressed="'+marked+'">'+(marked?'🔖 Na lista de revisão':'🔖 Marcar para revisar')+'</button></div>'
+    +'<div class="lesson-tools"><button type="button" class="btn btn-sm bookmark-btn'+(marked?' on':'')+'" id="btnBookmark" aria-pressed="'+marked+'">'+(marked?'🔖 Na lista de revisão':'🔖 Marcar para revisar')+'</button>'+fontSizeControlHtml(fontSize)+'</div>'
     +(inReview?(isDone?'<div class="review-banner">🔁 <b>Modo revisão</b> — releia a aula com calma e refaça o quiz para fixar. Nada aqui apaga seu progresso: a aula continua marcada como concluída e o XP dela não é pago outra vez.</div>':'<div class="review-banner">👀 <b>Leitura adiantada</b> — esta aula ainda está bloqueada na sequência do curso. Você pode ler e praticar o quiz agora; para concluir e ganhar o XP dela, termine as aulas anteriores.</div>'):'')
     +(isDone?'<div class="done-banner">✓ Aula concluída — você já ganhou o XP dela. Revisar também fixa o conteúdo!</div>':'')
     +l.b
     +'<pre>'+l.code.replace(/</g,'&lt;')+'</pre>'
     +'<div class="exercise"><h5>Exercício prático — mão no código</h5><p>'+l.ex+'</p></div>'
     +(l.dx?'<div class="exercise challenge"><h5>Desafio — suba o nível <span class="lvl-tag">'+challengeLevel(idx)+'</span></h5><p>'+l.dx+'</p></div>':'')
-    +'<div class="quiz-q"><h4>Quiz rápido · '+(inReview?'🔁 revisão — pratique à vontade, sem XP':(quizPaid?'✓ respondido':'+15 XP'))+'</h4><p style="color:var(--muted);font-size:14.5px;margin:6px 0 12px">'+l.q[0]+'</p><div class="quiz-opts"></div><p class="quiz-fb"></p><p class="quiz-why"></p></div>'
+    +'<div class="quiz-q"><h4>Quiz rápido · '+(inReview?'🔁 revisão — pratique à vontade, sem XP':(quizPaid?'✓ respondido':'+15 XP'))+'</h4><p class="quiz-question">'+l.q[0]+'</p><div class="quiz-opts"></div><p class="quiz-fb"></p><p class="quiz-why"></p></div>'
     +(l.rv?'<div class="exercise revise"><h5>⏱ Revise em 1 minuto — os 3 pontos-chave da aula</h5><ol>'+l.rv.map(function(p){return '<li>'+p+'</li>';}).join('')+'</ol></div>':'')
     +(l.mm?'<div class="exercise hands"><h5>🛠 Mão na massa — mini-exercício prático</h5><p>'+l.mm[0]+'</p><div class="mm-expected"><b>Resultado esperado:</b> '+l.mm[1]+'</div></div>':'')
     +'<div class="lesson-nav">'
@@ -6425,6 +6445,7 @@ function renderLesson(){
     fb.classList.add('show');
     if(l.q[3]){why.innerHTML='<b>Por quê:</b> '+l.q[3];why.classList.add('show');}
   }
+  wireFontSizeControl(box);
   var bb=document.getElementById('btnBookmark');
   if(bb)bb.onclick=function(){
     var now=toggleBookmark(slug,idx);
@@ -6483,9 +6504,11 @@ function renderProject(){
   var isDone=projectDone(slug);
   var inReview=!!(current&&current.review);
   var box=document.getElementById('plBody');
-  if(!p){box.innerHTML='<div class="lesson"><h4>🏁 Projeto prático final</h4><p>O projeto deste curso está em preparação.</p></div>';return;}
-  var html='<div class="lesson"><h4>🏁 Projeto prático final · '+p.t+'</h4>'
+  var fontSize=loadLessonFontSize();
+  if(!p){box.innerHTML='<div class="lesson" data-fs="'+fontSize+'"><h4>🏁 Projeto prático final</h4><p>O projeto deste curso está em preparação.</p></div>';return;}
+  var html='<div class="lesson" data-fs="'+fontSize+'"><h4>🏁 Projeto prático final · '+p.t+'</h4>'
     +'<p class="lmeta">Etapa final do curso · depois da aula '+L.length+' de '+L.length+' · '+(isDone?'✓ +100 XP já creditados neste curso':'+100 XP ao concluir (uma única vez por curso)')+'</p>'
+    +'<div class="lesson-tools">'+fontSizeControlHtml(fontSize)+'</div>'
     +(inReview?'<div class="review-banner">🔁 <b>Modo revisão</b> — releia o objetivo e o passo a passo com calma e, se quiser, refaça o projeto no seu ritmo. Nada aqui apaga seu progresso: o projeto continua concluído e os +100 XP dele não são pagos outra vez.</div>':'')
     +(isDone?'<div class="done-banner">✓ Projeto prático concluído — os +100 XP já estão na sua conta. Refaça quando quiser para praticar: rever não paga XP de novo, mas o aprendizado fica.</div>':'')
     +'<div class="exercise"><h5>🎯 Objetivo — o que você vai construir</h5><p>'+p.goal+'</p></div>'
@@ -6499,6 +6522,7 @@ function renderProject(){
     +(isDone?'':'<button class="btn btn-gold" id="btnCompleteProject">Concluir projeto (+100 XP)</button>')
     +'</div></div>';
   box.innerHTML=html;
+  wireFontSizeControl(box);
   var bp=document.getElementById('btnProjPrev');
   if(bp)bp.onclick=function(){current.idx=L.length-1;renderPlayer();};
   var bcp=document.getElementById('btnCompleteProject');
@@ -6896,6 +6920,54 @@ function toggleBookmark(slug,idx){
 function removeBookmark(slug,idx){
   saveBookmarks(loadBookmarks().filter(function(b){return !(b.s===slug&&b.i===idx);}));
   renderBookmarkPanel();
+}
+/* ============ TAMANHO DA FONTE DA AULA (A− / A / A+) ============
+   Leitura confortável no player: três tamanhos discretos que mexem
+   só no texto do conteúdo da aula (corpo, código, exercícios e
+   quiz), via data-fs na .lesson. A preferência fica salva no
+   navegador (localStorage) separada por conta, no mesmo padrão do
+   "Para revisar" — visitante usa uma chave própria. Se o
+   armazenamento estiver indisponível ou o valor salvo não for um
+   dos três tamanhos, volta em silêncio ao padrão ("normal").
+   Não cria dado de progresso nem mexe em XP ou no banco. */
+function lessonFontKey(){
+  var who=state.userId||state.user||'visitante';
+  return 'goodlearn:fonte-aula:'+who;
+}
+function loadLessonFontSize(){
+  try{
+    var v=localStorage.getItem(lessonFontKey());
+    return (v==='pequena'||v==='normal'||v==='grande')?v:'normal';
+  }catch(e){return 'normal';}
+}
+function saveLessonFontSize(v){
+  try{localStorage.setItem(lessonFontKey(),v);}catch(e){}
+}
+function fontSizeControlHtml(current){
+  var opts=[['pequena','A−','Fonte menor'],['normal','A','Fonte normal'],['grande','A+','Fonte maior']];
+  var html='<span class="font-size-ctl" role="group" aria-label="Tamanho da fonte da aula"><span class="font-size-label" aria-hidden="true">Fonte</span>';
+  opts.forEach(function(o){
+    var on=o[0]===current;
+    html+='<button type="button" class="font-btn fs-'+o[0]+(on?' on':'')+'" data-fs="'+o[0]+'" aria-pressed="'+on+'" aria-label="'+o[2]+'" title="'+o[2]+'">'+o[1]+'</button>';
+  });
+  return html+'</span>';
+}
+function wireFontSizeControl(box){
+  var lesson=box.querySelector('.lesson');
+  if(!lesson)return;
+  var btns=box.querySelectorAll('.font-btn');
+  Array.prototype.forEach.call(btns,function(btn){
+    btn.onclick=function(){
+      var v=btn.getAttribute('data-fs');
+      lesson.setAttribute('data-fs',v);
+      saveLessonFontSize(v);
+      Array.prototype.forEach.call(btns,function(b){
+        var on=b===btn;
+        b.classList.toggle('on',on);
+        b.setAttribute('aria-pressed',String(on));
+      });
+    };
+  });
 }
 /* Aula acessível na sequência normal do curso (já concluída, é a
    primeira, ou a anterior foi concluída). Aula ainda bloqueada abre
