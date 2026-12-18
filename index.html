@@ -510,6 +510,14 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--mut
 .bookmark-btn{background:transparent;color:var(--gold-light);border:1px solid var(--gold-dim)}
 .bookmark-btn:hover{background:rgba(217,166,46,.1)}
 .bookmark-btn.on{background:rgba(217,166,46,.16);border-color:var(--gold);color:var(--gold-light)}
+/* AULAS SALVAS (★): mesmo visual dos controles do player e do
+   painel "Para revisar" — a seção só aparece com aula salva. */
+.save-btn{background:transparent;color:var(--gold-light);border:1px solid var(--gold-dim)}
+.save-btn:hover{background:rgba(217,166,46,.1)}
+.save-btn.on{background:rgba(217,166,46,.16);border-color:var(--gold);color:var(--gold-light)}
+.save-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.saved-star{color:var(--gold);font-size:12px}
+.pl-lessons button.on .saved-star{color:#FFE9A8}
 /* TAMANHO DA FONTE DA AULA (A− / A / A+): --lfs multiplica só o texto
    do conteúdo da aula (corpo, código, exercícios e quiz). Painéis,
    botões de navegação e o restante da página não mudam. */
@@ -877,6 +885,10 @@ body.unlocked #jornada{padding-top:40px}
             <h5>🔖 Para revisar <span class="bookmark-count" id="bookmarkCount">0 aulas</span></h5>
             <div id="bookmarkList"></div>
             <p class="bookmark-empty" id="bookmarkEmpty">Nada marcado ainda. Abra uma aula e toque em <b>“Marcar para revisar”</b> — ela fica guardada aqui para você voltar depois, sem caçar no catálogo.</p>
+          </div>
+          <div class="bookmark-box" id="savedBox" style="display:none">
+            <h5>★ Aulas salvas <span class="bookmark-count" id="savedCount">0 aulas</span></h5>
+            <div id="savedList"></div>
           </div>
           <div class="goal">
             <div class="goal-top"><h5>Meta de hoje</h5><span id="goalText">0 / 150 XP</span></div>
@@ -5720,6 +5732,8 @@ function renderDash(){
   /* O painel "Para revisar" acompanha o login: ao entrar, a lista
      exibida passa a ser a da conta (a marcação é salva por usuário). */
   if(typeof renderBookmarkPanel==='function')renderBookmarkPanel();
+  /* Idem para "Aulas salvas": a lista exibida é a da conta atual. */
+  if(typeof renderSavedPanel==='function')renderSavedPanel();
   /* O painel "Hoje na GoodLearn" lê o mesmo progresso: acompanha
      login, carga da conta e cada aula/projeto concluído. */
   if(typeof renderToday==='function')renderToday();
@@ -6307,13 +6321,18 @@ function renderPlayer(){
   document.getElementById('plProgFill').style.width=Math.round(stepsDone/(L.length+1)*100)+'%';
   document.getElementById('plProgText').textContent=done+' de '+L.length+' aulas concluídas · projeto prático '+(pDone?'✓ concluído':'pendente (+100 XP)')+' · '+stepsDone+' de '+(L.length+1)+' etapas · +'+c.xp+' XP ao concluir o curso';
   var chips=document.getElementById('plLessons');chips.innerHTML='';
+  /* Aulas salvas (★) ganham a marca discreta na lista do curso. */
+  var savedSet={};
+  loadSavedLessons().forEach(function(b){if(b.s===current.slug)savedSet[b.i]=true;});
   L.forEach(function(l,i){
     var locked=i>0&&!(state.done[current.slug]||[])[i-1];
     var b=document.createElement('button');
-    b.textContent=(state.done[current.slug][i]?'✓ ':'')+'Aula '+(i+1);
+    b.innerHTML=(state.done[current.slug][i]?'✓ ':'')+'Aula '+(i+1)+(savedSet[i]?' <span class="saved-star" aria-hidden="true">★</span>':'');
+    b.setAttribute('aria-label','Aula '+(i+1)+(state.done[current.slug][i]?', concluída':'')+(savedSet[i]?', salva':''));
     if(i===current.idx)b.className='on';else if(state.done[current.slug][i])b.className='done';
     b.disabled=locked;
-    if(locked)b.title='Conclua a aula anterior para desbloquear';
+    if(locked)b.title='Conclua a aula anterior para desbloquear'+(savedSet[i]?' · Aula salva':'');
+    else if(savedSet[i])b.title='Aula salva';
     b.onclick=function(){current.idx=i;if(!current.review)state.last={slug:current.slug,idx:i};renderPlayer();};
     chips.appendChild(b);
   });
@@ -6347,10 +6366,11 @@ function renderLesson(){
   var inReview=!!(current&&current.review);
   var box=document.getElementById('plBody');
   var marked=isBookmarked(slug,idx);
+  var saved=isSavedLesson(slug,idx);
   var fontSize=loadLessonFontSize();
   var html='<div class="lesson" data-fs="'+fontSize+'"><h4>Aula '+(idx+1)+' · '+l.t+'</h4>'
     +'<p class="lmeta">⏱ '+l.m+' min de leitura e prática · '+(inReview?'🔁 modo revisão — praticar não paga XP de novo':'+40 XP ao concluir')+'</p>'
-    +'<div class="lesson-tools"><button type="button" class="btn btn-sm bookmark-btn'+(marked?' on':'')+'" id="btnBookmark" aria-pressed="'+marked+'">'+(marked?'🔖 Na lista de revisão':'🔖 Marcar para revisar')+'</button>'+fontSizeControlHtml(fontSize)+'</div>'
+    +'<div class="lesson-tools"><button type="button" class="btn btn-sm bookmark-btn'+(marked?' on':'')+'" id="btnBookmark" aria-pressed="'+marked+'">'+(marked?'🔖 Na lista de revisão':'🔖 Marcar para revisar')+'</button><button type="button" class="btn btn-sm save-btn'+(saved?' on':'')+'" id="btnSaveLesson" aria-pressed="'+saved+'" title="'+(saved?'Remover esta aula das aulas salvas':'Salvar esta aula para revisar depois')+'">'+(saved?'★ Salva':'☆ Salvar')+'</button>'+fontSizeControlHtml(fontSize)+'</div>'
     +(inReview?(isDone?'<div class="review-banner">🔁 <b>Modo revisão</b> — releia a aula com calma e refaça o quiz para fixar. Nada aqui apaga seu progresso: a aula continua marcada como concluída e o XP dela não é pago outra vez.</div>':'<div class="review-banner">👀 <b>Leitura adiantada</b> — esta aula ainda está bloqueada na sequência do curso. Você pode ler e praticar o quiz agora; para concluir e ganhar o XP dela, termine as aulas anteriores.</div>'):'')
     +(isDone?'<div class="done-banner">✓ Aula concluída — você já ganhou o XP dela. Revisar também fixa o conteúdo!</div>':'')
     +l.b
@@ -6453,6 +6473,25 @@ function renderLesson(){
     bb.setAttribute('aria-pressed',String(now));
     bb.textContent=now?'🔖 Na lista de revisão':'🔖 Marcar para revisar';
     toast(now?'🔖 Aula guardada em “Para revisar”, no seu painel.':'Aula removida da lista de revisão.');
+  };
+  var bs=document.getElementById('btnSaveLesson');
+  if(bs)bs.onclick=function(){
+    var now=toggleSavedLesson(slug,idx);
+    bs.classList.toggle('on',now);
+    bs.setAttribute('aria-pressed',String(now));
+    bs.textContent=now?'★ Salva':'☆ Salvar';
+    bs.title=now?'Remover esta aula das aulas salvas':'Salvar esta aula para revisar depois';
+    /* A marca ★ na lista de aulas do curso acompanha na hora,
+       sem redesenhar a aula (o quiz em andamento não se perde). */
+    var chip=document.querySelectorAll('#plLessons button')[idx];
+    if(chip){
+      var star=chip.querySelector('.saved-star');
+      if(now&&!star){star=document.createElement('span');star.className='saved-star';star.setAttribute('aria-hidden','true');star.textContent=' ★';chip.appendChild(star);}
+      if(!now&&star)star.remove();
+      chip.setAttribute('aria-label','Aula '+(idx+1)+((state.done[slug]||[])[idx]?', concluída':'')+(now?', salva':''));
+      if(!chip.disabled)chip.title=now?'Aula salva':'';
+    }
+    toast(now?'★ Aula salva! Ela fica em “Aulas salvas”, no seu painel.':'Aula removida das aulas salvas.');
   };
   var bc=document.getElementById('btnComplete');
   if(bc)bc.onclick=completeLesson;
@@ -6920,6 +6959,79 @@ function toggleBookmark(slug,idx){
 function removeBookmark(slug,idx){
   saveBookmarks(loadBookmarks().filter(function(b){return !(b.s===slug&&b.i===idx);}));
   renderBookmarkPanel();
+}
+/* ============ AULAS SALVAS (★) ============
+   O aluno salva aulas para revisar depois pelo botão ☆/★ no
+   player. A lista fica no navegador (localStorage), separada por
+   conta com a MESMA chave de conta do tamanho de fonte e do
+   "Para revisar" (id do Supabase ou e-mail; visitante usa chave
+   própria) — sair e entrar de novo na mesma conta, neste
+   navegador, mantém as salvas. Guardamos só curso + aula.
+   Salvar/remover NÃO dá nem tira XP e não mexe em progresso,
+   quiz, certificado, login nem no Supabase. */
+function savedLessonsKey(){
+  var who=state.userId||state.user||'visitante';
+  return 'goodlearn:aulas-salvas:'+who;
+}
+function loadSavedLessons(){
+  try{
+    var raw=localStorage.getItem(savedLessonsKey());
+    var list=raw?JSON.parse(raw):[];
+    if(!Array.isArray(list))return [];
+    /* Só mantém salvas que ainda apontam para uma aula real,
+       sem repetir a mesma aula duas vezes. */
+    var seen={};
+    return list.filter(function(b){
+      if(!b||typeof b.i!=='number'||!courseBySlug(b.s)||b.i<0||b.i>=lessonsOf(b.s).length)return false;
+      var k=b.s+':'+b.i;
+      if(seen[k])return false;
+      seen[k]=true;return true;
+    });
+  }catch(e){return [];}
+}
+function saveSavedLessons(list){
+  try{localStorage.setItem(savedLessonsKey(),JSON.stringify(list));}catch(e){}
+}
+function isSavedLesson(slug,idx){
+  return loadSavedLessons().some(function(b){return b.s===slug&&b.i===idx;});
+}
+function toggleSavedLesson(slug,idx){
+  var list=loadSavedLessons();
+  var pos=-1;
+  list.forEach(function(b,k){if(b.s===slug&&b.i===idx)pos=k;});
+  if(pos>=0){list.splice(pos,1);saveSavedLessons(list);renderSavedPanel();return false;}
+  list.unshift({s:slug,i:idx}); /* mais recente primeiro */
+  saveSavedLessons(list);renderSavedPanel();return true;
+}
+function removeSavedLesson(slug,idx){
+  saveSavedLessons(loadSavedLessons().filter(function(b){return !(b.s===slug&&b.i===idx);}));
+  renderSavedPanel();
+}
+function renderSavedPanel(){
+  var box=document.getElementById('savedBox');
+  var listEl=document.getElementById('savedList');
+  if(!box||!listEl)return;
+  var countEl=document.getElementById('savedCount');
+  var list=loadSavedLessons();
+  /* A seção só aparece quando há pelo menos uma aula salva. */
+  box.style.display=list.length?'block':'none';
+  listEl.innerHTML='';
+  if(countEl)countEl.textContent=list.length+(list.length===1?' aula':' aulas');
+  list.forEach(function(b){
+    var c=courseBySlug(b.s);var l=lessonsOf(b.s)[b.i];
+    if(!c||!l)return;
+    var done=!!(state.done[b.s]||[])[b.i];
+    var row=document.createElement('div');row.className='bookmark-item';
+    var open=document.createElement('button');open.type='button';open.className='bm-open';
+    open.innerHTML='★ Aula '+(b.i+1)+' · '+escHtml(l.t)+'<span>'+escHtml(c.title)+(done?' · ✓ concluída':'')+'</span>';
+    open.onclick=(function(s,ix){return function(){openLessonSmart(s,ix);};})(b.s,b.i);
+    var rm=document.createElement('button');rm.type='button';rm.className='bm-remove';
+    rm.textContent='✕';rm.title='Remover das aulas salvas';
+    rm.setAttribute('aria-label','Remover “'+l.t+'” das aulas salvas');
+    rm.onclick=(function(s,ix){return function(){removeSavedLesson(s,ix);toast('Aula removida das aulas salvas.');};})(b.s,b.i);
+    row.appendChild(open);row.appendChild(rm);
+    listEl.appendChild(row);
+  });
 }
 /* ============ TAMANHO DA FONTE DA AULA (A− / A / A+) ============
    Leitura confortável no player: três tamanhos discretos que mexem
@@ -8125,7 +8237,7 @@ if(sb){
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&state.userId&&state.realAccount)syncAllProgressToSupabase();});
   window.addEventListener('pagehide',function(){if(state.userId&&state.realAccount)syncAllProgressToSupabase();});
 }
-renderCourses();updateContinue();renderReview();renderBookmarkPanel();
+renderCourses();updateContinue();renderReview();renderBookmarkPanel();renderSavedPanel();
 </script>
 </body>
 </html>
