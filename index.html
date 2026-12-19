@@ -518,6 +518,21 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--mut
 .save-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .saved-star{color:var(--gold);font-size:12px}
 .pl-lessons button.on .saved-star{color:#FFE9A8}
+/* MINHAS ANOTAÇÕES (📝): bloco discreto no fim da aula, no mesmo
+   visual dos blocos de exercício; salva sozinho enquanto digita.
+   No painel, reaproveita o visual de "Para revisar"/"Aulas salvas",
+   com um trecho da anotação embaixo do título da aula. */
+.lesson-note{background:var(--panel2);border:1px solid var(--line-soft);border-radius:14px;padding:16px;margin-bottom:16px}
+.lesson-note h5{margin:0;font-family:"Plus Jakarta Sans";font-size:calc(14.5px*var(--lfs,1));color:var(--gold-light);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.note-saved{font-family:"JetBrains Mono";font-size:11.5px;font-weight:700;color:var(--green);opacity:0;transition:opacity .25s}
+.note-saved.show{opacity:1}
+.lesson-note textarea{display:block;width:100%;box-sizing:border-box;margin-top:10px;min-height:76px;resize:vertical;background:var(--bg);border:1px solid var(--line-soft);border-radius:11px;padding:11px 12px;color:var(--text);font-family:inherit;font-size:calc(14.5px*var(--lfs,1));line-height:1.55}
+.lesson-note textarea::placeholder{color:var(--muted2)}
+.lesson-note textarea:focus{outline:none;border-color:var(--gold-dim)}
+.lesson-note .note-hint{margin:8px 0 0;font-size:12.5px;color:var(--muted2)}
+.bm-open .note-excerpt{display:block;font-weight:500;color:var(--muted);font-size:12.5px;line-height:1.45;margin-top:5px;overflow-wrap:anywhere}
+.bm-remove.confirm{flex-basis:auto;padding:0 12px;color:var(--red);border-color:var(--red);font-size:12.5px}
+.note-mark{font-size:11px}
 /* TAMANHO DA FONTE DA AULA (A− / A / A+): --lfs multiplica só o texto
    do conteúdo da aula (corpo, código, exercícios e quiz). Painéis,
    botões de navegação e o restante da página não mudam. */
@@ -889,6 +904,10 @@ body.unlocked #jornada{padding-top:40px}
           <div class="bookmark-box" id="savedBox" style="display:none">
             <h5>★ Aulas salvas <span class="bookmark-count" id="savedCount">0 aulas</span></h5>
             <div id="savedList"></div>
+          </div>
+          <div class="bookmark-box" id="notesBox" style="display:none">
+            <h5>📝 Minhas anotações <span class="bookmark-count" id="notesCount">0 anotações</span></h5>
+            <div id="notesList"></div>
           </div>
           <div class="goal">
             <div class="goal-top"><h5>Meta de hoje</h5><span id="goalText">0 / 150 XP</span></div>
@@ -5734,6 +5753,8 @@ function renderDash(){
   if(typeof renderBookmarkPanel==='function')renderBookmarkPanel();
   /* Idem para "Aulas salvas": a lista exibida é a da conta atual. */
   if(typeof renderSavedPanel==='function')renderSavedPanel();
+  /* Idem para "Minhas anotações": só as da conta atual aparecem. */
+  if(typeof renderNotesPanel==='function')renderNotesPanel();
   /* O painel "Hoje na GoodLearn" lê o mesmo progresso: acompanha
      login, carga da conta e cada aula/projeto concluído. */
   if(typeof renderToday==='function')renderToday();
@@ -6321,18 +6342,21 @@ function renderPlayer(){
   document.getElementById('plProgFill').style.width=Math.round(stepsDone/(L.length+1)*100)+'%';
   document.getElementById('plProgText').textContent=done+' de '+L.length+' aulas concluídas · projeto prático '+(pDone?'✓ concluído':'pendente (+100 XP)')+' · '+stepsDone+' de '+(L.length+1)+' etapas · +'+c.xp+' XP ao concluir o curso';
   var chips=document.getElementById('plLessons');chips.innerHTML='';
-  /* Aulas salvas (★) ganham a marca discreta na lista do curso. */
+  /* Aulas salvas (★) e aulas com anotação (📝) ganham marcas
+     discretas na lista do curso. */
   var savedSet={};
   loadSavedLessons().forEach(function(b){if(b.s===current.slug)savedSet[b.i]=true;});
+  var noteSet={};
+  loadNotes().forEach(function(n){if(n.s===current.slug)noteSet[n.i]=true;});
   L.forEach(function(l,i){
     var locked=i>0&&!(state.done[current.slug]||[])[i-1];
     var b=document.createElement('button');
-    b.innerHTML=(state.done[current.slug][i]?'✓ ':'')+'Aula '+(i+1)+(savedSet[i]?' <span class="saved-star" aria-hidden="true">★</span>':'');
-    b.setAttribute('aria-label','Aula '+(i+1)+(state.done[current.slug][i]?', concluída':'')+(savedSet[i]?', salva':''));
+    b.innerHTML=(state.done[current.slug][i]?'✓ ':'')+'Aula '+(i+1)+(savedSet[i]?' <span class="saved-star" aria-hidden="true">★</span>':'')+(noteSet[i]?' <span class="note-mark" aria-hidden="true">📝</span>':'');
+    b.setAttribute('aria-label','Aula '+(i+1)+(state.done[current.slug][i]?', concluída':'')+(savedSet[i]?', salva':'')+(noteSet[i]?', com anotação':''));
     if(i===current.idx)b.className='on';else if(state.done[current.slug][i])b.className='done';
     b.disabled=locked;
-    if(locked)b.title='Conclua a aula anterior para desbloquear'+(savedSet[i]?' · Aula salva':'');
-    else if(savedSet[i])b.title='Aula salva';
+    if(locked)b.title='Conclua a aula anterior para desbloquear'+(savedSet[i]?' · Aula salva':'')+(noteSet[i]?' · Com anotação':'');
+    else if(savedSet[i]||noteSet[i])b.title=[savedSet[i]?'Aula salva':'',noteSet[i]?'Com anotação':''].filter(Boolean).join(' · ');
     b.onclick=function(){current.idx=i;if(!current.review)state.last={slug:current.slug,idx:i};renderPlayer();};
     chips.appendChild(b);
   });
@@ -6380,6 +6404,7 @@ function renderLesson(){
     +'<div class="quiz-q"><h4>Quiz rápido · '+(inReview?'🔁 revisão — pratique à vontade, sem XP':(quizPaid?'✓ respondido':'+15 XP'))+'</h4><p class="quiz-question">'+l.q[0]+'</p><div class="quiz-opts"></div><p class="quiz-fb"></p><p class="quiz-why"></p></div>'
     +(l.rv?'<div class="exercise revise"><h5>⏱ Revise em 1 minuto — os 3 pontos-chave da aula</h5><ol>'+l.rv.map(function(p){return '<li>'+p+'</li>';}).join('')+'</ol></div>':'')
     +(l.mm?'<div class="exercise hands"><h5>🛠 Mão na massa — mini-exercício prático</h5><p>'+l.mm[0]+'</p><div class="mm-expected"><b>Resultado esperado:</b> '+l.mm[1]+'</div></div>':'')
+    +'<div class="lesson-note"><h5>📝 Minha anotação <span class="note-saved" id="noteSaved" role="status" aria-live="polite"></span></h5><textarea id="lessonNote" rows="3" maxlength="4000" placeholder="Anote aqui o que você quer lembrar desta aula…" aria-label="Minha anotação sobre esta aula"></textarea><p class="note-hint">Salva sozinho enquanto você digita e fica guardada em “Minhas anotações”, no seu painel. Apagar tudo remove a anotação.</p></div>'
     +'<div class="lesson-nav">'
     +(idx>0?'<button class="btn btn-ghost" id="btnPrev">← Aula anterior</button>':'<span></span>')
     +'<span class="spacer"></span>'
@@ -6488,11 +6513,37 @@ function renderLesson(){
       var star=chip.querySelector('.saved-star');
       if(now&&!star){star=document.createElement('span');star.className='saved-star';star.setAttribute('aria-hidden','true');star.textContent=' ★';chip.appendChild(star);}
       if(!now&&star)star.remove();
-      chip.setAttribute('aria-label','Aula '+(idx+1)+((state.done[slug]||[])[idx]?', concluída':'')+(now?', salva':''));
-      if(!chip.disabled)chip.title=now?'Aula salva':'';
+      var hasNote=!!getNote(slug,idx);
+      chip.setAttribute('aria-label','Aula '+(idx+1)+((state.done[slug]||[])[idx]?', concluída':'')+(now?', salva':'')+(hasNote?', com anotação':''));
+      if(!chip.disabled)chip.title=[now?'Aula salva':'',hasNote?'Com anotação':''].filter(Boolean).join(' · ');
     }
     toast(now?'★ Aula salva! Ela fica em “Aulas salvas”, no seu painel.':'Aula removida das aulas salvas.');
   };
+  /* Minha anotação: restaura o texto salvo desta aula e salva
+     sozinho a cada digitação (sem botão); apagar tudo remove a
+     anotação. A marca 📝 na lista do curso e a seção do painel
+     acompanham na hora, sem redesenhar a aula. */
+  var noteTa=document.getElementById('lessonNote');
+  if(noteTa){
+    noteTa.value=getNote(slug,idx);
+    var noteSavedEl=document.getElementById('noteSaved');
+    var noteSavedTimer=null;
+    noteTa.addEventListener('input',function(){
+      var has=setNote(slug,idx,noteTa.value);
+      if(noteSavedEl){
+        noteSavedEl.textContent=has?'Salvo ✓':'Anotação removida';
+        noteSavedEl.classList.add('show');
+        clearTimeout(noteSavedTimer);
+        noteSavedTimer=setTimeout(function(){noteSavedEl.classList.remove('show');},1800);
+      }
+      var chip=document.querySelectorAll('#plLessons button')[idx];
+      if(chip){
+        var mark=chip.querySelector('.note-mark');
+        if(has&&!mark){mark=document.createElement('span');mark.className='note-mark';mark.setAttribute('aria-hidden','true');mark.textContent=' 📝';chip.appendChild(mark);}
+        if(!has&&mark)mark.remove();
+      }
+    });
+  }
   var bc=document.getElementById('btnComplete');
   if(bc)bc.onclick=completeLesson;
   var bpj=document.getElementById('btnProject');
@@ -7029,6 +7080,99 @@ function renderSavedPanel(){
     rm.textContent='✕';rm.title='Remover das aulas salvas';
     rm.setAttribute('aria-label','Remover “'+l.t+'” das aulas salvas');
     rm.onclick=(function(s,ix){return function(){removeSavedLesson(s,ix);toast('Aula removida das aulas salvas.');};})(b.s,b.i);
+    row.appendChild(open);row.appendChild(rm);
+    listEl.appendChild(row);
+  });
+}
+/* ============ MINHAS ANOTAÇÕES (📝) ============
+   O aluno anota o que quer lembrar de cada aula, direto no player:
+   o texto salva sozinho enquanto digita e volta preenchido ao
+   reabrir a aula. As anotações ficam no navegador (localStorage),
+   separadas por conta com a MESMA chave de conta das aulas salvas
+   e do tamanho de fonte (id do Supabase ou e-mail; visitante usa
+   chave própria) — contas diferentes no mesmo navegador não se
+   misturam. Guardamos curso + aula + texto; anotação vazia é
+   removida. Anotar NÃO dá nem tira XP e não mexe em progresso,
+   quiz, certificado, login nem no Supabase. */
+function lessonNotesKey(){
+  var who=state.userId||state.user||'visitante';
+  return 'goodlearn:anotacoes:'+who;
+}
+function loadNotes(){
+  try{
+    var raw=localStorage.getItem(lessonNotesKey());
+    var list=raw?JSON.parse(raw):[];
+    if(!Array.isArray(list))return [];
+    /* Só mantém anotações com texto que ainda apontam para uma
+       aula real, sem repetir a mesma aula duas vezes. */
+    var seen={};
+    return list.filter(function(n){
+      if(!n||typeof n.i!=='number'||typeof n.text!=='string'||!n.text.trim()||!courseBySlug(n.s)||n.i<0||n.i>=lessonsOf(n.s).length)return false;
+      var k=n.s+':'+n.i;
+      if(seen[k])return false;
+      seen[k]=true;return true;
+    });
+  }catch(e){return [];}
+}
+function saveNotes(list){
+  try{localStorage.setItem(lessonNotesKey(),JSON.stringify(list));}catch(e){}
+}
+function getNote(slug,idx){
+  var found='';
+  loadNotes().forEach(function(n){if(n.s===slug&&n.i===idx)found=n.text;});
+  return found;
+}
+/* Grava a anotação da aula (mais recente primeiro, como as aulas
+   salvas) e devolve se ficou alguma anotação: texto vazio (ou só
+   espaços) remove a anotação da aula. */
+function setNote(slug,idx,text){
+  var list=loadNotes().filter(function(n){return !(n.s===slug&&n.i===idx);});
+  var has=!!(text&&text.trim());
+  if(has)list.unshift({s:slug,i:idx,text:text});
+  saveNotes(list);renderNotesPanel();
+  return has;
+}
+function removeNote(slug,idx){
+  saveNotes(loadNotes().filter(function(n){return !(n.s===slug&&n.i===idx);}));
+  renderNotesPanel();
+}
+function renderNotesPanel(){
+  var box=document.getElementById('notesBox');
+  var listEl=document.getElementById('notesList');
+  if(!box||!listEl)return;
+  var countEl=document.getElementById('notesCount');
+  var list=loadNotes();
+  /* A seção só aparece quando há pelo menos uma anotação. */
+  box.style.display=list.length?'block':'none';
+  listEl.innerHTML='';
+  if(countEl)countEl.textContent=list.length+(list.length===1?' anotação':' anotações');
+  list.forEach(function(n){
+    var c=courseBySlug(n.s);var l=lessonsOf(n.s)[n.i];
+    if(!c||!l)return;
+    var done=!!(state.done[n.s]||[])[n.i];
+    var excerpt=n.text.replace(/\s+/g,' ').trim();
+    if(excerpt.length>140)excerpt=excerpt.slice(0,140).trim()+'…';
+    var row=document.createElement('div');row.className='bookmark-item';
+    var open=document.createElement('button');open.type='button';open.className='bm-open';
+    open.innerHTML='📝 Aula '+(n.i+1)+' · '+escHtml(l.t)+'<span>'+escHtml(c.title)+(done?' · ✓ concluída':'')+'</span><span class="note-excerpt">“'+escHtml(excerpt)+'”</span>';
+    open.onclick=(function(s,ix){return function(){openLessonSmart(s,ix);};})(n.s,n.i);
+    /* Excluir pede confirmação simples em dois toques no próprio
+       botão (sem janela do navegador): o primeiro toque arma a
+       confirmação por alguns segundos, o segundo exclui. */
+    var rm=document.createElement('button');rm.type='button';rm.className='bm-remove';
+    rm.textContent='✕';rm.title='Excluir esta anotação';
+    rm.setAttribute('aria-label','Excluir a anotação da aula “'+l.t+'”');
+    rm.onclick=(function(s,ix,btn){return function(){
+      if(btn.classList.contains('confirm')){
+        removeNote(s,ix);toast('Anotação excluída.');
+        return;
+      }
+      btn.classList.add('confirm');btn.textContent='Excluir?';
+      btn.title='Toque de novo para excluir a anotação';
+      setTimeout(function(){
+        if(btn.isConnected){btn.classList.remove('confirm');btn.textContent='✕';btn.title='Excluir esta anotação';}
+      },3500);
+    };})(n.s,n.i,rm);
     row.appendChild(open);row.appendChild(rm);
     listEl.appendChild(row);
   });
@@ -8237,7 +8381,7 @@ if(sb){
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&state.userId&&state.realAccount)syncAllProgressToSupabase();});
   window.addEventListener('pagehide',function(){if(state.userId&&state.realAccount)syncAllProgressToSupabase();});
 }
-renderCourses();updateContinue();renderReview();renderBookmarkPanel();renderSavedPanel();
+renderCourses();updateContinue();renderReview();renderBookmarkPanel();renderSavedPanel();renderNotesPanel();
 </script>
 </body>
 </html>
