@@ -362,6 +362,50 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--mut
   .today-stats{grid-template-columns:repeat(2,1fr)}
   .today-stat:last-child{grid-column:1/-1}
 }
+/* REVISÃO RÁPIDA DO DIA — até 5 perguntas dos quizzes das aulas
+   já concluídas, só para fixar (sem XP duplicado). Fica logo abaixo
+   do painel "Hoje na GoodLearn"; a sessão acontece dentro do card. */
+.qr-box{background:linear-gradient(160deg,rgba(94,162,255,.08),var(--panel) 55%);border:1px solid rgba(94,162,255,.45);border-radius:20px;padding:24px;margin-bottom:20px}
+.qr-head h3{font-size:21px}
+.qr-head p{color:var(--muted);font-size:14.5px;margin-top:2px;max-width:72ch}
+.qr-idle{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line-soft);border-radius:14px;padding:18px;margin-top:16px}
+.qr-idle .qr-t{flex:1;min-width:min(260px,100%)}
+.qr-idle .qr-title{font-family:"Plus Jakarta Sans";font-size:17px;font-weight:800;line-height:1.35}
+.qr-idle .qr-sub{color:var(--muted);font-size:14px;margin-top:3px}
+.qr-idle .qr-sub b{color:var(--gold-light)}
+.qr-session{margin-top:16px;background:var(--panel2);border:1px solid var(--line-soft);border-radius:14px;padding:18px}
+.qr-progress-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.qr-progress-label{font-family:"JetBrains Mono";font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-light)}
+.qr-exit-note{color:var(--muted2);font-size:12.5px}
+.qr-bar{height:12px;background:var(--bg);border:1px solid var(--line-soft);border-radius:99px;overflow:hidden;margin:10px 0 14px}
+.qr-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue-dark),var(--sky));transition:width .45s ease}
+.qr-origin{color:var(--muted);font-size:13.5px;font-weight:600}
+.qr-origin b{color:var(--text)}
+.qr-question{font-family:"Plus Jakarta Sans";font-size:19px;font-weight:800;line-height:1.4;margin:6px 0 14px;overflow-wrap:break-word}
+.qr-opts button{padding:16px;min-height:56px;font-size:16px;line-height:1.45}
+.qr-opts button:hover:not(:disabled){border-color:var(--blue)}
+.qr-opts button:disabled{opacity:.72;cursor:default}
+.qr-opts button.right:disabled,.qr-opts button.wrong:disabled{opacity:1}
+.qr-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.qr-actions .spacer{flex:1}
+.qr-score{font-family:"Plus Jakarta Sans";font-size:26px;font-weight:800;line-height:1.25}
+.qr-score i{font-style:normal;color:var(--gold-light)}
+.qr-result-msg{color:var(--muted);font-size:15px;margin-top:4px;max-width:66ch}
+.qr-wrong-head{font-size:15px;margin-top:18px}
+.qr-wrong-item{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line-soft);border-radius:12px;padding:12px 14px;margin-top:8px}
+.qr-wrong-item .qr-w-t{flex:1;min-width:min(220px,100%);font-size:14.5px;font-weight:600}
+.qr-wrong-item .qr-w-t span{display:block;font-weight:400;color:var(--muted2);font-size:12.5px;font-family:"JetBrains Mono";margin-top:2px}
+.qr-all-right{color:var(--green);font-weight:700;font-size:14.5px;margin-top:14px}
+@media(max-width:760px){
+  .qr-box{padding:18px}
+  .qr-idle{flex-direction:column;align-items:stretch}
+  .qr-idle .btn{width:100%}
+  .qr-session{padding:16px 14px}
+  .qr-question{font-size:17.5px}
+  .qr-actions .btn{flex:1}
+  .qr-wrong-item .btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.qr-bar i{transition:none}}
 /* SUA SEMANA — XP dos últimos 7 dias, meta semanal e sequência */
 .week-box{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;margin-bottom:36px}
 .week-head h3{font-size:21px}
@@ -823,6 +867,13 @@ body.unlocked #jornada{padding-top:40px}
           </div>
           <button type="button" class="btn btn-blue" onclick="openGlossary()">Abrir o glossário →</button>
         </div>
+      </div>
+      <div class="qr-box" id="quickReviewBox" aria-label="Revisão rápida do dia">
+        <div class="qr-head">
+          <h3>⚡ Revisão rápida do dia</h3>
+          <p>Até 5 perguntas dos quizzes das aulas que você já concluiu, só para fixar o conteúdo — sem XP duplicado: o XP de cada aula continua valendo uma única vez.</p>
+        </div>
+        <div id="qrBody"></div>
       </div>
       <div class="week-box" id="weekBox" aria-label="Sua semana">
         <div class="week-head">
@@ -5758,6 +5809,10 @@ function renderDash(){
   /* O painel "Hoje na GoodLearn" lê o mesmo progresso: acompanha
      login, carga da conta e cada aula/projeto concluído. */
   if(typeof renderToday==='function')renderToday();
+  /* A "Revisão rápida do dia" lê as aulas concluídas: acompanha
+     login, carga da conta e cada aula concluída (sem conceder XP
+     e sem interromper uma sessão em andamento da mesma conta). */
+  if(typeof renderQuickReview==='function')renderQuickReview();
   /* "Sua jornada" lê o mesmo XP/progresso: acompanha login, carga
      da conta e cada aula/projeto concluído, sem conceder XP. */
   if(typeof renderJourney==='function')renderJourney();
@@ -6911,6 +6966,231 @@ function renderToday(){
   }
   document.getElementById('todayNextBtn').onclick=(function(s,ix){return function(){openCourse(s,ix);};})(target.slug,target.idx);
 }
+/* ============ REVISÃO RÁPIDA DO DIA ============
+   Sessão curta de fixação logo abaixo do "Hoje na GoodLearn":
+   até 5 perguntas REAIS dos quizzes (lesson.q) das aulas que o
+   aluno já concluiu (state.done), variando os cursos quando
+   possível, sem repetir pergunta na mesma sessão e com a ordem
+   (e as alternativas) embaralhada a cada nova sessão.
+   É prática pura: NÃO concede XP e NÃO altera progresso,
+   certificados nem qualquer dado do servidor — não chama
+   bonusXp/addXp, não mexe em state.done/state.quizXp e não
+   dispara nenhuma sincronização. Sair no meio não perde nada:
+   a sessão vive só nesta variável, em memória. */
+var qrSession=null;
+function qrOwner(){return state.userId||state.user||'visitante';}
+function qrShuffle(arr){
+  for(var i=arr.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=arr[i];arr[i]=arr[j];arr[j]=t;}
+  return arr;
+}
+/* Todas as perguntas disponíveis: uma por aula concluída que tem
+   quiz completo (pergunta, alternativas e índice da correta). */
+function qrPool(){
+  var pool=[];
+  COURSES.forEach(function(c){
+    var L=lessonsOf(c.slug);var d=state.done[c.slug]||[];
+    for(var i=0;i<L.length;i++){
+      var q=L[i]&&L[i].q;
+      if(d[i]&&q&&q[0]&&Array.isArray(q[1])&&q[1].length>=2&&typeof q[2]==='number'&&q[2]>=0&&q[2]<q[1].length){
+        pool.push({slug:c.slug,idx:i,course:c.title,lesson:L[i].t,q:q});
+      }
+    }
+  });
+  return pool;
+}
+/* Escolhe até n perguntas sem repetir nenhuma: primeiro uma por
+   curso (para variar), depois completa com as restantes; a ordem
+   final é embaralhada de novo. */
+function qrPick(pool,n){
+  var shuffled=qrShuffle(pool.slice());
+  var picked=[],usedCourse={},usedKey={};
+  shuffled.forEach(function(it){
+    if(picked.length<n&&!usedCourse[it.slug]){
+      picked.push(it);usedCourse[it.slug]=1;usedKey[it.slug+':'+it.idx]=1;
+    }
+  });
+  shuffled.forEach(function(it){
+    if(picked.length<n&&!usedKey[it.slug+':'+it.idx]){
+      picked.push(it);usedKey[it.slug+':'+it.idx]=1;
+    }
+  });
+  return qrShuffle(picked);
+}
+function renderQuickReview(){
+  var body=document.getElementById('qrBody');
+  if(!body)return;
+  /* Sessão em andamento (ou resultado na tela) da MESMA conta não
+     é redesenhada por atualizações do painel — fechar uma aula
+     aberta a partir da revisão, por exemplo, preserva a sessão.
+     Se a conta trocou, a sessão antiga é descartada. */
+  if(qrSession){
+    if(qrSession.owner===qrOwner())return;
+    qrSession=null;
+  }
+  var pool=qrPool();
+  if(!pool.length){
+    /* Nenhuma aula concluída: nada de pergunta inventada — convida
+       para a próxima aula, que desbloqueia a revisão. */
+    var target=(typeof todayTarget==='function')?todayTarget():null;
+    var sub='';
+    if(target&&courseBySlug(target.slug)&&lessonsOf(target.slug)[target.idx]){
+      var tc=courseBySlug(target.slug);var tl=lessonsOf(target.slug)[target.idx];
+      sub='<p class="qr-sub">Sua próxima aula: <b>Aula '+(target.idx+1)+' — '+escHtml(tl.t)+'</b> · '+escHtml(tc.title)+'</p>';
+    }
+    body.innerHTML='<div class="qr-idle"><div class="qr-t">'
+      +'<p class="qr-title">🌱 Sua revisão aparece depois da primeira aula</p>'
+      +'<p class="qr-sub">Você ainda não concluiu nenhuma aula — e tudo bem, todo mundo começa do zero. Conclua sua primeira aula para desbloquear a revisão rápida: ela monta as perguntas a partir dos quizzes das aulas que você já terminou.</p>'
+      +sub+'</div>'
+      +(target?'<button type="button" class="btn btn-gold" id="qrNextLessonBtn">Ir para a próxima aula →</button>':'')
+      +'</div>';
+    var nb=document.getElementById('qrNextLessonBtn');
+    if(nb&&target)nb.onclick=(function(s,ix){return function(){openCourse(s,ix);};})(target.slug,target.idx);
+    return;
+  }
+  var n=Math.min(5,pool.length);
+  var status;
+  if(pool.length<5){
+    status='Você concluiu <b>'+pool.length+' aula'+(pool.length===1?'':'s')+'</b> até aqui, então a sessão de hoje tem <b>'+n+' pergunta'+(n===1?'':'s')+'</b> — uma de cada aula concluída. Conforme você avança, ela cresce até 5.';
+  }else{
+    status='Você já concluiu <b>'+pool.length+' aulas</b>: a sessão sorteia <b>5 perguntas</b> de cursos variados, embaralhadas a cada vez. Leva uns dois minutinhos.';
+  }
+  body.innerHTML='<div class="qr-idle"><div class="qr-t">'
+    +'<p class="qr-title">Pronto para fixar o que já aprendeu?</p>'
+    +'<p class="qr-sub">'+status+'</p></div>'
+    +'<button type="button" class="btn btn-gold" id="qrStartBtn">Começar revisão</button>'
+    +'</div>';
+  document.getElementById('qrStartBtn').onclick=function(){startQuickReview();};
+}
+function startQuickReview(){
+  var pool=qrPool();
+  if(!pool.length){qrSession=null;renderQuickReview();return;}
+  var items=qrPick(pool,Math.min(5,pool.length)).map(function(it){
+    var sh=shuffledQuiz(it.q[1],it.q[2]);
+    return {slug:it.slug,idx:it.idx,course:it.course,lesson:it.lesson,
+      question:it.q[0],opts:sh.opts,right:sh.right,why:it.q[3]||''};
+  });
+  qrSession={items:items,pos:0,score:0,wrong:[],answered:false,finished:false,owner:qrOwner()};
+  renderQrQuestion();
+  var box=document.getElementById('quickReviewBox');
+  if(box)box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function renderQrQuestion(){
+  var body=document.getElementById('qrBody');
+  if(!body||!qrSession)return;
+  var s=qrSession;var total=s.items.length;var it=s.items[s.pos];
+  s.answered=false;
+  body.innerHTML='<div class="qr-session">'
+    +'<div class="qr-progress-line"><span class="qr-progress-label">Pergunta '+(s.pos+1)+' de '+total+'</span>'
+    +'<span class="qr-exit-note">Revisão sem XP — pode sair quando quiser, nada se perde.</span></div>'
+    +'<div class="qr-bar" role="progressbar" aria-label="Progresso da revisão rápida" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(s.pos/total*100)+'" id="qrBar"><i id="qrFill" style="width:'+Math.round(s.pos/total*100)+'%"></i></div>'
+    +'<p class="qr-origin">📚 <b>'+escHtml(it.course)+'</b> · Aula '+(it.idx+1)+' — '+escHtml(it.lesson)+'</p>'
+    +'<p class="qr-question">'+escHtml(it.question)+'</p>'
+    +'<div class="quiz-opts qr-opts" id="qrOpts"></div>'
+    +'<p class="quiz-fb" id="qrFb" role="status" aria-live="polite"></p>'
+    +'<p class="quiz-why" id="qrWhy"></p>'
+    +'<div class="qr-actions"><button type="button" class="btn btn-ghost" id="qrExitBtn">Sair da revisão</button>'
+    +'<span class="spacer"></span>'
+    +'<button type="button" class="btn btn-gold" id="qrNextBtn" style="display:none">'+(s.pos===total-1?'Ver resultado':'Próxima pergunta')+'</button></div>'
+    +'</div>';
+  var optsEl=document.getElementById('qrOpts');
+  it.opts.forEach(function(o,oi){
+    var b=document.createElement('button');
+    b.type='button';b.textContent=o;
+    b.onclick=(function(choice){return function(){answerQr(choice);};})(oi);
+    optsEl.appendChild(b);
+  });
+  document.getElementById('qrExitBtn').onclick=function(){exitQuickReview();};
+  document.getElementById('qrNextBtn').onclick=function(){
+    if(!qrSession||!qrSession.answered)return;
+    qrSession.pos++;
+    if(qrSession.pos>=qrSession.items.length)renderQrResult();
+    else renderQrQuestion();
+  };
+}
+function answerQr(choice){
+  var s=qrSession;
+  if(!s||s.answered||s.finished)return;
+  s.answered=true;
+  var it=s.items[s.pos];var total=s.items.length;
+  var optsEl=document.getElementById('qrOpts');
+  var fb=document.getElementById('qrFb');
+  var why=document.getElementById('qrWhy');
+  var correct=choice===it.right;
+  if(optsEl){
+    for(var i=0;i<optsEl.children.length;i++){
+      var b=optsEl.children[i];
+      b.disabled=true;
+      if(i===it.right)b.classList.add('right');
+      else if(i===choice)b.classList.add('wrong');
+    }
+  }
+  if(correct){
+    s.score++;
+    if(fb){fb.style.color='var(--green)';fb.textContent='✓ Acertou! É assim que o conteúdo fixa de verdade.';}
+  }else{
+    s.wrong.push(it);
+    if(fb){fb.style.color='#FECACA';fb.textContent='✗ Não foi dessa vez — a resposta certa está destacada em verde. Errar aqui é o jeito mais rápido de aprender.';}
+  }
+  if(fb)fb.classList.add('show');
+  if(why&&it.why){why.innerHTML='<b>Por quê:</b> '+escHtml(it.why);why.classList.add('show');}
+  var pct=Math.round((s.pos+1)/total*100);
+  var fill=document.getElementById('qrFill');if(fill)fill.style.width=pct+'%';
+  var bar=document.getElementById('qrBar');if(bar)bar.setAttribute('aria-valuenow',pct);
+  var nextBtn=document.getElementById('qrNextBtn');
+  if(nextBtn){nextBtn.style.display='';nextBtn.focus();}
+}
+function renderQrResult(){
+  var body=document.getElementById('qrBody');
+  if(!body||!qrSession)return;
+  var s=qrSession;s.finished=true;
+  var total=s.items.length;var score=s.score;
+  var msg;
+  if(score===total)msg='🏆 Perfeito! Você lembrou de tudo — esse conteúdo está bem fixado. Continue avançando nas aulas novas.';
+  else if(score>=Math.ceil(total*0.6))msg='👏 Muito bem! A maior parte está fixada. Reveja as aulas abaixo para fechar as lacunas.';
+  else if(score>0)msg='💪 Bom esforço! Revisar é justamente para achar o que ainda não fixou — as aulas abaixo mostram onde reforçar.';
+  else msg='🌱 Sem problema nenhum: errar na revisão mostra exatamente o que reler. Abra as aulas abaixo e o conteúdo fixa rapidinho.';
+  var wrongHtml='';
+  if(s.wrong.length){
+    wrongHtml='<h4 class="qr-wrong-head">Para rever com calma:</h4>'+s.wrong.map(function(it){
+      return '<div class="qr-wrong-item"><div class="qr-w-t">Aula '+(it.idx+1)+' · '+escHtml(it.lesson)
+        +'<span>'+escHtml(it.course)+'</span></div>'
+        +'<button type="button" class="btn btn-blue btn-sm" data-qr-review="'+escHtml(it.slug)+':'+it.idx+'">Rever esta aula</button></div>';
+    }).join('');
+  }else{
+    wrongHtml='<p class="qr-all-right">✓ Nenhuma pergunta errada nesta sessão.</p>';
+  }
+  body.innerHTML='<div class="qr-session">'
+    +'<p class="qr-progress-label">⚡ Revisão rápida concluída</p>'
+    +'<p class="qr-score" style="margin-top:6px">Você acertou <i>'+score+' de '+total+'</i></p>'
+    +'<p class="qr-result-msg">'+msg+'</p>'
+    +wrongHtml
+    +'<div class="qr-actions"><button type="button" class="btn btn-gold" id="qrAgainBtn">Revisar de novo</button>'
+    +'<button type="button" class="btn btn-ghost" id="qrBackBtn">Voltar ao painel</button></div>'
+    +'</div>';
+  body.querySelectorAll('[data-qr-review]').forEach(function(b){
+    b.onclick=function(){
+      var parts=b.getAttribute('data-qr-review').split(':');
+      openReview(parts[0],parseInt(parts[1],10),false);
+    };
+  });
+  document.getElementById('qrAgainBtn').onclick=function(){startQuickReview();};
+  document.getElementById('qrBackBtn').onclick=function(){
+    qrSession=null;renderQuickReview();
+    var today=document.getElementById('todayBox');
+    if(today)today.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  var box=document.getElementById('quickReviewBox');
+  if(box)box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function exitQuickReview(){
+  /* Sair no meio: descarta só a sessão em memória e volta ao card.
+     Progresso, XP e certificados não foram tocados em momento algum. */
+  qrSession=null;
+  renderQuickReview();
+  var box=document.getElementById('quickReviewBox');
+  if(box)box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+renderQuickReview();
 /* ============ REVISAR O QUE APRENDI ============
    Lista, por curso, tudo o que o aluno já concluiu (state.done) e
    todos os quizzes já respondidos (state.quizXp) — os dois vindos do
