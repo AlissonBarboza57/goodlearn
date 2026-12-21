@@ -577,6 +577,14 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--mut
 .bm-open .note-excerpt{display:block;font-weight:500;color:var(--muted);font-size:12.5px;line-height:1.45;margin-top:5px;overflow-wrap:anywhere}
 .bm-remove.confirm{flex-basis:auto;padding:0 12px;color:var(--red);border-color:var(--red);font-size:12.5px}
 .note-mark{font-size:11px}
+/* VISTAS RECENTEMENTE (🕘): reaproveita o visual de "Para revisar"/
+   "Aulas salvas" no painel; a seção só aparece com histórico e o
+   "Limpar histórico" é um botão discreto, com confirmação em dois
+   toques no próprio botão. */
+.recent-clear{display:inline-block;margin-top:10px;background:none;border:none;color:var(--muted2);font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:4px 2px;text-decoration:underline;text-underline-offset:3px}
+.recent-clear:hover{color:var(--red)}
+.recent-clear.confirm{color:var(--red);font-weight:800}
+.recent-clear:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
 /* TAMANHO DA FONTE DA AULA (A− / A / A+): --lfs multiplica só o texto
    do conteúdo da aula (corpo, código, exercícios e quiz). Painéis,
    botões de navegação e o restante da página não mudam. */
@@ -946,6 +954,11 @@ body.unlocked #jornada{padding-top:40px}
             <div class="xpbar continue-bar" id="continueBarWrap" style="display:none"><i id="continueFill"></i></div>
             <p class="continue-meta" id="continueMeta"></p>
             <button class="btn btn-blue btn-sm" id="continueBtn" onclick="continueStudy()">Ir para a próxima aula →</button>
+          </div>
+          <div class="bookmark-box" id="recentBox" style="display:none">
+            <h5>🕘 Vistas recentemente <span class="bookmark-count" id="recentCount">0 aulas</span></h5>
+            <div id="recentList"></div>
+            <button type="button" class="recent-clear" id="recentClear">Limpar histórico</button>
           </div>
           <div class="bookmark-box" id="bookmarkBox">
             <h5>🔖 Para revisar <span class="bookmark-count" id="bookmarkCount">0 aulas</span></h5>
@@ -5806,6 +5819,9 @@ function renderDash(){
   if(typeof renderSavedPanel==='function')renderSavedPanel();
   /* Idem para "Minhas anotações": só as da conta atual aparecem. */
   if(typeof renderNotesPanel==='function')renderNotesPanel();
+  /* Idem para "Vistas recentemente": só o histórico da conta atual,
+     com a marca de concluída acompanhando o progresso. */
+  if(typeof renderRecentPanel==='function')renderRecentPanel();
   /* O painel "Hoje na GoodLearn" lê o mesmo progresso: acompanha
      login, carga da conta e cada aula/projeto concluído. */
   if(typeof renderToday==='function')renderToday();
@@ -6383,7 +6399,7 @@ function openReview(slug,idx,toQuiz){
 function closePlayer(){
   document.getElementById('player').classList.remove('open');
   document.body.style.overflow='';
-  current=null;renderCourses();renderDash();
+  current=null;recentRecordedFor=null;renderCourses();renderDash();
 }
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&current)closePlayer();});
 function renderPlayer(){
@@ -6430,6 +6446,12 @@ function renderPlayer(){
 }
 function renderLesson(){
   var slug=current.slug,idx=current.idx;
+  /* "Vistas recentemente" (🕘): abrir a aula no player registra no
+     histórico da conta. recentRecordedFor evita registrar de novo a
+     cada redesenho da mesma aula (concluir, responder o quiz);
+     trocar de aula ou fechar e reabrir registra e move ao topo. */
+  var recentKey=(state.userId||state.user||'visitante')+'|'+slug+'|'+idx;
+  if(recentRecordedFor!==recentKey){recentRecordedFor=recentKey;recordRecentView(slug,idx);}
   var l=lessonsOf(slug)[idx];var isDone=!!(state.done[slug]||[])[idx];
   /* O XP do quiz é ÚNICO por aula e por conta: state.quizXp[slug][idx]
      marca as aulas cujo quiz já pagou os +15 XP. Sem essa marca, cada
@@ -7456,6 +7478,112 @@ function renderNotesPanel(){
     row.appendChild(open);row.appendChild(rm);
     listEl.appendChild(row);
   });
+}
+/* ============ VISTAS RECENTEMENTE (🕘) ============
+   Toda aula aberta no player entra no histórico do aluno (curso +
+   aula + momento da abertura) para retomar rápido pelo painel, sem
+   caçar no catálogo. O histórico fica no navegador (localStorage),
+   separado por conta com a MESMA chave de conta das aulas salvas
+   e das anotações (id do Supabase ou e-mail; visitante usa chave
+   própria) — contas diferentes no mesmo navegador não se misturam.
+   Sem duplicatas: reabrir uma aula move ela para o topo; ficam no
+   máximo as 8 mais recentes. Registrar/limpar NÃO dá nem tira XP
+   e não mexe em progresso, quiz, certificado, login nem no
+   Supabase. */
+var RECENT_MAX=8;
+/* Conta+aula já registradas nesta abertura do player: redesenhar a
+   mesma aula (concluir, responder o quiz) não registra de novo;
+   trocar de aula, fechar e reabrir — ou trocar de conta — registra
+   e move a aula para o topo. */
+var recentRecordedFor=null;
+function recentViewsKey(){
+  var who=state.userId||state.user||'visitante';
+  return 'goodlearn:vistas-recentemente:'+who;
+}
+function loadRecentViews(){
+  try{
+    var raw=localStorage.getItem(recentViewsKey());
+    var list=raw?JSON.parse(raw):[];
+    if(!Array.isArray(list))return [];
+    /* Só mantém registros válidos que ainda apontam para uma aula
+       real, sem repetir a mesma aula duas vezes, no teto de 8.
+       Dado corrompido ou de outro formato vira lista vazia. */
+    var seen={};
+    return list.filter(function(v){
+      if(!v||typeof v.i!=='number'||typeof v.at!=='number'||!isFinite(v.at)||!courseBySlug(v.s)||v.i<0||v.i>=lessonsOf(v.s).length)return false;
+      var k=v.s+':'+v.i;
+      if(seen[k])return false;
+      seen[k]=true;return true;
+    }).slice(0,RECENT_MAX);
+  }catch(e){return [];}
+}
+function saveRecentViews(list){
+  try{localStorage.setItem(recentViewsKey(),JSON.stringify(list.slice(0,RECENT_MAX)));}catch(e){}
+}
+function recordRecentView(slug,idx){
+  var list=loadRecentViews().filter(function(v){return !(v.s===slug&&v.i===idx);});
+  list.unshift({s:slug,i:idx,at:Date.now()}); /* mais recente primeiro */
+  saveRecentViews(list);
+  renderRecentPanel();
+}
+function clearRecentViews(){
+  saveRecentViews([]);
+  renderRecentPanel();
+}
+/* Indicativo simples de quando a aula foi aberta, em pt-BR. */
+function recentWhenLabel(at){
+  var now=new Date();var d=new Date(at);
+  var p2=function(n){return (n<10?'0':'')+n;};
+  var diffMin=Math.floor((now.getTime()-d.getTime())/60000);
+  if(diffMin<2)return 'agora há pouco';
+  if(diffMin<60)return 'há '+diffMin+' min';
+  var startOfDay=function(x){return new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();};
+  var days=Math.round((startOfDay(now)-startOfDay(d))/86400000);
+  if(days<=0)return 'hoje, às '+p2(d.getHours())+':'+p2(d.getMinutes());
+  if(days===1)return 'ontem, às '+p2(d.getHours())+':'+p2(d.getMinutes());
+  if(days<7)return 'há '+days+' dias';
+  return 'em '+p2(d.getDate())+'/'+p2(d.getMonth()+1)+(d.getFullYear()!==now.getFullYear()?'/'+d.getFullYear():'');
+}
+function renderRecentPanel(){
+  var box=document.getElementById('recentBox');
+  var listEl=document.getElementById('recentList');
+  if(!box||!listEl)return;
+  var countEl=document.getElementById('recentCount');
+  var list=loadRecentViews();
+  /* A seção só aparece quando há pelo menos uma aula no histórico. */
+  box.style.display=list.length?'block':'none';
+  listEl.innerHTML='';
+  if(countEl)countEl.textContent=list.length+(list.length===1?' aula':' aulas');
+  list.forEach(function(v){
+    var c=courseBySlug(v.s);var l=lessonsOf(v.s)[v.i];
+    if(!c||!l)return;
+    var done=!!(state.done[v.s]||[])[v.i];
+    var row=document.createElement('div');row.className='bookmark-item';
+    var open=document.createElement('button');open.type='button';open.className='bm-open';
+    open.innerHTML='🕘 Aula '+(v.i+1)+' · '+escHtml(l.t)+'<span>'+escHtml(c.title)+' · aberta '+recentWhenLabel(v.at)+(done?' · ✓ concluída':'')+'</span>';
+    open.onclick=(function(s,ix){return function(){openLessonSmart(s,ix);};})(v.s,v.i);
+    row.appendChild(open);
+    listEl.appendChild(row);
+  });
+  /* Limpar pede confirmação simples em dois toques no próprio
+     botão (sem janela do navegador): o primeiro toque arma a
+     confirmação por alguns segundos, o segundo limpa. */
+  var clearBtn=document.getElementById('recentClear');
+  if(clearBtn){
+    clearBtn.classList.remove('confirm');
+    clearBtn.textContent='Limpar histórico';
+    clearBtn.onclick=function(){
+      if(clearBtn.classList.contains('confirm')){
+        clearRecentViews();toast('Histórico de aulas vistas limpo.');
+        return;
+      }
+      clearBtn.classList.add('confirm');
+      clearBtn.textContent='Toque de novo para limpar o histórico';
+      setTimeout(function(){
+        if(clearBtn.isConnected){clearBtn.classList.remove('confirm');clearBtn.textContent='Limpar histórico';}
+      },3500);
+    };
+  }
 }
 /* ============ TAMANHO DA FONTE DA AULA (A− / A / A+) ============
    Leitura confortável no player: três tamanhos discretos que mexem
@@ -8661,7 +8789,7 @@ if(sb){
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&state.userId&&state.realAccount)syncAllProgressToSupabase();});
   window.addEventListener('pagehide',function(){if(state.userId&&state.realAccount)syncAllProgressToSupabase();});
 }
-renderCourses();updateContinue();renderReview();renderBookmarkPanel();renderSavedPanel();renderNotesPanel();
+renderCourses();updateContinue();renderReview();renderBookmarkPanel();renderSavedPanel();renderNotesPanel();renderRecentPanel();
 </script>
 </body>
 </html>
