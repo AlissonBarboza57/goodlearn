@@ -562,6 +562,26 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--mut
 .save-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .saved-star{color:var(--gold);font-size:12px}
 .pl-lessons button.on .saved-star{color:#FFE9A8}
+/* OUVIR A AULA (🔊): barra de leitura em voz alta logo abaixo dos
+   controles do player (marcar/salvar/fonte), no mesmo visual
+   dourado deles. Botões grandes (44px+) para tocar fácil no
+   celular; a velocidade é um grupo segmentado como o da fonte. */
+.listen-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--panel2);border:1px solid var(--line-soft);border-radius:14px;padding:10px 12px;margin:0 0 16px}
+.listen-btn{min-height:44px;background:transparent;color:var(--gold-light);border:1px solid var(--gold-dim);font-size:14.5px}
+.listen-btn:hover{background:rgba(217,166,46,.1)}
+.listen-btn.on{background:rgba(217,166,46,.16);border-color:var(--gold)}
+.listen-btn[disabled]{opacity:.55;cursor:not-allowed}
+.listen-stop{min-height:44px;background:transparent;color:var(--muted);border:1px solid var(--line)}
+.listen-stop:hover{color:var(--red);border-color:var(--red)}
+.listen-stop[hidden]{display:none}
+.listen-btn:focus-visible,.listen-stop:focus-visible,.speed-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.listen-status{font-size:13px;color:var(--muted)}
+.speed-ctl{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
+.speed-label{font-family:"JetBrains Mono";font-size:12px;color:var(--muted2);margin-right:2px}
+.speed-btn{min-width:54px;min-height:44px;padding:6px 10px;background:transparent;border:1px solid var(--gold-dim);border-radius:10px;color:var(--gold-light);font-family:"Plus Jakarta Sans";font-weight:800;font-size:13.5px;cursor:pointer;line-height:1}
+.speed-btn:hover{background:rgba(217,166,46,.1)}
+.speed-btn.on{background:rgba(217,166,46,.16);border-color:var(--gold)}
+@media(max-width:560px){.speed-ctl{margin-left:0}}
 /* MINHAS ANOTAÇÕES (📝): bloco discreto no fim da aula, no mesmo
    visual dos blocos de exercício; salva sozinho enquanto digita.
    No painel, reaproveita o visual de "Para revisar"/"Aulas salvas",
@@ -5653,6 +5673,9 @@ function unlockPlatform(){
   var cta=document.getElementById('headerCta');if(cta){cta.textContent='Minha jornada ↓';cta.setAttribute('href','#jornada');}
 }
 function lockPlatform(){
+  /* Sair da conta para a leitura em voz alta na hora: a voz nunca
+     continua falando por cima da prévia/login. */
+  if(typeof stopLessonSpeech==='function'){try{stopLessonSpeech();}catch(e){}}
   document.body.classList.add('locked');document.body.classList.remove('unlocked');
   var cta=document.getElementById('headerCta');if(cta){cta.textContent='Criar conta grátis';cta.setAttribute('href','#acesso');}
   if(typeof closePlayer==='function'&&typeof current!=='undefined'&&current){try{closePlayer();}catch(e){}}
@@ -6376,6 +6399,8 @@ function bonusXp(n){
   renderDash();
 }
 function openCourse(slug,idx,review){
+  /* Abrir outro curso/aula para a leitura em voz alta da aula anterior. */
+  stopLessonSpeech();
   if(!isUnlocked()){toast('🔒 Crie sua conta grátis ou entre para desbloquear este curso.');goAuth('register');return;}
   var L=lessonsOf(slug);if(!L.length){toast('Curso em preparação.');return;}
   if(!state.done[slug])state.done[slug]=[];
@@ -6397,12 +6422,19 @@ function openReview(slug,idx,toQuiz){
   if(toQuiz)setTimeout(function(){var q=document.querySelector('#plBody .quiz-q');if(q)q.scrollIntoView({block:'start'});},80);
 }
 function closePlayer(){
+  /* Fechar o player (voltar ao painel) para a leitura em voz alta. */
+  stopLessonSpeech();
   document.getElementById('player').classList.remove('open');
   document.body.style.overflow='';
   current=null;recentRecordedFor=null;renderCourses();renderDash();
 }
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&current)closePlayer();});
 function renderPlayer(){
+  /* Qualquer redesenho do player (trocar de aula/curso, ir ao
+     projeto, concluir a aula) para a leitura em voz alta: os
+     controles novos nascem no estado inicial "🔊 Ouvir aula" e a
+     voz nunca fala por cima de outra tela. */
+  stopLessonSpeech();
   var c=courseBySlug(current.slug);var L=lessonsOf(current.slug);
   var done=doneCount(current.slug);
   var pDone=projectDone(current.slug);
@@ -6472,6 +6504,7 @@ function renderLesson(){
   var html='<div class="lesson" data-fs="'+fontSize+'"><h4>Aula '+(idx+1)+' · '+l.t+'</h4>'
     +'<p class="lmeta">⏱ '+l.m+' min de leitura e prática · '+(inReview?'🔁 modo revisão — praticar não paga XP de novo':'+40 XP ao concluir')+'</p>'
     +'<div class="lesson-tools"><button type="button" class="btn btn-sm bookmark-btn'+(marked?' on':'')+'" id="btnBookmark" aria-pressed="'+marked+'">'+(marked?'🔖 Na lista de revisão':'🔖 Marcar para revisar')+'</button><button type="button" class="btn btn-sm save-btn'+(saved?' on':'')+'" id="btnSaveLesson" aria-pressed="'+saved+'" title="'+(saved?'Remover esta aula das aulas salvas':'Salvar esta aula para revisar depois')+'">'+(saved?'★ Salva':'☆ Salvar')+'</button>'+fontSizeControlHtml(fontSize)+'</div>'
+    +listenControlHtml()
     +(inReview?(isDone?'<div class="review-banner">🔁 <b>Modo revisão</b> — releia a aula com calma e refaça o quiz para fixar. Nada aqui apaga seu progresso: a aula continua marcada como concluída e o XP dela não é pago outra vez.</div>':'<div class="review-banner">👀 <b>Leitura adiantada</b> — esta aula ainda está bloqueada na sequência do curso. Você pode ler e praticar o quiz agora; para concluir e ganhar o XP dela, termine as aulas anteriores.</div>'):'')
     +(isDone?'<div class="done-banner">✓ Aula concluída — você já ganhou o XP dela. Revisar também fixa o conteúdo!</div>':'')
     +l.b
@@ -6568,6 +6601,7 @@ function renderLesson(){
     if(l.q[3]){why.innerHTML='<b>Por quê:</b> '+l.q[3];why.classList.add('show');}
   }
   wireFontSizeControl(box);
+  wireListenControl(box,slug,idx);
   var bb=document.getElementById('btnBookmark');
   if(bb)bb.onclick=function(){
     var now=toggleBookmark(slug,idx);
@@ -7632,6 +7666,320 @@ function wireFontSizeControl(box){
       });
     };
   });
+}
+/* ============ OUVIR A AULA (🔊 leitura em voz alta) ============
+   Estudar ouvindo, sem olhar a tela o tempo todo: o botão
+   "🔊 Ouvir aula" lê a aula com a speechSynthesis do navegador,
+   preferindo voz em português brasileiro (pt-BR) quando houver.
+   O texto falado é montado dos DADOS da aula — título, texto
+   principal, exercício prático, desafio e, ao final, "Revise em
+   1 minuto" e "Mão na massa". O bloco de código nunca é lido:
+   no lugar dele a voz diz apenas "Exemplo de código na tela."
+   Botões, navegação, o quiz (pergunta e alternativas) e a
+   anotação pessoal do aluno ficam fora da leitura.
+   A fala vai em frases curtas, uma de cada vez (leituras longas
+   são cortadas por alguns navegadores), com símbolos limpos para
+   soarem naturais — o texto da tela não muda. Pausar cancela a
+   frase atual e Continuar a repete do começo: é o comportamento
+   confiável em todos os navegadores (o pause() nativo falha em
+   vários celulares). A velocidade (0,9× / 1× / 1,15×) vale já
+   para a leitura atual e fica salva no navegador separada por
+   conta, no mesmo padrão do tamanho de fonte. A leitura para
+   sozinha ao trocar de aula/curso, fechar o player, sair da
+   conta ou fechar a página (ver renderPlayer, closePlayer,
+   lockPlatform e o pagehide abaixo). Não concede XP, não altera
+   progresso nem certificados e não toca no servidor: é só a voz
+   do navegador do aluno. Sem suporte a speechSynthesis, o botão
+   aparece desabilitado com um aviso curto. */
+var lessonSpeech={status:'idle',chunks:[],index:0,rate:1,seq:0,slug:null,idx:-1};
+function speechSupported(){
+  return typeof window!=='undefined'&&'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
+}
+function listenRateKey(){
+  var who=state.userId||state.user||'visitante';
+  return 'goodlearn:velocidade-leitura:'+who;
+}
+function loadListenRate(){
+  try{
+    var v=parseFloat(localStorage.getItem(listenRateKey()));
+    return (v===0.9||v===1||v===1.15)?v:1;
+  }catch(e){return 1;}
+}
+function saveListenRate(v){
+  try{localStorage.setItem(listenRateKey(),String(v));}catch(e){}
+}
+/* HTML da aula -> texto falável: bloco de código vira a frase
+   combinada, tags somem, entidades viram o caractere e símbolos
+   que soam estranhos na fala são traduzidos ou removidos. Termos
+   em <code> dentro das frases (ex.: o laço for) continuam sendo
+   lidos — fazem parte da explicação; só o BLOCO de código sai. */
+function speechCleanText(s){
+  var t=String(s==null?'':s);
+  t=t.replace(/<pre[\s\S]*?<\/pre>/gi,'. Exemplo de código na tela. ');
+  t=t.replace(/<br\s*\/?>/gi,'. ');
+  t=t.replace(/<\/(p|li|h[1-6]|div|ul|ol|tr)>/gi,'. ');
+  t=t.replace(/<[^>]*>/g,' ');
+  t=t.replace(/&nbsp;/gi,' ').replace(/&lt;/gi,'<').replace(/&gt;/gi,'>')
+     .replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/&amp;/gi,'&');
+  t=t.replace(/https?:\/\/\S+/g,' ');
+  t=t.replace(/C\+\+/g,'C mais mais').replace(/C#/g,'C sharp');
+  t=t.replace(/>=/g,' maior ou igual a ').replace(/<=/g,' menor ou igual a ')
+     .replace(/==/g,' igual a ').replace(/!=/g,' diferente de ');
+  t=t.replace(/→|->|=>/g,' para ');
+  t=t.replace(/×/g,' vezes ').replace(/÷/g,' dividido por ');
+  t=t.replace(/≥/g,' maior ou igual a ').replace(/≤/g,' menor ou igual a ')
+     .replace(/≠/g,' diferente de ');
+  t=t.replace(/²/g,' ao quadrado').replace(/³/g,' ao cubo');
+  t=t.replace(/−/g,' menos ');
+  t=t.replace(/=/g,' igual a ');
+  t=t.replace(/\$([A-Za-zÀ-ÿ])/g,'$1');
+  t=t.replace(/_/g,' ');
+  t=t.replace(/([a-záéíóúâêôãõç])([A-ZÁÉÍÓÚÂÊÔÃÕÇ])/g,'$1 $2');
+  t=t.replace(/[•·]/g,', ');
+  t=t.replace(/[\[\]{}<>#@^*~`|\\]/g,' ');
+  t=t.replace(/[\uD83C-\uDBFF][\uDC00-\uDFFF]/g,' ');
+  t=t.replace(/[\u2600-\u27BF\uFE0F]/g,' ');
+  t=t.replace(/\s+/g,' ');
+  t=t.replace(/\s+([,.!?;:])/g,'$1');
+  t=t.replace(/([.!?])(\s*[.!?])+/g,'$1');
+  t=t.replace(/,\s*,/g,',');
+  return t.replace(/^\s+|\s+$/g,'');
+}
+/* Quebra o texto em frases curtas para falar uma de cada vez.
+   Pontos que não são fim de frase (1.000, Node.js, ex.:) são
+   protegidos antes da quebra e restaurados depois. Frase longa
+   demais é cortada numa vírgula próxima. */
+function speechChunksFromText(text,out){
+  var clean=speechCleanText(text);
+  if(!clean)return out;
+  var DOT='\u0001';
+  var guarded=clean
+    .replace(/(\d)\.(\d)/g,'$1'+DOT+'$2')
+    .replace(/([A-Za-zÀ-ÿ])\.([A-Za-zÀ-ÿ])/g,'$1'+DOT+'$2')
+    .replace(/\b(ex|etc|obs|pág|fig|cap|dr|dra|sr|sra)\./gi,'$1'+DOT);
+  var sentences=guarded.match(/[^.!?…]+[.!?…]+["”']?|[^.!?…]+$/g)||[guarded];
+  sentences.forEach(function(sentence){
+    var s=sentence.split(DOT).join('.').replace(/^\s+|\s+$/g,'');
+    while(s.length>200){
+      var cut=s.lastIndexOf(',',200);
+      if(cut<80)cut=s.lastIndexOf(' ',200);
+      if(cut<80)cut=200;
+      var piece=s.slice(0,cut+(s.charAt(cut)===','?1:0)).replace(/^\s+|\s+$/g,'');
+      if(piece)out.push(piece);
+      s=s.slice(cut+1).replace(/^\s+|\s+$/g,'');
+    }
+    if(s)out.push(s);
+  });
+  return out;
+}
+/* Monta a leitura da aula na ordem da tela, sem quiz, sem
+   anotação e sem navegação. O parágrafo "Progresso no curso"
+   do fim do texto principal é navegação — fica fora também. */
+function buildLessonSpeechChunks(slug,idx){
+  var l=lessonsOf(slug)[idx];
+  if(!l)return [];
+  var out=[];
+  speechChunksFromText('Aula '+(idx+1)+'. '+l.t+'.',out);
+  var body=String(l.b||'').replace(/<p[^>]*>\s*<b>Progresso no curso:<\/b>[\s\S]*?<\/p>/i,' ');
+  speechChunksFromText(body,out);
+  if(l.code)speechChunksFromText('Exemplo de código na tela.',out);
+  if(l.ex){
+    speechChunksFromText('Exercício prático.',out);
+    speechChunksFromText(l.ex,out);
+  }
+  if(l.dx){
+    speechChunksFromText('Desafio. Suba o nível.',out);
+    speechChunksFromText(l.dx,out);
+  }
+  if(l.rv&&l.rv.length){
+    speechChunksFromText('Revise em 1 minuto.',out);
+    var ord=['Primeiro','Segundo','Terceiro','Quarto','Quinto'];
+    l.rv.forEach(function(p,i){
+      speechChunksFromText((ord[i]||('Item '+(i+1)))+': '+p,out);
+    });
+  }
+  if(l.mm&&l.mm.length){
+    speechChunksFromText('Mão na massa.',out);
+    speechChunksFromText(l.mm[0],out);
+    if(l.mm[1])speechChunksFromText('Resultado esperado: '+l.mm[1],out);
+  }
+  speechChunksFromText('Fim da aula.',out);
+  return out;
+}
+function pickSpeechVoice(){
+  try{
+    var voices=window.speechSynthesis.getVoices()||[];
+    var i,lang;
+    for(i=0;i<voices.length;i++){
+      lang=(voices[i].lang||'').toLowerCase().replace('_','-');
+      if(lang==='pt-br')return voices[i];
+    }
+    for(i=0;i<voices.length;i++){
+      lang=(voices[i].lang||'').toLowerCase().replace('_','-');
+      if(lang.indexOf('pt')===0)return voices[i];
+    }
+    for(i=0;i<voices.length;i++){if(voices[i].default)return voices[i];}
+  }catch(e){}
+  return null;
+}
+function listenControlHtml(){
+  if(!speechSupported()){
+    return '<div class="listen-bar"><button type="button" class="btn btn-sm listen-btn" id="btnListen" disabled aria-label="Ouvir a aula em voz alta">🔊 Ouvir aula</button>'
+      +'<span class="listen-status" role="status">Leitura em voz alta não suportada neste navegador.</span></div>';
+  }
+  var rate=loadListenRate();
+  var opts=[[0.9,'0,9×','Velocidade 0,9 vezes'],[1,'1×','Velocidade normal, 1 vez'],[1.15,'1,15×','Velocidade 1,15 vezes']];
+  var html='<div class="listen-bar"><button type="button" class="btn btn-sm listen-btn" id="btnListen" aria-label="Ouvir a aula em voz alta">🔊 Ouvir aula</button>'
+    +'<button type="button" class="btn btn-sm listen-stop" id="btnListenStop" aria-label="Parar a leitura da aula" hidden>⏹ Parar</button>'
+    +'<span class="listen-status" id="listenStatus" role="status" aria-live="polite"></span>'
+    +'<span class="speed-ctl" role="group" aria-label="Velocidade da leitura"><span class="speed-label" aria-hidden="true">Velocidade</span>';
+  opts.forEach(function(o){
+    var on=o[0]===rate;
+    html+='<button type="button" class="speed-btn'+(on?' on':'')+'" data-rate="'+o[0]+'" aria-pressed="'+on+'" aria-label="'+o[2]+'" title="'+o[2]+'">'+o[1]+'</button>';
+  });
+  return html+'</span></div>';
+}
+function updateListenUi(statusText){
+  var btn=document.getElementById('btnListen');
+  var stop=document.getElementById('btnListenStop');
+  var status=document.getElementById('listenStatus');
+  if(btn&&speechSupported()){
+    if(lessonSpeech.status==='playing'){
+      btn.textContent='⏸ Pausar';
+      btn.setAttribute('aria-label','Pausar a leitura da aula');
+      btn.classList.add('on');
+    }else if(lessonSpeech.status==='paused'){
+      btn.textContent='▶ Continuar';
+      btn.setAttribute('aria-label','Continuar a leitura da aula');
+      btn.classList.add('on');
+    }else{
+      btn.textContent='🔊 Ouvir aula';
+      btn.setAttribute('aria-label','Ouvir a aula em voz alta');
+      btn.classList.remove('on');
+    }
+  }
+  if(stop)stop.hidden=lessonSpeech.status==='idle';
+  if(status){
+    if(typeof statusText==='string')status.textContent=statusText;
+    else if(lessonSpeech.status==='playing')status.textContent='Ouvindo a aula…';
+    else if(lessonSpeech.status==='paused')status.textContent='Leitura pausada';
+    else status.textContent='';
+  }
+  var btns=document.querySelectorAll('.speed-btn');
+  Array.prototype.forEach.call(btns,function(b){
+    var on=parseFloat(b.getAttribute('data-rate'))===lessonSpeech.rate;
+    b.classList.toggle('on',on);
+    b.setAttribute('aria-pressed',String(on));
+  });
+}
+function resetLessonSpeech(){
+  lessonSpeech.status='idle';
+  lessonSpeech.chunks=[];
+  lessonSpeech.index=0;
+  lessonSpeech.slug=null;
+  lessonSpeech.idx=-1;
+}
+function stopLessonSpeech(){
+  if(lessonSpeech.status==='idle')return;
+  lessonSpeech.seq++;
+  resetLessonSpeech();
+  if(speechSupported()){try{window.speechSynthesis.cancel();}catch(e){}}
+  updateListenUi('');
+}
+function finishLessonSpeech(){
+  resetLessonSpeech();
+  updateListenUi('Leitura concluída ✓');
+}
+function failLessonSpeech(){
+  lessonSpeech.seq++;
+  resetLessonSpeech();
+  if(speechSupported()){try{window.speechSynthesis.cancel();}catch(e){}}
+  updateListenUi('Não foi possível ler a aula neste navegador.');
+}
+function speakCurrentChunk(){
+  if(lessonSpeech.status!=='playing')return;
+  if(lessonSpeech.index>=lessonSpeech.chunks.length){finishLessonSpeech();return;}
+  var seq=++lessonSpeech.seq;
+  var u=new SpeechSynthesisUtterance(lessonSpeech.chunks[lessonSpeech.index]);
+  u.lang='pt-BR';
+  u.rate=lessonSpeech.rate;
+  var voice=pickSpeechVoice();
+  if(voice)u.voice=voice;
+  u.onend=function(){
+    if(seq!==lessonSpeech.seq||lessonSpeech.status!=='playing')return;
+    lessonSpeech.index++;
+    speakCurrentChunk();
+  };
+  u.onerror=function(ev){
+    if(seq!==lessonSpeech.seq||lessonSpeech.status!=='playing')return;
+    var err=ev&&ev.error;
+    if(err==='canceled'||err==='interrupted')return;
+    failLessonSpeech();
+  };
+  try{window.speechSynthesis.speak(u);}catch(e){failLessonSpeech();}
+}
+function toggleLessonSpeech(slug,idx){
+  if(!speechSupported())return;
+  if(lessonSpeech.status==='playing'){
+    lessonSpeech.seq++;
+    lessonSpeech.status='paused';
+    try{window.speechSynthesis.cancel();}catch(e){}
+    updateListenUi();
+    return;
+  }
+  if(lessonSpeech.status==='paused'&&lessonSpeech.slug===slug&&lessonSpeech.idx===idx){
+    lessonSpeech.status='playing';
+    updateListenUi();
+    speakCurrentChunk();
+    return;
+  }
+  lessonSpeech.chunks=buildLessonSpeechChunks(slug,idx);
+  lessonSpeech.index=0;
+  lessonSpeech.slug=slug;
+  lessonSpeech.idx=idx;
+  lessonSpeech.rate=loadListenRate();
+  if(!lessonSpeech.chunks.length){
+    resetLessonSpeech();
+    updateListenUi('Não há texto para ler nesta aula.');
+    return;
+  }
+  lessonSpeech.seq++;
+  lessonSpeech.status='playing';
+  try{window.speechSynthesis.cancel();}catch(e){}
+  updateListenUi();
+  speakCurrentChunk();
+}
+function wireListenControl(box,slug,idx){
+  if(lessonSpeech.status==='idle')lessonSpeech.rate=loadListenRate();
+  var btn=box.querySelector('.listen-btn');
+  if(btn&&speechSupported())btn.onclick=function(){toggleLessonSpeech(slug,idx);};
+  var stop=box.querySelector('.listen-stop');
+  if(stop)stop.onclick=function(){stopLessonSpeech();};
+  var btns=box.querySelectorAll('.speed-btn');
+  Array.prototype.forEach.call(btns,function(b){
+    b.onclick=function(){
+      var v=parseFloat(b.getAttribute('data-rate'));
+      if(!(v===0.9||v===1||v===1.15))return;
+      lessonSpeech.rate=v;
+      saveListenRate(v);
+      updateListenUi();
+      if(lessonSpeech.status==='playing'){
+        /* Vale já para a leitura atual: a frase corrente recomeça
+           na nova velocidade. Pausado, vale ao continuar. */
+        lessonSpeech.seq++;
+        try{window.speechSynthesis.cancel();}catch(e){}
+        speakCurrentChunk();
+      }
+    };
+  });
+  updateListenUi();
+}
+if(speechSupported()){
+  /* Aquece a lista de vozes: em alguns navegadores ela só carrega
+     depois do primeiro getVoices(), e a voz pt-BR precisa estar
+     lá quando o aluno tocar em "Ouvir aula". */
+  try{window.speechSynthesis.getVoices();}catch(e){}
+  window.addEventListener('pagehide',function(){stopLessonSpeech();});
 }
 /* Aula acessível na sequência normal do curso (já concluída, é a
    primeira, ou a anterior foi concluída). Aula ainda bloqueada abre
