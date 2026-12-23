@@ -605,6 +605,21 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--mut
 .recent-clear:hover{color:var(--red)}
 .recent-clear.confirm{color:var(--red);font-weight:800}
 .recent-clear:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+/* CADERNO DE ERROS (📕): reaproveita a caixa das outras seções do
+   painel; cada erro é um cartãozinho com curso/aula, pergunta,
+   resposta marcada, resposta certa e o "Por quê:". A seção só
+   aparece quando há erro guardado. */
+.error-hint{margin:2px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted2)}
+.error-item{background:var(--bg);border:1px solid var(--line-soft);border-radius:11px;padding:12px;margin-top:10px}
+.error-origin{margin:0;font-size:12px;font-weight:700;color:var(--muted2);line-height:1.45;overflow-wrap:anywhere}
+.error-q{margin:6px 0 8px;font-size:14px;font-weight:700;line-height:1.45;color:var(--text);overflow-wrap:anywhere}
+.error-ans{margin:2px 0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.error-ans.wrong{color:var(--red)}
+.error-ans.right{color:var(--green)}
+.error-why{margin:8px 0 0;font-size:13px;line-height:1.55;color:var(--muted);overflow-wrap:anywhere}
+.error-why b{color:var(--gold-light)}
+.error-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.error-actions .btn{flex:1 1 130px}
 /* TAMANHO DA FONTE DA AULA (A− / A / A+): --lfs multiplica só o texto
    do conteúdo da aula (corpo, código, exercícios e quiz). Painéis,
    botões de navegação e o restante da página não mudam. */
@@ -992,6 +1007,11 @@ body.unlocked #jornada{padding-top:40px}
           <div class="bookmark-box" id="notesBox" style="display:none">
             <h5>📝 Minhas anotações <span class="bookmark-count" id="notesCount">0 anotações</span></h5>
             <div id="notesList"></div>
+          </div>
+          <div class="bookmark-box" id="errorBox" style="display:none">
+            <h5>📕 Caderno de erros <span class="bookmark-count" id="errorCount">0 erros</span></h5>
+            <p class="error-hint">Perguntas que você errou nos quizzes, guardadas aqui para revisar. Acertar a mesma pergunta depois tira ela do caderno sozinho.</p>
+            <div id="errorList"></div>
           </div>
           <div class="goal">
             <div class="goal-top"><h5>Meta de hoje</h5><span id="goalText">0 / 150 XP</span></div>
@@ -5845,6 +5865,8 @@ function renderDash(){
   /* Idem para "Vistas recentemente": só o histórico da conta atual,
      com a marca de concluída acompanhando o progresso. */
   if(typeof renderRecentPanel==='function')renderRecentPanel();
+  /* Idem para o "Caderno de erros": só os erros da conta atual. */
+  if(typeof renderErrorPanel==='function')renderErrorPanel();
   /* O painel "Hoje na GoodLearn" lê o mesmo progresso: acompanha
      login, carga da conta e cada aula/projeto concluído. */
   if(typeof renderToday==='function')renderToday();
@@ -6558,8 +6580,8 @@ function renderLesson(){
       b.onclick=function(){
         if(b.parentNode.getAttribute('data-rev-done'))return;
         b.parentNode.setAttribute('data-rev-done','1');
-        if(oi===shuffled.right){b.classList.add('right');fb.style.color='var(--green)';fb.textContent='✓ Correto! É assim que se fixa o conteúdo — revisão não paga XP de novo, mas o aprendizado fica.';}
-        else{b.classList.add('wrong');opts.children[shuffled.right].classList.add('right');fb.style.color='#FECACA';fb.textContent='✗ Ainda não — a resposta certa é: “'+shuffled.opts[shuffled.right]+'”. Releia a explicação acima e tente lembrar do porquê.';}
+        if(oi===shuffled.right){b.classList.add('right');fb.style.color='var(--green)';fb.textContent='✓ Correto! É assim que se fixa o conteúdo — revisão não paga XP de novo, mas o aprendizado fica.'+(clearQuizError(slug,idx,l.q[0])?' E esta pergunta saiu do seu 📕 Caderno de erros: aprendeu!':'');}
+        else{b.classList.add('wrong');opts.children[shuffled.right].classList.add('right');fb.style.color='#FECACA';fb.textContent='✗ Ainda não — a resposta certa é: “'+shuffled.opts[shuffled.right]+'”. Releia a explicação acima e tente lembrar do porquê. Guardamos a pergunta no seu 📕 Caderno de erros, no painel, para revisar depois.';recordQuizError(slug,idx,l.q[0],shuffled.opts[oi],shuffled.opts[shuffled.right],l.q[3]||'');}
         fb.classList.add('show');
         if(l.q[3]){why.innerHTML='<b>Por quê:</b> '+l.q[3];why.classList.add('show');}
       };
@@ -6573,7 +6595,7 @@ function renderLesson(){
       b.onclick=function(){
         if(answered)return;answered=true;
         if(oi===shuffled.right){
-          b.classList.add('right');fb.style.color='var(--green)';fb.textContent='✓ Correto! +15 XP — é assim que se fixa o conteúdo.';
+          b.classList.add('right');fb.style.color='var(--green)';fb.textContent='✓ Correto! +15 XP — é assim que se fixa o conteúdo.'+(clearQuizError(slug,idx,l.q[0])?' E esta pergunta saiu do seu 📕 Caderno de erros: aprendeu!':'');
           if(!state.quizXp[slug])state.quizXp[slug]=[];
           state.quizXp[slug][idx]=true; /* marca ANTES de pagar: nenhum redesenho desta aula paga o quiz outra vez */
           bonusXp(15);
@@ -6587,7 +6609,7 @@ function renderLesson(){
           if(typeof syncProgressToSupabase==='function')syncProgressToSupabase(slug);
           if(typeof syncQuizMeta==='function')syncQuizMeta();
         }
-        else{b.classList.add('wrong');opts.children[shuffled.right].classList.add('right');fb.style.color='#FECACA';fb.textContent='✗ Ainda não — a resposta certa é: “'+shuffled.opts[shuffled.right]+'”.';}
+        else{b.classList.add('wrong');opts.children[shuffled.right].classList.add('right');fb.style.color='#FECACA';fb.textContent='✗ Ainda não — a resposta certa é: “'+shuffled.opts[shuffled.right]+'”. Guardamos a pergunta no seu 📕 Caderno de erros, no painel, para revisar depois.';recordQuizError(slug,idx,l.q[0],shuffled.opts[oi],shuffled.opts[shuffled.right],l.q[3]||'');}
         fb.classList.add('show');
         if(l.q[3]){why.innerHTML='<b>Por quê:</b> '+l.q[3];why.classList.add('show');}
       };
@@ -7182,10 +7204,16 @@ function answerQr(choice){
   }
   if(correct){
     s.score++;
-    if(fb){fb.style.color='var(--green)';fb.textContent='✓ Acertou! É assim que o conteúdo fixa de verdade.';}
+    /* Acertou: se a pergunta estava no 📕 Caderno de erros, sai
+       de lá — ele aprendeu. Sem XP, como toda a revisão rápida. */
+    var saiuDoCaderno=clearQuizError(it.slug,it.idx,it.question);
+    if(fb){fb.style.color='var(--green)';fb.textContent='✓ Acertou! É assim que o conteúdo fixa de verdade.'+(saiuDoCaderno?' E esta pergunta saiu do seu 📕 Caderno de erros: aprendeu!':'');}
   }else{
     s.wrong.push(it);
-    if(fb){fb.style.color='#FECACA';fb.textContent='✗ Não foi dessa vez — a resposta certa está destacada em verde. Errar aqui é o jeito mais rápido de aprender.';}
+    /* Errou: a pergunta entra no 📕 Caderno de erros do painel,
+       com a resposta marcada, a certa e o "Por quê:". */
+    recordQuizError(it.slug,it.idx,it.question,it.opts[choice],it.opts[it.right],it.why||'');
+    if(fb){fb.style.color='#FECACA';fb.textContent='✗ Não foi dessa vez — a resposta certa está destacada em verde. Errar aqui é o jeito mais rápido de aprender: guardamos a pergunta no seu 📕 Caderno de erros, no painel.';}
   }
   if(fb)fb.classList.add('show');
   if(why&&it.why){why.innerHTML='<b>Por quê:</b> '+escHtml(it.why);why.classList.add('show');}
@@ -7618,6 +7646,123 @@ function renderRecentPanel(){
       },3500);
     };
   }
+}
+/* ============ CADERNO DE ERROS (📕) ============
+   Toda pergunta de quiz respondida ERRADA — no quiz da aula, no
+   modo revisão e na "⚡ Revisão rápida do dia" — entra no caderno
+   com curso, aula, enunciado, a resposta marcada, a resposta
+   certa e a explicação "Por quê:", para o aluno rever depois no
+   painel, sem caçar a aula no catálogo. Acertar a mesma pergunta
+   depois (ou tocar em "Já revisei") tira o registro do caderno:
+   ele aprendeu. O caderno fica no navegador (localStorage),
+   separado por conta com a MESMA chave de conta das aulas salvas
+   e das anotações (id do Supabase ou e-mail; visitante usa chave
+   própria) — contas diferentes no mesmo navegador não se
+   misturam. Sem duplicatas: errar de novo a mesma pergunta
+   (mesmo curso + aula + enunciado) atualiza o registro (data e
+   resposta marcada) e volta para o topo; ficam no máximo os 100
+   erros mais recentes. Errar, revisar ou limpar o caderno NÃO
+   dá nem tira XP e não mexe em progresso, quiz, certificado,
+   login nem no Supabase. */
+var ERROR_MAX=100;
+function errorBookKey(){
+  var who=state.userId||state.user||'visitante';
+  return 'goodlearn:caderno-de-erros:'+who;
+}
+function loadErrorBook(){
+  try{
+    var raw=localStorage.getItem(errorBookKey());
+    var list=raw?JSON.parse(raw):[];
+    if(!Array.isArray(list))return [];
+    /* Só mantém registros completos que ainda apontam para uma
+       aula real, sem repetir a mesma pergunta duas vezes, no
+       teto de 100. Dado corrompido ou de outro formato vira
+       lista vazia. */
+    var seen={};
+    return list.filter(function(e){
+      if(!e||typeof e.i!=='number'||typeof e.q!=='string'||!e.q||
+         typeof e.marked!=='string'||typeof e.right!=='string'||
+         !courseBySlug(e.s)||e.i<0||e.i>=lessonsOf(e.s).length)return false;
+      var k=e.s+':'+e.i+':'+e.q;
+      if(seen[k])return false;
+      seen[k]=true;return true;
+    }).slice(0,ERROR_MAX);
+  }catch(e){return [];}
+}
+function saveErrorBook(list){
+  try{localStorage.setItem(errorBookKey(),JSON.stringify(list.slice(0,ERROR_MAX)));}catch(e){}
+}
+/* Errou: guarda (ou atualiza) a pergunta no caderno, mais
+   recente primeiro, removendo os mais antigos além do teto. */
+function recordQuizError(slug,idx,question,marked,right,why){
+  if(!slug||typeof idx!=='number'||!question)return;
+  var list=loadErrorBook().filter(function(e){
+    return !(e.s===slug&&e.i===idx&&e.q===question);
+  });
+  list.unshift({s:slug,i:idx,q:question,marked:marked||'',right:right||'',why:why||'',at:Date.now()});
+  saveErrorBook(list);
+  renderErrorPanel();
+}
+/* Acertou a mesma pergunta: sai do caderno. Devolve true se
+   havia um registro para remover, para o feedback comemorar. */
+function clearQuizError(slug,idx,question){
+  var list=loadErrorBook();
+  var kept=list.filter(function(e){
+    return !(e.s===slug&&e.i===idx&&e.q===question);
+  });
+  if(kept.length===list.length)return false;
+  saveErrorBook(kept);
+  renderErrorPanel();
+  return true;
+}
+function renderErrorPanel(){
+  var box=document.getElementById('errorBox');
+  var listEl=document.getElementById('errorList');
+  if(!box||!listEl)return;
+  var countEl=document.getElementById('errorCount');
+  var list=loadErrorBook();
+  /* A seção só aparece quando há pelo menos um erro guardado:
+     caderno vazio não polui o painel. */
+  box.style.display=list.length?'block':'none';
+  listEl.innerHTML='';
+  if(countEl)countEl.textContent=list.length+(list.length===1?' erro':' erros');
+  list.forEach(function(e){
+    var c=courseBySlug(e.s);var l=lessonsOf(e.s)[e.i];
+    if(!c||!l)return;
+    var item=document.createElement('div');item.className='error-item';
+    var origin=document.createElement('p');origin.className='error-origin';
+    origin.textContent=c.title+' · Aula '+(e.i+1)+' — '+l.t
+      +((typeof e.at==='number'&&isFinite(e.at))?' · '+recentWhenLabel(e.at):'');
+    item.appendChild(origin);
+    var q=document.createElement('p');q.className='error-q';q.textContent=e.q;
+    item.appendChild(q);
+    var marked=document.createElement('p');marked.className='error-ans wrong';
+    marked.innerHTML='<b>Você marcou:</b> '+escHtml(e.marked);
+    item.appendChild(marked);
+    var right=document.createElement('p');right.className='error-ans right';
+    right.innerHTML='<b>Resposta certa:</b> '+escHtml(e.right);
+    item.appendChild(right);
+    if(e.why){
+      var why=document.createElement('p');why.className='error-why';
+      why.innerHTML='<b>Por quê:</b> '+escHtml(e.why);
+      item.appendChild(why);
+    }
+    var actions=document.createElement('div');actions.className='error-actions';
+    var open=document.createElement('button');open.type='button';
+    open.className='btn btn-blue btn-sm';open.textContent='Abrir a aula';
+    open.setAttribute('aria-label','Abrir a aula “'+l.t+'” de '+c.title);
+    open.onclick=(function(s,ix){return function(){openLessonSmart(s,ix);};})(e.s,e.i);
+    var done=document.createElement('button');done.type='button';
+    done.className='btn btn-ghost btn-sm';done.textContent='✓ Já revisei';
+    done.setAttribute('aria-label','Marcar como revisada e tirar do caderno a pergunta da aula “'+l.t+'”');
+    done.onclick=(function(s,ix,qq){return function(){
+      clearQuizError(s,ix,qq);
+      toast('Pergunta tirada do 📕 Caderno de erros. Continue assim!');
+    };})(e.s,e.i,e.q);
+    actions.appendChild(open);actions.appendChild(done);
+    item.appendChild(actions);
+    listEl.appendChild(item);
+  });
 }
 /* ============ TAMANHO DA FONTE DA AULA (A− / A / A+) ============
    Leitura confortável no player: três tamanhos discretos que mexem
