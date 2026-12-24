@@ -406,6 +406,64 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--mut
   .qr-wrong-item .btn{width:100%}
 }
 @media(prefers-reduced-motion:reduce){.qr-bar i{transition:none}}
+/* FLASHCARDS — INGLÊS PARA PROGRAMADORES (v24): os mesmos 64
+   termos do glossário em cartões de virar, logo abaixo da
+   "Revisão rápida do dia". Revisão pura: não paga XP. */
+.fc-box{background:linear-gradient(160deg,rgba(125,211,252,.10),var(--panel) 55%);border:1px solid rgba(125,211,252,.45);border-radius:20px;padding:24px;margin-bottom:20px}
+.fc-head h3{font-size:21px}
+.fc-head p{color:var(--muted);font-size:14.5px;margin-top:2px;max-width:72ch}
+.fc-head p b{color:var(--gold-light)}
+.fc-cats{margin-top:16px}
+.fc-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.fc-only{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:14px;font-family:"Plus Jakarta Sans";min-height:44px}
+.fc-only:hover{border-color:var(--blue);color:var(--text)}
+.fc-only.on{background:var(--gold);border-color:var(--gold);color:#141003}
+.fc-progress-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.fc-progress-label{font-family:"JetBrains Mono";font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--gold-light)}
+.fc-pos{color:var(--muted2);font-size:13px;font-weight:600}
+.fc-bar{height:12px;background:var(--bg);border:1px solid var(--line-soft);border-radius:99px;overflow:hidden;margin:8px 0 16px}
+.fc-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue-dark),var(--green));transition:width .45s ease}
+.fc-stage{max-width:640px;margin:0 auto}
+.fc-card{perspective:1200px;cursor:pointer;border-radius:18px;outline-offset:3px}
+.fc-card:focus-visible{outline:2px solid var(--sky)}
+.fc-inner{position:relative;min-height:300px;transform-style:preserve-3d;transition:transform .55s ease}
+.fc-inner.flipped{transform:rotateY(180deg)}
+.fc-inner.fc-noanim{transition:none}
+.fc-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:28px 24px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:auto}
+.fc-front{border-color:rgba(125,211,252,.5)}
+.fc-back{transform:rotateY(180deg);border-color:rgba(217,166,46,.55)}
+.fc-term{font-family:"JetBrains Mono";font-weight:700;color:var(--sky);font-size:clamp(30px,6vw,42px);line-height:1.15;overflow-wrap:break-word;max-width:100%}
+.fc-pron{font-size:13px;color:var(--gold-light);font-family:"JetBrains Mono";background:rgba(217,166,46,.08);border:1px solid var(--gold-dim);border-radius:999px;padding:2px 11px}
+.fc-hintline{color:var(--muted2);font-size:13.5px;font-weight:600;margin-top:6px}
+.fc-back-term{font-family:"JetBrains Mono";font-weight:700;color:var(--sky);font-size:15px}
+.fc-trans{font-family:"Plus Jakarta Sans";font-weight:800;font-size:clamp(22px,4.5vw,28px);line-height:1.25;color:var(--text)}
+.fc-explain{color:var(--muted);font-size:15px;line-height:1.55;max-width:52ch}
+.fc-example{width:100%;max-width:520px;text-align:left}
+.fc-example .ex-label{display:block;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted2);margin-bottom:6px}
+.fc-example code{display:block;background:var(--bg);border:1px solid var(--line-soft);border-radius:8px;padding:9px 11px;font-family:"JetBrains Mono";font-size:13px;line-height:1.55;color:var(--text);white-space:pre-wrap;word-break:break-word}
+.fc-empty{background:var(--panel2);border:1px dashed var(--gold-dim);border-radius:18px;padding:32px 24px;text-align:center}
+.fc-empty .fc-empty-title{font-family:"Plus Jakarta Sans";font-size:20px;font-weight:800}
+.fc-empty p{color:var(--muted);font-size:14.5px;margin-top:6px}
+.fc-congrats{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.5);border-radius:14px;padding:16px 18px;margin-top:16px}
+.fc-congrats .fc-congrats-t{flex:1;min-width:min(260px,100%);font-size:15px}
+.fc-congrats .fc-congrats-t b{color:var(--green)}
+.fc-controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.fc-controls .btn{flex:1 1 130px;min-height:52px;font-size:15.5px}
+.fc-controls .btn:disabled{opacity:.45;cursor:default}
+.btn-fc-known{background:rgba(52,211,153,.14);color:var(--green);border-color:rgba(52,211,153,.55)}
+.btn-fc-known:hover{background:rgba(52,211,153,.24)}
+.btn-fc-learning{background:rgba(217,166,46,.12);color:var(--gold-light);border-color:var(--gold-dim)}
+.btn-fc-learning:hover{background:rgba(217,166,46,.22)}
+.fc-restart.confirm{background:rgba(248,113,113,.14);color:#FECACA;border-color:rgba(248,113,113,.55)}
+.fc-kbd-hint{color:var(--muted2);font-size:12.5px;margin-top:12px;text-align:center}
+@media(max-width:760px){
+  .fc-box{padding:18px}
+  .fc-inner{min-height:320px}
+  .fc-face{padding:22px 16px}
+  .fc-controls .btn{flex:1 1 42%}
+  .fc-congrats .btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.fc-inner,.fc-bar i{transition:none}}
 /* SUA SEMANA — XP dos últimos 7 dias, meta semanal e sequência */
 .week-box{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;margin-bottom:36px}
 .week-head h3{font-size:21px}
@@ -917,6 +975,46 @@ body.unlocked #jornada{padding-top:40px}
           <p>Até 5 perguntas dos quizzes das aulas que você já concluiu, só para fixar o conteúdo — sem XP duplicado: o XP de cada aula continua valendo uma única vez.</p>
         </div>
         <div id="qrBody"></div>
+      </div>
+      <div class="fc-box" id="flashcardsBox" aria-label="Flashcards — Inglês para programadores">
+        <div class="fc-head">
+          <h3>🃏 Flashcards — Inglês para programadores</h3>
+          <p>Os mesmos 64 termos do glossário, em cartões para memorizar: tente lembrar a tradução antes de virar o cartão e marque <b>“✓ Já sei”</b> ou <b>“↻ Ainda aprendendo”</b>. Flashcards são revisão e <b>não pagam XP</b> — seu XP continua vindo das aulas e dos quizzes.</p>
+        </div>
+        <div class="filters fc-cats" id="fcCats" role="group" aria-label="Filtrar flashcards por categoria"></div>
+        <div class="fc-tools">
+          <button type="button" class="fc-only" id="fcOnlyLearning" aria-pressed="false" aria-label="Revisar só os flashcards que ainda estou aprendendo">↻ Revisar só os que ainda estou aprendendo</button>
+        </div>
+        <div class="fc-progress-line">
+          <span class="fc-progress-label" id="fcProgressLabel" aria-live="polite">0 de 64 dominados</span>
+          <span class="fc-pos" id="fcPos" aria-live="polite"></span>
+        </div>
+        <div class="fc-bar" role="progressbar" aria-label="Progresso dos flashcards dominados" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="fcBar"><i id="fcFill"></i></div>
+        <div class="fc-stage">
+          <div class="fc-card" id="fcCard" role="button" tabindex="0" aria-label="Flashcard de inglês. Toque para virar o cartão.">
+            <div class="fc-inner" id="fcInner">
+              <div class="fc-face fc-front" id="fcFront"></div>
+              <div class="fc-face fc-back" id="fcBack" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="fc-empty" id="fcEmpty" style="display:none">
+            <p class="fc-empty-title">🎉 Nenhum cartão pendente aqui!</p>
+            <p>Você já marcou todos os cartões deste filtro como “Já sei”. Desligue o filtro “Revisar só os que ainda estou aprendendo”, escolha outra categoria ou recomece os flashcards para treinar de novo.</p>
+          </div>
+        </div>
+        <div class="fc-controls" id="fcControls">
+          <button type="button" class="btn btn-ghost" id="fcPrev" aria-label="Cartão anterior">← Anterior</button>
+          <button type="button" class="btn btn-blue" id="fcFlip" aria-label="Virar o cartão">Virar</button>
+          <button type="button" class="btn btn-ghost" id="fcNext" aria-label="Próximo cartão">Próxima →</button>
+          <button type="button" class="btn btn-ghost" id="fcShuffle" aria-label="Embaralhar os cartões">🔀 Embaralhar</button>
+          <button type="button" class="btn btn-fc-known" id="fcKnown" aria-label="Marcar este termo como já sei e ir para o próximo cartão">✓ Já sei</button>
+          <button type="button" class="btn btn-fc-learning" id="fcLearning" aria-label="Marcar este termo como ainda aprendendo e ir para o próximo cartão">↻ Ainda aprendendo</button>
+        </div>
+        <div class="fc-congrats" id="fcCongrats" style="display:none">
+          <p class="fc-congrats-t" id="fcCongratsText"><b>🎉 Parabéns!</b> Você dominou todos os cartões deste filtro.</p>
+          <button type="button" class="btn btn-ghost fc-restart" id="fcRestart" aria-label="Recomeçar os flashcards, apagando só as marcações dos flashcards">Recomeçar flashcards</button>
+        </div>
+        <p class="fc-kbd-hint">No teclado, com o foco nesta seção: ← e → trocam de cartão, espaço ou Enter vira o cartão.</p>
       </div>
       <div class="week-box" id="weekBox" aria-label="Sua semana">
         <div class="week-head">
@@ -5874,6 +5972,9 @@ function renderDash(){
      login, carga da conta e cada aula concluída (sem conceder XP
      e sem interromper uma sessão em andamento da mesma conta). */
   if(typeof renderQuickReview==='function')renderQuickReview();
+  /* Os flashcards de inglês guardam as marcações por conta: ao
+     trocar de conta, o baralho passa a ser o da conta atual. */
+  if(typeof renderFlashcards==='function')renderFlashcards();
   /* "Sua jornada" lê o mesmo XP/progresso: acompanha login, carga
      da conta e cada aula/projeto concluído, sem conceder XP. */
   if(typeof renderJourney==='function')renderJourney();
@@ -7764,6 +7865,308 @@ function renderErrorPanel(){
     listEl.appendChild(item);
   });
 }
+/* ============ FLASHCARDS — INGLÊS PARA PROGRAMADORES (🃏) ============
+   Os MESMOS 64 termos do glossário (GLOSSARY/GLOSSARY_CATS, sem
+   lista duplicada) em cartões de virar: frente com o termo em
+   inglês e a categoria, verso com tradução, significado e
+   exemplo. O aluno marca "✓ Já sei" ou "↻ Ainda aprendendo" e
+   avança para o próximo cartão; dá para filtrar por categoria,
+   embaralhar e revisar só os que ainda está aprendendo.
+   As marcações ficam no navegador (localStorage), separadas por
+   conta com a MESMA chave de conta das aulas salvas, das
+   anotações e do caderno de erros (id do Supabase ou e-mail;
+   visitante usa chave própria) — sair e entrar de novo na mesma
+   conta, neste navegador, mantém as marcações, e contas
+   diferentes não se misturam. Flashcards são revisão: NÃO dão
+   nem tiram XP e não mexem em progresso, quiz, certificado,
+   login nem no Supabase. */
+var fcCat='todas';
+var fcOnlyLearning=false;
+var fcDeck=null;      /* índices em GLOSSARY, na ordem de estudo */
+var fcPos=0;
+var fcFlipped=false;
+var fcMarks={};       /* "categoria:termo" -> 'known' | 'learning' */
+var fcLoadedKey=null; /* conta cujas marcações estão em memória */
+var fcWired=false;
+function flashcardsKey(){
+  var who=state.userId||state.user||'visitante';
+  return 'goodlearn:flashcards-ingles:'+who;
+}
+function fcTermKey(t){return t[0]+':'+t[1];}
+function loadFlashcardMarks(){
+  try{
+    var raw=localStorage.getItem(flashcardsKey());
+    var obj=raw?JSON.parse(raw):{};
+    if(!obj||typeof obj!=='object'||Array.isArray(obj))return {};
+    /* Só mantém marcações válidas de termos que existem no
+       glossário; dado corrompido ou de outro formato some. */
+    var valid={};
+    GLOSSARY.forEach(function(t){valid[fcTermKey(t)]=true;});
+    var out={};
+    Object.keys(obj).forEach(function(k){
+      if(valid[k]&&(obj[k]==='known'||obj[k]==='learning'))out[k]=obj[k];
+    });
+    return out;
+  }catch(e){return {};}
+}
+function saveFlashcardMarks(){
+  try{localStorage.setItem(flashcardsKey(),JSON.stringify(fcMarks));}catch(e){}
+}
+/* Termos do filtro de categoria atual (sem o "só aprendendo"):
+   é sobre eles que o contador "X de Y dominados" é calculado. */
+function fcCategoryTerms(){
+  var out=[];
+  GLOSSARY.forEach(function(t,i){
+    if(fcCat==='todas'||t[0]===fcCat)out.push(i);
+  });
+  return out;
+}
+function fcRebuildDeck(resetPos){
+  fcDeck=fcCategoryTerms().filter(function(i){
+    return !fcOnlyLearning||fcMarks[fcTermKey(GLOSSARY[i])]!=='known';
+  });
+  if(resetPos){fcPos=0;fcFlipped=false;}
+  if(fcPos>=fcDeck.length)fcPos=0;
+  if(fcPos<0)fcPos=0;
+}
+/* Troca de conta (login/logout/carga): recarrega as marcações da
+   conta atual e remonta o baralho — nunca mostra marcação de
+   outra conta. Na mesma conta, preserva posição e embaralho. */
+function fcSyncAccount(){
+  var key=flashcardsKey();
+  if(key===fcLoadedKey&&fcDeck)return;
+  fcLoadedKey=key;
+  fcMarks=loadFlashcardMarks();
+  fcRebuildDeck(true);
+}
+function fcCurrent(){
+  if(!fcDeck||!fcDeck.length)return null;
+  return GLOSSARY[fcDeck[fcPos]];
+}
+function fcBuildCats(){
+  var el=document.getElementById('fcCats');if(!el||el.children.length)return;
+  var counts={todas:GLOSSARY.length};
+  GLOSSARY.forEach(function(t){counts[t[0]]=(counts[t[0]]||0)+1;});
+  var opts=[{id:'todas',label:'Todas'}].concat(GLOSSARY_CATS);
+  opts.forEach(function(c){
+    var b=document.createElement('button');b.type='button';
+    b.setAttribute('data-fc-cat',c.id);
+    b.setAttribute('aria-label','Flashcards: '+(c.id==='todas'?'todas as categorias':c.label)+', '+counts[c.id]+(counts[c.id]===1?' termo':' termos'));
+    b.innerHTML=c.label+' <span class="f-count">'+counts[c.id]+'</span>';
+    b.onclick=function(){
+      fcCat=c.id;
+      fcRebuildDeck(true);
+      fcPaint(true);
+    };
+    el.appendChild(b);
+  });
+}
+function fcFaceFront(t){
+  var front=document.getElementById('fcFront');
+  front.innerHTML='';
+  var tag=document.createElement('span');tag.className='tag blue';
+  tag.textContent=glossCatLabel(t[0]);front.appendChild(tag);
+  var term=document.createElement('span');term.className='fc-term';
+  term.textContent=t[1];front.appendChild(term);
+  if(t[2]){
+    var pron=document.createElement('span');pron.className='fc-pron';
+    pron.textContent='🔊 '+t[2];front.appendChild(pron);
+  }
+  var hint=document.createElement('span');hint.className='fc-hintline';
+  hint.textContent='Toque no cartão para virar';front.appendChild(hint);
+}
+function fcFaceBack(t){
+  var back=document.getElementById('fcBack');
+  back.innerHTML='';
+  var term=document.createElement('span');term.className='fc-back-term';
+  term.textContent=t[1]+' · '+glossCatLabel(t[0]);back.appendChild(term);
+  var trans=document.createElement('span');trans.className='fc-trans';
+  trans.textContent=t[3];back.appendChild(trans);
+  if(t[4]){
+    var explain=document.createElement('p');explain.className='fc-explain';
+    explain.textContent=t[4];back.appendChild(explain);
+  }
+  if(t[5]){
+    var wrap=document.createElement('div');wrap.className='fc-example';
+    var lab=document.createElement('span');lab.className='ex-label';
+    lab.textContent='Exemplo de uso';wrap.appendChild(lab);
+    var code=document.createElement('code');code.textContent=t[5];
+    wrap.appendChild(code);back.appendChild(wrap);
+  }
+  var hint=document.createElement('span');hint.className='fc-hintline';
+  hint.textContent='Toque no cartão para voltar';back.appendChild(hint);
+}
+/* Desenha a seção a partir do estado atual. Com snap=true a troca
+   de cartão acontece sem animar o "desvirar" (o cartão novo já
+   nasce de frente); virar/desvirar o mesmo cartão anima suave,
+   exceto com prefers-reduced-motion (CSS desliga a transição). */
+function fcPaint(snap){
+  var box=document.getElementById('flashcardsBox');if(!box)return;
+  fcBuildCats();
+  var catBtns=box.querySelectorAll('#fcCats button[data-fc-cat]');
+  catBtns.forEach(function(b){
+    var on=b.getAttribute('data-fc-cat')===fcCat;
+    b.classList.toggle('on',on);
+    b.setAttribute('aria-pressed',on?'true':'false');
+  });
+  var onlyBtn=document.getElementById('fcOnlyLearning');
+  if(onlyBtn){
+    onlyBtn.classList.toggle('on',fcOnlyLearning);
+    onlyBtn.setAttribute('aria-pressed',fcOnlyLearning?'true':'false');
+  }
+  var terms=fcCategoryTerms();
+  var known=0;
+  terms.forEach(function(i){
+    if(fcMarks[fcTermKey(GLOSSARY[i])]==='known')known++;
+  });
+  var label=document.getElementById('fcProgressLabel');
+  if(label)label.textContent=known+' de '+terms.length+' dominados'
+    +(fcCat==='todas'?'':' em '+glossCatLabel(fcCat));
+  var pct=terms.length?Math.round(known/terms.length*100):0;
+  var fill=document.getElementById('fcFill');
+  if(fill)fill.style.width=pct+'%';
+  var bar=document.getElementById('fcBar');
+  if(bar)bar.setAttribute('aria-valuenow',String(pct));
+  var allKnown=terms.length>0&&known===terms.length;
+  var congrats=document.getElementById('fcCongrats');
+  if(congrats){
+    congrats.style.display=allKnown?'flex':'none';
+    var cText=document.getElementById('fcCongratsText');
+    if(cText&&allKnown)cText.innerHTML='<b>🎉 Parabéns!</b> Você dominou todos os '
+      +terms.length+(terms.length===1?' cartão':' cartões')
+      +(fcCat==='todas'?' dos flashcards':' de '+glossCatLabel(fcCat))
+      +'. Quer treinar de novo? Recomece os flashcards — apaga só as marcações dos cartões.';
+  }
+  var t=fcCurrent();
+  var card=document.getElementById('fcCard');
+  var empty=document.getElementById('fcEmpty');
+  var pos=document.getElementById('fcPos');
+  var controls=box.querySelectorAll('#fcControls .btn');
+  if(!t){
+    if(card)card.style.display='none';
+    if(empty)empty.style.display='block';
+    if(pos)pos.textContent='';
+    controls.forEach(function(b){b.disabled=true;});
+    return;
+  }
+  if(card)card.style.display='';
+  if(empty)empty.style.display='none';
+  controls.forEach(function(b){b.disabled=false;});
+  var mark=fcMarks[fcTermKey(t)];
+  if(pos)pos.textContent='Cartão '+(fcPos+1)+' de '+fcDeck.length
+    +(mark==='known'?' · ✓ já sei':(mark==='learning'?' · ↻ ainda aprendendo':''));
+  var inner=document.getElementById('fcInner');
+  if(snap&&inner)inner.classList.add('fc-noanim');
+  fcFaceFront(t);
+  fcFaceBack(t);
+  if(inner)inner.classList.toggle('flipped',fcFlipped);
+  var front=document.getElementById('fcFront');
+  var back=document.getElementById('fcBack');
+  if(front)front.setAttribute('aria-hidden',fcFlipped?'true':'false');
+  if(back)back.setAttribute('aria-hidden',fcFlipped?'false':'true');
+  if(card)card.setAttribute('aria-label',fcFlipped
+    ?'Flashcard: '+t[1]+' significa “'+t[3]+'”. Toque para voltar à frente do cartão.'
+    :'Flashcard: '+t[1]+' ('+glossCatLabel(t[0])+'). Toque para virar e ver a tradução.');
+  if(snap&&inner){
+    void inner.offsetWidth; /* aplica o estado sem animar */
+    inner.classList.remove('fc-noanim');
+  }
+}
+function fcFlip(){
+  if(!fcCurrent())return;
+  fcFlipped=!fcFlipped;
+  fcPaint(false);
+}
+function fcGo(delta){
+  if(!fcDeck||!fcDeck.length)return;
+  fcPos=(fcPos+delta+fcDeck.length)%fcDeck.length;
+  fcFlipped=false;
+  fcPaint(true);
+}
+function fcMark(value){
+  var t=fcCurrent();if(!t)return;
+  fcMarks[fcTermKey(t)]=value;
+  saveFlashcardMarks();
+  if(fcOnlyLearning&&value==='known'){
+    /* O cartão sai do baralho "só aprendendo": o próximo desliza
+       para o lugar dele (ou volta ao começo, se era o último). */
+    fcRebuildDeck(false);
+  }else if(fcDeck.length){
+    fcPos=(fcPos+1)%fcDeck.length;
+  }
+  fcFlipped=false;
+  fcPaint(true);
+}
+function fcShuffle(){
+  if(!fcDeck||fcDeck.length<2)return;
+  for(var i=fcDeck.length-1;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1));
+    var tmp=fcDeck[i];fcDeck[i]=fcDeck[j];fcDeck[j]=tmp;
+  }
+  fcPos=0;fcFlipped=false;
+  fcPaint(true);
+  toast('🔀 Cartões embaralhados. Bom treino!');
+}
+function fcRestart(btn){
+  /* Dois toques para confirmar, como no "Limpar histórico":
+     apaga SÓ as marcações dos flashcards desta conta. */
+  if(!btn.classList.contains('confirm')){
+    btn.classList.add('confirm');
+    btn.textContent='Toque de novo para apagar as marcações';
+    setTimeout(function(){
+      if(btn.isConnected){
+        btn.classList.remove('confirm');
+        btn.textContent='Recomeçar flashcards';
+      }
+    },3500);
+    return;
+  }
+  btn.classList.remove('confirm');
+  btn.textContent='Recomeçar flashcards';
+  fcMarks={};
+  saveFlashcardMarks();
+  fcRebuildDeck(true);
+  fcPaint(true);
+  toast('🃏 Flashcards recomeçados: marcações apagadas. Bons estudos!');
+}
+function fcWire(){
+  if(fcWired)return;
+  var box=document.getElementById('flashcardsBox');if(!box)return;
+  fcWired=true;
+  document.getElementById('fcCard').addEventListener('click',fcFlip);
+  document.getElementById('fcFlip').addEventListener('click',fcFlip);
+  document.getElementById('fcPrev').addEventListener('click',function(){fcGo(-1);});
+  document.getElementById('fcNext').addEventListener('click',function(){fcGo(1);});
+  document.getElementById('fcShuffle').addEventListener('click',fcShuffle);
+  document.getElementById('fcKnown').addEventListener('click',function(){fcMark('known');});
+  document.getElementById('fcLearning').addEventListener('click',function(){fcMark('learning');});
+  document.getElementById('fcOnlyLearning').addEventListener('click',function(){
+    fcOnlyLearning=!fcOnlyLearning;
+    fcRebuildDeck(true);
+    fcPaint(true);
+  });
+  var restart=document.getElementById('fcRestart');
+  restart.addEventListener('click',function(){fcRestart(restart);});
+  /* Teclado só dentro da seção (o ouvinte fica na caixa dos
+     flashcards) e nunca enquanto a pessoa digita num campo. */
+  box.addEventListener('keydown',function(e){
+    var el=e.target;
+    if(el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.tagName==='SELECT'||el.isContentEditable))return;
+    if(e.key==='ArrowLeft'){e.preventDefault();fcGo(-1);}
+    else if(e.key==='ArrowRight'){e.preventDefault();fcGo(1);}
+    else if(e.key===' '||e.key==='Enter'){
+      /* Em cima de um botão, espaço/Enter é o clique do botão. */
+      if(el&&el.tagName==='BUTTON')return;
+      e.preventDefault();fcFlip();
+    }
+  });
+}
+function renderFlashcards(){
+  fcSyncAccount();
+  fcWire();
+  fcPaint(true);
+}
+renderFlashcards();
 /* ============ TAMANHO DA FONTE DA AULA (A− / A / A+) ============
    Leitura confortável no player: três tamanhos discretos que mexem
    só no texto do conteúdo da aula (corpo, código, exercícios e
