@@ -405,7 +405,7 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--mut
   .qr-actions .btn{flex:1}
   .qr-wrong-item .btn{width:100%}
 }
-@media(prefers-reduced-motion:reduce){.qr-bar i{transition:none}}
+@media(prefers-reduced-motion:reduce){html:not(.comfort-motion-full) .qr-bar i{transition:none}}
 /* FLASHCARDS — INGLÊS PARA PROGRAMADORES (v24): os mesmos 64
    termos do glossário em cartões de virar, logo abaixo da
    "Revisão rápida do dia". Revisão pura: não paga XP. */
@@ -463,7 +463,7 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--mut
   .fc-controls .btn{flex:1 1 42%}
   .fc-congrats .btn{width:100%}
 }
-@media(prefers-reduced-motion:reduce){.fc-inner,.fc-bar i{transition:none}}
+@media(prefers-reduced-motion:reduce){html:not(.comfort-motion-full) .fc-inner,html:not(.comfort-motion-full) .fc-bar i{transition:none}}
 /* SUA SEMANA — XP dos últimos 7 dias, meta semanal e sequência */
 .week-box{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;margin-bottom:36px}
 .week-head h3{font-size:21px}
@@ -511,7 +511,7 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--mut
   .week-day{font-size:12px}
   .week-date{font-size:10px}
 }
-@media(prefers-reduced-motion:reduce){.week-bar,.week-goal-bar i{transition:none}}
+@media(prefers-reduced-motion:reduce){html:not(.comfort-motion-full) .week-bar,html:not(.comfort-motion-full) .week-goal-bar i{transition:none}}
 /* SUA JORNADA — nível, XP e marcos no topo da área logada */
 .sj-box{background:linear-gradient(135deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;padding:24px;margin-bottom:20px}
 .sj-head h3{font-size:21px}
@@ -549,7 +549,7 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--mut
   .sj-medal b{font-size:22px}
   .sj-xp{min-width:min(240px,100%)}
 }
-@media(prefers-reduced-motion:reduce){.sj-bar i{transition:none}}
+@media(prefers-reduced-motion:reduce){html:not(.comfort-motion-full) .sj-bar i{transition:none}}
 /* REVIEW — "Revisar o que aprendi" */
 .review-box{margin-top:28px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px}
 .review-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap}
@@ -702,6 +702,86 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--mut
   .search-row select{flex:1}
   .sr-item{padding:12px}
 }
+/* CONFORTO DE LEITURA (♿ acessibilidade): três interruptores no
+   painel do aluno — alto contraste, reduzir animações e
+   espaçamento maior. As escolhas viram classes no <html>
+   (comfort-contrast / comfort-reduce-motion / comfort-spacing),
+   então valem na hora em toda a plataforma, inclusive no player
+   da aula e nos projetos práticos, sem recarregar a página.
+   Complementa o tamanho de fonte A−/A/A+ já existente: nenhum
+   dos dois mexe no outro. Sem XP: é só conforto de leitura. */
+.comfort-box{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;margin-bottom:36px}
+.comfort-head h3{font-size:21px}
+.comfort-head p{color:var(--muted);font-size:14.5px;margin-top:2px;max-width:72ch}
+.comfort-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.comfort-toggle{display:flex;flex-direction:column;gap:8px;width:100%;min-height:132px;text-align:left;background:var(--panel2);border:1px solid var(--line-soft);border-radius:14px;padding:16px;color:var(--text);font-family:inherit;cursor:pointer}
+.comfort-toggle:hover{border-color:var(--blue)}
+.comfort-toggle:focus-visible{outline:3px solid var(--gold-light);outline-offset:3px}
+.comfort-toggle .ct-top{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
+.comfort-toggle .ct-title{font-family:"Plus Jakarta Sans";font-weight:800;font-size:16.5px;line-height:1.3}
+.comfort-switch{flex:0 0 auto;width:56px;height:32px;border-radius:999px;border:2px solid var(--line);background:var(--bg);position:relative;transition:background .18s ease,border-color .18s ease}
+.comfort-switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--muted);transition:transform .18s ease,background .18s ease}
+.comfort-toggle.on{border-color:var(--gold-dim);background:linear-gradient(160deg,rgba(217,166,46,.10),var(--panel2) 60%)}
+.comfort-toggle.on .comfort-switch{background:var(--gold);border-color:var(--gold)}
+.comfort-toggle.on .comfort-switch::after{transform:translateX(24px);background:#141003}
+.comfort-toggle .ct-desc{color:var(--muted);font-size:14px;line-height:1.55}
+.comfort-toggle .ct-state{font-family:"JetBrains Mono";font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted2)}
+.comfort-toggle.on .ct-state{color:var(--gold-light)}
+.comfort-foot{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.comfort-foot .btn{min-height:48px}
+.comfort-foot .btn:focus-visible{outline:3px solid var(--gold-light);outline-offset:3px}
+.comfort-status{color:var(--muted);font-size:13.5px;flex:1;min-width:min(260px,100%)}
+@media(max-width:860px){.comfort-grid{grid-template-columns:1fr}.comfort-toggle{min-height:0}}
+@media(max-width:760px){.comfort-box{padding:18px}.comfort-foot .btn{width:100%}}
+/* Alto contraste: reforça textos, bordas e botões em toda a
+   plataforma trocando as variáveis de cor — o azul/dourado da
+   GoodLearn continua, só que bem mais legível. */
+html.comfort-contrast{
+  --bg:#01030A; --bg2:#020612; --panel:#07122E; --panel2:#0A1A3D; --panel3:#10255A;
+  --line:#8FA6E8; --line-soft:#5D74B8;
+  --blue:#2F7CFF; --blue-dark:#1D4ED8; --blue-bright:#9CC4FF; --sky:#A5E3FF;
+  --gold:#FFC93C; --gold-light:#FFE08A; --gold-dim:#D9A62E;
+  --text:#FFFFFF; --muted:#DCE5FF; --muted2:#BCCBF5;
+  --green:#5EEAA0; --red:#FFB4B4;
+}
+html.comfort-contrast header{background:#000;border-bottom:2px solid var(--line)}
+html.comfort-contrast .btn{border-width:2px}
+html.comfort-contrast .btn-ghost{border-color:var(--muted2)}
+html.comfort-contrast .btn-ghost:hover{border-color:var(--gold-light);color:var(--gold-light)}
+html.comfort-contrast a{text-decoration-color:var(--gold-light)}
+html.comfort-contrast .nav-links a{color:var(--muted)}
+html.comfort-contrast .stage.locked{opacity:.88}
+html.comfort-contrast .badge{color:var(--muted)}
+html.comfort-contrast pre.code,html.comfort-contrast .lesson pre{background:#000;color:#F2F6FF;border-color:var(--line)}
+html.comfort-contrast .demo-mail{background:#000}
+html.comfort-contrast input.fi,html.comfort-contrast .search-row select,html.comfort-contrast .lesson-note textarea{border-color:var(--line)}
+html.comfort-contrast input.fi::placeholder,html.comfort-contrast .lesson-note textarea::placeholder{color:var(--muted2)}
+html.comfort-contrast :focus-visible{outline:3px solid var(--gold-light);outline-offset:2px}
+html.comfort-contrast ::selection{background:var(--gold);color:#141003}
+/* Reduzir animações: desliga transições/animações e a rolagem
+   suave. Vale também quando o aparelho pede menos movimento
+   (prefers-reduced-motion) e o aluno ainda não escolheu nada —
+   a classe é aplicada pelo JS a partir dessa preferência. */
+html.comfort-reduce-motion{scroll-behavior:auto!important}
+html.comfort-reduce-motion *,html.comfort-reduce-motion *::before,html.comfort-reduce-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+/* Espaçamento maior: mais respiro entre linhas e parágrafos no
+   conteúdo das aulas, nos projetos e nos textos longos, sem
+   esticar botões nem quebrar o layout. */
+html.comfort-spacing body{line-height:1.85}
+html.comfort-spacing .btn,html.comfort-spacing button{line-height:1.4}
+html.comfort-spacing .lesson p{line-height:1.95;margin-bottom:20px}
+html.comfort-spacing .lesson .quiz-question,html.comfort-spacing .lesson .quiz-fb,html.comfort-spacing .lesson .quiz-why{line-height:1.9}
+html.comfort-spacing .lesson .quiz-opts button{line-height:1.7;padding-top:15px;padding-bottom:15px}
+html.comfort-spacing .exercise p{line-height:1.9}
+html.comfort-spacing .exercise p+p{margin-top:12px}
+html.comfort-spacing .exercise.revise li{line-height:1.9;margin-bottom:12px}
+html.comfort-spacing .exercise .mm-expected{line-height:1.85;margin-top:16px}
+html.comfort-spacing .proj-steps li{line-height:1.9;margin-bottom:14px}
+html.comfort-spacing .lesson-note textarea{line-height:1.85}
+html.comfort-spacing .lesson pre{line-height:1.85}
+html.comfort-spacing .sec-head p,html.comfort-spacing .hero p.lead,html.comfort-spacing .privacy-card p,html.comfort-spacing .privacy-card li,html.comfort-spacing .course p,html.comfort-spacing .track p,html.comfort-spacing .track li,html.comfort-spacing .review-head p,html.comfort-spacing .fc-explain,html.comfort-spacing .qr-result-msg{line-height:1.85}
+html.comfort-spacing .privacy-card p{margin-bottom:14px}
+html.comfort-spacing .comfort-toggle .ct-desc{line-height:1.75}
 /* PREVIEW / LOCKED GATE */
 .preview-list{display:grid;gap:12px;margin-top:6px}
 .preview-item{display:flex;gap:14px;background:var(--panel);border:1px solid var(--line-soft);border-radius:14px;padding:16px}
@@ -747,7 +827,10 @@ body.unlocked #jornada{padding-top:40px}
   .nav .btn-sm{padding:8px 11px;font-size:13px;min-height:38px}
   section{padding:46px 0}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* O aparelho pedindo menos movimento é o padrão; se o aluno
+   desligar "Reduzir animações" no Conforto de leitura, a classe
+   comfort-motion-full faz a escolha dele valer por cima daqui. */
+@media(prefers-reduced-motion:reduce){html:not(.comfort-motion-full),html:not(.comfort-motion-full) *{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body class="locked">
@@ -1054,6 +1137,33 @@ body.unlocked #jornada{padding-top:40px}
               <p id="weekBestSub">Nenhum XP nos últimos 7 dias ainda. Hoje é um bom dia para começar.</p>
             </div>
           </div>
+        </div>
+      </div>
+      <div class="comfort-box" id="comfortBox" aria-label="Conforto de leitura">
+        <div class="comfort-head">
+          <h3>♿ Conforto de leitura</h3>
+          <p>Deixe a GoodLearn do seu jeito de ler: cada ajuste vale na hora, em toda a plataforma — inclusive nas aulas e nos projetos práticos — e fica guardado na sua conta neste navegador. Junto com o tamanho de fonte <b>A− / A / A+</b> dentro da aula, é só conforto: <b>não paga nem tira XP</b>.</p>
+        </div>
+        <div class="comfort-grid" role="group" aria-label="Ajustes de conforto de leitura">
+          <button type="button" class="comfort-toggle" id="comfortContrast" data-comfort="contrast" aria-pressed="false" aria-describedby="comfortContrastDesc">
+            <span class="ct-top"><span class="ct-title">Alto contraste</span><span class="comfort-switch" aria-hidden="true"></span></span>
+            <span class="ct-desc" id="comfortContrastDesc">Reforça o contraste dos textos, das bordas e dos botões em toda a plataforma, para ler sem forçar a vista.</span>
+            <span class="ct-state" data-comfort-state>Desligado</span>
+          </button>
+          <button type="button" class="comfort-toggle" id="comfortMotion" data-comfort="reduceMotion" aria-pressed="false" aria-describedby="comfortMotionDesc">
+            <span class="ct-top"><span class="ct-title">Reduzir animações</span><span class="comfort-switch" aria-hidden="true"></span></span>
+            <span class="ct-desc" id="comfortMotionDesc">Desliga animações, transições e a rolagem suave. Se o seu aparelho já pede menos movimento, ela começa ligada.</span>
+            <span class="ct-state" data-comfort-state>Desligado</span>
+          </button>
+          <button type="button" class="comfort-toggle" id="comfortSpacing" data-comfort="spacing" aria-pressed="false" aria-describedby="comfortSpacingDesc">
+            <span class="ct-top"><span class="ct-title">Espaçamento maior</span><span class="comfort-switch" aria-hidden="true"></span></span>
+            <span class="ct-desc" id="comfortSpacingDesc">Aumenta o espaço entre as linhas e os parágrafos das aulas e dos textos longos, para a leitura respirar.</span>
+            <span class="ct-state" data-comfort-state>Desligado</span>
+          </button>
+        </div>
+        <div class="comfort-foot">
+          <button type="button" class="btn btn-ghost" id="comfortReset">Voltar ao padrão</button>
+          <p class="comfort-status" id="comfortStatus" role="status" aria-live="polite">O padrão apaga só estas três escolhas — fonte da aula, anotações, aulas salvas, caderno de erros, flashcards, XP e progresso ficam como estão.</p>
         </div>
       </div>
       <div class="sec-head">
@@ -5789,6 +5899,8 @@ function shuffledQuiz(opts,rightIdx){
 function unlockPlatform(){
   document.body.classList.remove('locked');document.body.classList.add('unlocked');
   var cta=document.getElementById('headerCta');if(cta){cta.textContent='Minha jornada ↓';cta.setAttribute('href','#jornada');}
+  /* O conforto de leitura desta conta vale desde a entrada. */
+  if(typeof renderComfort==='function')renderComfort();
 }
 function lockPlatform(){
   /* Sair da conta para a leitura em voz alta na hora: a voz nunca
@@ -5797,6 +5909,10 @@ function lockPlatform(){
   document.body.classList.add('locked');document.body.classList.remove('unlocked');
   var cta=document.getElementById('headerCta');if(cta){cta.textContent='Criar conta grátis';cta.setAttribute('href','#acesso');}
   if(typeof closePlayer==='function'&&typeof current!=='undefined'&&current){try{closePlayer();}catch(e){}}
+  /* Ao sair, o conforto volta ao padrão/visitante: as escolhas da
+     conta que saiu não ficam aplicadas na prévia nem vazam para
+     a próxima conta neste navegador. */
+  if(typeof renderComfort==='function')renderComfort();
 }
 function isUnlocked(){return !!(state.user||state.userId);}
 
@@ -5981,6 +6097,10 @@ function renderDash(){
   /* "Sua semana" lê o XP por dia (eventos do servidor ou fallback
      local da sessão): acompanha login, carga da conta e cada XP. */
   if(typeof renderWeek==='function')renderWeek();
+  /* O "Conforto de leitura" guarda as escolhas por conta: ao
+     trocar de conta, os interruptores e o visual passam a ser
+     os da conta atual (sem conceder XP). */
+  if(typeof renderComfort==='function')renderComfort();
 }
 function addXp(amount,label){
   state.xp+=amount;state.xpToday+=amount;state.lessons+=1;
@@ -6295,7 +6415,9 @@ function openGlossary(){
   var tab=document.querySelector('.en-tabs button[data-en="vocab"]');
   if(tab)enTab(tab);
   var sec=document.getElementById('ingles');
-  if(sec)sec.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  /* Respeita o "Reduzir animações" do Conforto de leitura (que já
+     nasce do prefers-reduced-motion do aparelho, sem escolha). */
+  if(sec)sec.scrollIntoView({behavior:document.documentElement.classList.contains('comfort-reduce-motion')?'auto':'smooth'});
 }
 function renderQuiz(){
   var box=document.getElementById('quizBox');box.innerHTML='';
@@ -8167,6 +8289,169 @@ function renderFlashcards(){
   fcPaint(true);
 }
 renderFlashcards();
+/* ============ CONFORTO DE LEITURA (♿ acessibilidade) ============
+   Três interruptores no painel do aluno, complementando o
+   tamanho de fonte A−/A/A+ já existente (um não mexe no outro):
+   - "Alto contraste": reforça textos, bordas e botões;
+   - "Reduzir animações": desliga animações, transições e a
+     rolagem suave. Sem escolha do aluno, vale o
+     prefers-reduced-motion do aparelho como padrão inicial;
+     a escolha explícita dele vale por cima do aparelho;
+   - "Espaçamento maior": mais respiro entre linhas e
+     parágrafos nas aulas, nos projetos e nos textos longos.
+   Cada ajuste vale na hora (classes no <html>, sem recarregar)
+   e fica salvo no navegador separado por conta, com a MESMA
+   chave de conta das outras preferências locais (id do
+   Supabase ou e-mail; visitante usa chave própria) — sair e
+   entrar com outra conta mantém as escolhas de cada uma.
+   "Voltar ao padrão" apaga SÓ estas três escolhas. Não concede
+   XP e não toca em progresso, quiz, certificado, login,
+   Supabase nem em nenhuma outra preferência. */
+var comfortWired=false;
+var comfortLoadedKey=null; /* conta cujas escolhas estão em memória */
+var comfortPrefs={};       /* só as escolhas explícitas do aluno */
+var comfortMotionQuery=(typeof window!=='undefined'&&window.matchMedia)
+  ?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
+var COMFORT_LABELS={contrast:'“Alto contraste”',reduceMotion:'“Reduzir animações”',spacing:'“Espaçamento maior”'};
+var COMFORT_DEFAULT_STATUS='O padrão apaga só estas três escolhas — fonte da aula, anotações, aulas salvas, caderno de erros, flashcards, XP e progresso ficam como estão.';
+function comfortKey(){
+  var who=state.userId||state.user||'visitante';
+  return 'goodlearn:conforto-leitura:'+who;
+}
+function loadComfortPrefs(){
+  try{
+    var raw=localStorage.getItem(comfortKey());
+    var obj=raw?JSON.parse(raw):{};
+    if(!obj||typeof obj!=='object'||Array.isArray(obj))return {};
+    /* Só escolhas booleanas conhecidas; dado corrompido ou de
+       outro formato volta ao padrão em silêncio. */
+    var out={};
+    ['contrast','reduceMotion','spacing'].forEach(function(k){
+      if(typeof obj[k]==='boolean')out[k]=obj[k];
+    });
+    return out;
+  }catch(e){return {};}
+}
+function saveComfortPrefs(){
+  try{localStorage.setItem(comfortKey(),JSON.stringify(comfortPrefs));return true;}
+  catch(e){return false;}
+}
+/* O que vale agora: escolha explícita do aluno; sem escolha,
+   contraste e espaçamento desligados e as animações seguindo
+   o prefers-reduced-motion do aparelho. */
+function comfortEffective(){
+  return {
+    contrast:typeof comfortPrefs.contrast==='boolean'?comfortPrefs.contrast:false,
+    reduceMotion:typeof comfortPrefs.reduceMotion==='boolean'
+      ?comfortPrefs.reduceMotion
+      :!!(comfortMotionQuery&&comfortMotionQuery.matches),
+    spacing:typeof comfortPrefs.spacing==='boolean'?comfortPrefs.spacing:false
+  };
+}
+/* Troca de conta (login/logout/carga): recarrega as escolhas da
+   conta atual — nunca aplica o conforto de outra conta. */
+function comfortSyncAccount(){
+  var key=comfortKey();
+  if(key===comfortLoadedKey)return false;
+  comfortLoadedKey=key;
+  comfortPrefs=loadComfortPrefs();
+  return true;
+}
+function applyComfort(){
+  comfortSyncAccount();
+  var eff=comfortEffective();
+  var root=document.documentElement;
+  root.classList.toggle('comfort-contrast',eff.contrast);
+  root.classList.toggle('comfort-spacing',eff.spacing);
+  root.classList.toggle('comfort-reduce-motion',eff.reduceMotion);
+  /* Desligar "Reduzir animações" é escolha explícita: vale por
+     cima do prefers-reduced-motion do aparelho (ver o CSS). */
+  root.classList.toggle('comfort-motion-full',comfortPrefs.reduceMotion===false);
+  return eff;
+}
+function setComfortStatus(msg){
+  var el=document.getElementById('comfortStatus');
+  if(el)el.textContent=msg;
+}
+function paintComfort(){
+  var changed=comfortSyncAccount();
+  var eff=applyComfort();
+  var box=document.getElementById('comfortBox');
+  if(box){
+    box.querySelectorAll('[data-comfort]').forEach(function(btn){
+      var on=!!eff[btn.getAttribute('data-comfort')];
+      btn.classList.toggle('on',on);
+      btn.setAttribute('aria-pressed',on?'true':'false');
+      var st=btn.querySelector('[data-comfort-state]');
+      if(st)st.textContent=on?'Ligado':'Desligado';
+    });
+  }
+  if(changed)setComfortStatus(COMFORT_DEFAULT_STATUS);
+  return eff;
+}
+function toggleComfort(name){
+  if(!COMFORT_LABELS[name])return;
+  comfortSyncAccount();
+  comfortPrefs[name]=!comfortEffective()[name];
+  var saved=saveComfortPrefs();
+  paintComfort();
+  setComfortStatus(COMFORT_LABELS[name]+(comfortPrefs[name]?' ligado.':' desligado.')
+    +(saved?' A escolha fica guardada na sua conta neste navegador.'
+           :' Vale nesta visita — o navegador não deixou guardar a escolha.'));
+}
+function resetComfort(){
+  comfortSyncAccount();
+  comfortPrefs={};
+  var cleared=true;
+  try{localStorage.removeItem(comfortKey());}catch(e){cleared=false;}
+  var eff=paintComfort();
+  setComfortStatus('Conforto de leitura de volta ao padrão'
+    +(eff.reduceMotion?' — “Reduzir animações” segue ligada porque o seu aparelho pede menos movimento.':'.')
+    +' Fonte da aula, anotações, aulas salvas, caderno de erros, flashcards, XP e progresso não foram tocados.'
+    +(cleared?'':' (O navegador não deixou apagar a escolha guardada.)'));
+}
+function wireComfort(){
+  if(comfortWired)return;
+  var box=document.getElementById('comfortBox');if(!box)return;
+  comfortWired=true;
+  box.querySelectorAll('[data-comfort]').forEach(function(btn){
+    btn.addEventListener('click',function(){toggleComfort(btn.getAttribute('data-comfort'));});
+  });
+  var reset=document.getElementById('comfortReset');
+  if(reset)reset.addEventListener('click',resetComfort);
+  /* Se o aparelho mudar o pedido de menos movimento e o aluno
+     ainda não escolheu nada, o padrão acompanha na hora. */
+  if(comfortMotionQuery){
+    var onMotionChange=function(){
+      if(typeof comfortPrefs.reduceMotion!=='boolean')paintComfort();
+    };
+    if(comfortMotionQuery.addEventListener)comfortMotionQuery.addEventListener('change',onMotionChange);
+    else if(comfortMotionQuery.addListener)comfortMotionQuery.addListener(onMotionChange);
+  }
+}
+function renderComfort(){
+  wireComfort();
+  paintComfort();
+}
+renderComfort();
+/* Rolagem suave também é movimento: com "Reduzir animações"
+   ligado, qualquer scrollIntoView({behavior:'smooth'}) da
+   plataforma vira salto direto, sem mexer em cada chamada. */
+if(typeof Element!=='undefined'&&Element.prototype.scrollIntoView
+   &&!Element.prototype.__comfortScrollPatched){
+  var nativeScrollIntoView=Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView=function(opts){
+    if(opts&&typeof opts==='object'&&opts.behavior==='smooth'
+       &&document.documentElement.classList.contains('comfort-reduce-motion')){
+      var copy={};
+      Object.keys(opts).forEach(function(k){copy[k]=opts[k];});
+      copy.behavior='auto';
+      opts=copy;
+    }
+    return nativeScrollIntoView.call(this,opts);
+  };
+  Element.prototype.__comfortScrollPatched=true;
+}
 /* ============ TAMANHO DA FONTE DA AULA (A− / A / A+) ============
    Leitura confortável no player: três tamanhos discretos que mexem
    só no texto do conteúdo da aula (corpo, código, exercícios e
