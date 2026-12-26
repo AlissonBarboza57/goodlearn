@@ -362,6 +362,65 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--mut
   .today-stats{grid-template-columns:repeat(2,1fr)}
   .today-stat:last-child{grid-column:1/-1}
 }
+/* POR ONDE COMEÇAR? (v26) — nivelamento rápido de 4 perguntas que
+   recomenda um dos 18 cursos reais como ponto de partida. Fica logo
+   abaixo do "Hoje na GoodLearn"; o questionário acontece dentro do
+   card. O texto acompanha o tamanho de fonte da aula (A−/A/A+), via
+   --lfs, e o Conforto de leitura (contraste pelas variáveis,
+   espaçamento e redução de animações pelas classes no <html>).
+   Nivelamento é orientação: não paga XP. */
+.start-box{--lfs:1;background:linear-gradient(160deg,rgba(217,166,46,.10),var(--panel) 55%);border:1px solid var(--gold-dim);border-radius:20px;padding:24px;margin-bottom:20px}
+.start-box[data-fs="pequena"]{--lfs:.9}
+.start-box[data-fs="grande"]{--lfs:1.16}
+.start-head h3{font-size:calc(21px*var(--lfs,1))}
+.start-head p{color:var(--muted);font-size:calc(14.5px*var(--lfs,1));margin-top:2px;max-width:72ch}
+.start-head p b{color:var(--gold-light)}
+.start-idle{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line-soft);border-radius:14px;padding:18px;margin-top:16px}
+.start-idle .start-t{flex:1;min-width:min(260px,100%)}
+.start-title{font-family:"Plus Jakarta Sans";font-size:calc(17px*var(--lfs,1));font-weight:800;line-height:1.35}
+.start-sub{color:var(--muted);font-size:calc(14px*var(--lfs,1));margin-top:3px}
+.start-sub b{color:var(--gold-light)}
+.start-session{margin-top:16px;background:var(--panel2);border:1px solid var(--line-soft);border-radius:14px;padding:18px}
+.start-progress-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.start-progress-label{font-family:"JetBrains Mono";font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-light)}
+.start-exit-note{color:var(--muted2);font-size:12.5px}
+.start-bar{height:12px;background:var(--bg);border:1px solid var(--line-soft);border-radius:99px;overflow:hidden;margin:10px 0 14px}
+.start-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold-dim),var(--gold));transition:width .45s ease}
+.start-question{font-family:"Plus Jakarta Sans";font-size:calc(19px*var(--lfs,1));font-weight:800;line-height:1.4;margin:6px 0 14px;overflow-wrap:break-word}
+.start-question:focus{outline:none}
+.start-opts{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.start-opt{text-align:left;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:11px;padding:14px 16px;min-height:56px;cursor:pointer;font-size:calc(16px*var(--lfs,1));font-family:inherit;font-weight:700;line-height:1.4;min-width:0;overflow-wrap:break-word}
+.start-opt span{display:block;font-weight:400;color:var(--muted);font-size:calc(13.5px*var(--lfs,1));margin-top:2px}
+.start-opt:hover{border-color:var(--gold)}
+.start-opt.on{border-color:var(--gold);background:rgba(217,166,46,.12)}
+.start-opt:focus-visible,.start-box .btn:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.start-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.start-actions .spacer{flex:1}
+.start-actions .btn:disabled{opacity:.45;cursor:default}
+.start-result{margin-top:16px;background:var(--panel2);border:1px solid var(--gold-dim);border-radius:14px;padding:18px}
+.start-result-label{font-family:"JetBrains Mono";font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-light)}
+.start-result-course{font-family:"Plus Jakarta Sans";font-size:calc(24px*var(--lfs,1));font-weight:800;line-height:1.25;margin:6px 0 4px;overflow-wrap:break-word}
+.start-result-course:focus{outline:none}
+.start-why{color:var(--muted);font-size:calc(15px*var(--lfs,1));max-width:66ch}
+.start-why b{color:var(--text)}
+.start-rhythm{color:var(--muted);font-size:calc(14.5px*var(--lfs,1));margin-top:10px;max-width:66ch}
+.start-rhythm b{color:var(--gold-light)}
+.start-progress-note{font-weight:700;color:var(--green);font-size:calc(14.5px*var(--lfs,1));margin-top:10px}
+.start-answers{color:var(--muted2);font-size:calc(13px*var(--lfs,1));margin-top:12px}
+html.comfort-contrast .start-opt{border-color:var(--line)}
+html.comfort-contrast .start-opt:focus-visible,html.comfort-contrast .start-box .btn:focus-visible{outline:3px solid var(--gold-light)}
+html.comfort-spacing .start-head p,html.comfort-spacing .start-sub,html.comfort-spacing .start-why,html.comfort-spacing .start-rhythm{line-height:1.85}
+html.comfort-spacing .start-opt{line-height:1.6;padding-top:17px;padding-bottom:17px}
+@media(max-width:760px){
+  .start-box{padding:18px}
+  .start-idle{flex-direction:column;align-items:stretch}
+  .start-idle .btn{width:100%}
+  .start-session,.start-result{padding:16px 14px}
+  .start-question{font-size:calc(17.5px*var(--lfs,1))}
+  .start-actions .btn{flex:1}
+  .start-actions .spacer{display:none}
+}
+@media(prefers-reduced-motion:reduce){html:not(.comfort-motion-full) .start-bar i{transition:none}}
 /* REVISÃO RÁPIDA DO DIA — até 5 perguntas dos quizzes das aulas
    já concluídas, só para fixar (sem XP duplicado). Fica logo abaixo
    do painel "Hoje na GoodLearn"; a sessão acontece dentro do card. */
@@ -1051,6 +1110,13 @@ body.unlocked #jornada{padding-top:40px}
           </div>
           <button type="button" class="btn btn-blue" onclick="openGlossary()">Abrir o glossário →</button>
         </div>
+      </div>
+      <div class="start-box" id="startBox" aria-label="Por onde começar?">
+        <div class="start-head">
+          <h3>🧭 Por onde começar?</h3>
+          <p>Não sabe qual dos <b>18 cursos</b> fazer primeiro? Responda <b>4 perguntas rápidas</b> e a GoodLearn indica o curso que mais combina com o seu momento, seu objetivo e o tempo que você tem por dia. É só orientação: <b>não paga XP</b> e você pode refazer quando quiser.</p>
+        </div>
+        <div id="startBody"></div>
       </div>
       <div class="qr-box" id="quickReviewBox" aria-label="Revisão rápida do dia">
         <div class="qr-head">
@@ -6084,6 +6150,11 @@ function renderDash(){
   /* O painel "Hoje na GoodLearn" lê o mesmo progresso: acompanha
      login, carga da conta e cada aula/projeto concluído. */
   if(typeof renderToday==='function')renderToday();
+  /* O "Por onde começar?" guarda a recomendação por conta: ao
+     trocar de conta, a seção passa a mostrar a da conta atual (e
+     reconhece o progresso já feito no curso recomendado), sem
+     interromper um questionário em andamento da mesma conta. */
+  if(typeof renderStartGuide==='function')renderStartGuide();
   /* A "Revisão rápida do dia" lê as aulas concluídas: acompanha
      login, carga da conta e cada aula concluída (sem conceder XP
      e sem interromper uma sessão em andamento da mesma conta). */
@@ -7267,6 +7338,313 @@ function renderToday(){
   }
   document.getElementById('todayNextBtn').onclick=(function(s,ix){return function(){openCourse(s,ix);};})(target.slug,target.idx);
 }
+/* ============ POR ONDE COMEÇAR? (NIVELAMENTO) ============
+   Quatro perguntas rápidas (experiência, objetivo, área e tempo
+   por dia) que recomendam UM dos 18 cursos reais da plataforma
+   como ponto de partida, com o porquê e um ritmo diário coerente
+   com o tempo escolhido. A recomendação fica salva no navegador
+   (localStorage), separada por conta, no mesmo padrão do "Para
+   revisar" — visitante usa uma chave própria. É só orientação:
+   NÃO concede XP e NÃO altera progresso, certificados nem
+   qualquer dado do servidor. Cancelar no meio não salva nada (e
+   mantém a recomendação anterior, se houver); refazer substitui
+   só ao concluir; limpar apaga só esta recomendação. */
+var START_QUESTIONS=[
+  {id:'exp',q:'Qual é a sua experiência com programação?',opts:[
+    {id:'nunca',label:'Nunca programei',sub:'Estou começando do zero, sem pressa'},
+    {id:'pouco',label:'Já vi um pouco',sub:'Já vi código e entendo o básico'},
+    {id:'projetos',label:'Já faço projetos pequenos',sub:'Já construo coisas por conta própria'},
+    {id:'trabalho',label:'Já trabalho com isso',sub:'Programação já faz parte do meu trabalho'}
+  ]},
+  {id:'goal',q:'Qual é o seu objetivo principal?',opts:[
+    {id:'emprego',label:'Conseguir um emprego',sub:'Quero entrar (ou crescer) na área'},
+    {id:'criar',label:'Criar sites e apps',sub:'Quero tirar minhas ideias do papel'},
+    {id:'automatizar',label:'Automatizar tarefas e dados',sub:'Quero o computador trabalhando por mim'},
+    {id:'curiosidade',label:'Só curiosidade e hobby',sub:'Quero aprender por prazer, no meu ritmo'}
+  ]},
+  {id:'area',q:'Qual área chama mais a sua atenção?',opts:[
+    {id:'visual',label:'Visual e sites',sub:'O que aparece na tela, bonito e clicável'},
+    {id:'bastidores',label:'Lógica e bastidores',sub:'Como os sistemas funcionam por dentro'},
+    {id:'dados',label:'Dados e inteligência artificial',sub:'Números, planilhas, modelos e previsões'},
+    {id:'jogos',label:'Jogos e apps de celular',sub:'Coisas para jogar e usar no bolso'}
+  ]},
+  {id:'time',q:'Quanto tempo por dia você tem para estudar?',opts:[
+    {id:'15',label:'15 minutos',sub:'Um pouquinho todo dia, sem falhar'},
+    {id:'30',label:'30 minutos',sub:'Uma aula por dia, com calma'},
+    {id:'60',label:'1 hora ou mais',sub:'Quero avançar rápido'}
+  ]}
+];
+/* Pontos de cada resposta para os cursos reais (slugs de COURSES):
+   experiência puxa para a base ou para a especialização, objetivo
+   e área puxam para a trilha certa. Empate resolve pela ordem de
+   START_TIE_ORDER (base primeiro). */
+var START_POINTS={
+  nunca:{logica:2,python:1,js:1,git:1},
+  pouco:{logica:1,python:1,js:1,sql:1,flutter:1},
+  projetos:{node:1,'ts-react':1,flutter:1,sql:1},
+  trabalho:{'ts-react':2,node:1,java:1,devops:1,go:1,rust:1},
+  emprego:{java:2,'ts-react':2,js:1,node:1,sql:1,git:1},
+  criar:{flutter:3,js:2,'ts-react':2,node:1,php:1},
+  automatizar:{python:3,sql:2,go:1},
+  curiosidade:{logica:1,python:1,cpp:1,js:1},
+  visual:{js:4,'ts-react':3,flutter:1},
+  bastidores:{node:4,java:3,go:2,php:2,csharp:2,logica:1},
+  dados:{python:4,sql:3,nosql:1},
+  jogos:{flutter:4,cpp:3,kotlin:2,swift:2}
+};
+var START_TIE_ORDER=['logica','python','js','flutter','sql','java','node','ts-react','cpp','kotlin','swift','php','csharp','go','git','devops','nosql','rust'];
+var START_WHY={
+  logica:'ele constrói a base de raciocínio que todas as outras linguagens usam',
+  python:'ele é direto para automatizar tarefas e trabalhar com dados desde as primeiras aulas',
+  js:'é a linguagem dos sites e você vê cada avanço na tela, na hora',
+  'ts-react':'ele junta tipagem e componentes para construir interfaces profissionais',
+  node:'ele mostra como funcionam os bastidores e as APIs por trás dos apps',
+  java:'é a stack corporativa mais pedida em vagas de back-end',
+  csharp:'ele abre a stack Microsoft, forte em empresas e sistemas internos',
+  go:'ele é feito para serviços rápidos e concorrentes, o queridinho da nuvem',
+  rust:'ele entrega performance com segurança de memória, nível expert',
+  php:'ele move boa parte da web e o Laravel acelera a criação de sistemas',
+  kotlin:'é o caminho nativo para apps Android publicados na Play Store',
+  swift:'é o caminho nativo para apps iPhone e iPad com SwiftUI',
+  flutter:'com um código só você publica app para Android e iOS',
+  sql:'ele ensina a guardar e consultar dados do jeito que os sistemas reais fazem',
+  nosql:'ele cobre documentos, cache e filas para sistemas em escala',
+  cpp:'ele é a base de games, engines e sistemas de alta performance',
+  git:'ele ensina o fluxo de trabalho que todo time de desenvolvimento usa',
+  devops:'ele tira seu projeto da sua máquina e coloca no mundo, com Docker e deploy'
+};
+var START_EXP_FRAG={
+  nunca:'você está começando do zero',
+  pouco:'você já viu um pouco de código',
+  projetos:'você já faz projetos pequenos',
+  trabalho:'você já trabalha com programação'
+};
+var START_AREA_FRAG={
+  visual:'quer ver o resultado na tela, em sites',
+  bastidores:'curte a lógica por trás dos sistemas',
+  dados:'se interessa por dados e inteligência artificial',
+  jogos:'sonha com jogos e apps de celular'
+};
+var START_GOAL_FRAG={
+  emprego:'conseguir um emprego na área',
+  criar:'criar sites e apps',
+  automatizar:'automatizar tarefas e trabalhar com dados',
+  curiosidade:'aprender por curiosidade, no seu ritmo'
+};
+var START_RHYTHM={
+  '15':'Ritmo sugerido: <b>15 min por dia</b> — meia aula por dia, fechando <b>1 aula a cada dois dias (≈55 XP)</b>, e a ⚡ Revisão rápida nos dias mais leves. Constância todo dia vale mais que pressa rumo à meta de 150 XP.',
+  '30':'Ritmo sugerido: <b>30 min por dia</b> — <b>1 aula por dia ≈ 55 XP</b> (quiz + conclusão). Somando a ⚡ Revisão rápida e, quando der, uma segunda aula curta, você chega perto da meta diária de 150 XP.',
+  '60':'Ritmo sugerido: <b>1 hora ou mais por dia</b> — <b>2 a 3 aulas por dia ≈ 110–165 XP</b>, ritmo para bater a meta diária de 150 XP e ainda sobrar fôlego para a ⚡ Revisão rápida.'
+};
+var startSession=null; /* {owner, step, answers:{}} em memória */
+function startOwner(){return state.userId||state.user||'visitante';}
+function startGuideKey(){return 'goodlearn:por-onde-comecar:'+startOwner();}
+function startAnswerLabel(qid,aid){
+  for(var i=0;i<START_QUESTIONS.length;i++){
+    if(START_QUESTIONS[i].id!==qid)continue;
+    var opts=START_QUESTIONS[i].opts;
+    for(var j=0;j<opts.length;j++)if(opts[j].id===aid)return opts[j].label;
+  }
+  return null;
+}
+function loadStartGuide(){
+  try{
+    var raw=localStorage.getItem(startGuideKey());
+    var obj=raw?JSON.parse(raw):null;
+    if(!obj||typeof obj!=='object'||Array.isArray(obj))return null;
+    /* Só vale se aponta para um curso real e as 4 respostas são
+       opções conhecidas; dado corrompido some em silêncio. */
+    if(!courseBySlug(obj.slug)||!obj.answers||typeof obj.answers!=='object')return null;
+    var answers={};
+    for(var i=0;i<START_QUESTIONS.length;i++){
+      var qid=START_QUESTIONS[i].id;
+      if(!startAnswerLabel(qid,obj.answers[qid]))return null;
+      answers[qid]=obj.answers[qid];
+    }
+    return {slug:obj.slug,answers:answers,at:(typeof obj.at==='number'?obj.at:null)};
+  }catch(e){return null;}
+}
+function saveStartGuide(rec){
+  try{localStorage.setItem(startGuideKey(),JSON.stringify(rec));return true;}
+  catch(e){return false;}
+}
+function startRecommend(answers){
+  var scores={};
+  ['exp','goal','area'].forEach(function(qid){
+    var pts=START_POINTS[answers[qid]]||{};
+    Object.keys(pts).forEach(function(slug){scores[slug]=(scores[slug]||0)+pts[slug];});
+  });
+  var best=null,bestPts=-1;
+  START_TIE_ORDER.forEach(function(slug){
+    var p=scores[slug]||0;
+    if(p>bestPts&&courseBySlug(slug)){bestPts=p;best=slug;}
+  });
+  return best||'logica';
+}
+function startApplyFont(){
+  /* A seção acompanha o tamanho de fonte da aula (A−/A/A+)
+     salvo para esta conta, mesmo sem abrir o player. */
+  var box=document.getElementById('startBox');
+  if(box&&typeof loadLessonFontSize==='function')box.setAttribute('data-fs',loadLessonFontSize());
+}
+function renderStartGuide(){
+  var body=document.getElementById('startBody');
+  if(!body||!START_QUESTIONS)return;
+  startApplyFont();
+  /* Questionário em andamento da MESMA conta não é redesenhado
+     por atualizações do painel; se a conta trocou, ele é
+     descartado sem salvar nada. */
+  if(startSession){
+    if(startSession.owner===startOwner())return;
+    startSession=null;
+  }
+  var saved=loadStartGuide();
+  if(saved)startRenderResult(body,saved,false);
+  else startRenderIdle(body);
+}
+function startRenderIdle(body){
+  body.innerHTML='<div class="start-idle"><div class="start-t">'
+    +'<p class="start-title">Descubra seu ponto de partida em menos de 1 minuto</p>'
+    +'<p class="start-sub">Quatro perguntas sobre o seu momento e o seu objetivo — e você sai daqui com <b>um curso indicado</b>, o porquê da escolha e um ritmo diário que cabe no seu tempo.</p>'
+    +'</div><button type="button" class="btn btn-gold" id="startBeginBtn">Descobrir meu ponto de partida</button></div>';
+  document.getElementById('startBeginBtn').onclick=function(){startBegin();};
+}
+function startBegin(){
+  startSession={owner:startOwner(),step:0,answers:{}};
+  startRenderQuestion(true);
+}
+function startRenderQuestion(focusIt){
+  var body=document.getElementById('startBody');
+  if(!body||!startSession)return;
+  startApplyFont();
+  var step=startSession.step,total=START_QUESTIONS.length,q=START_QUESTIONS[step];
+  var chosen=startSession.answers[q.id];
+  var opts=q.opts.map(function(o){
+    var on=o.id===chosen;
+    return '<button type="button" class="start-opt'+(on?' on':'')+'" data-answer="'+o.id+'" aria-pressed="'+on+'">'
+      +escHtml(o.label)+'<span>'+escHtml(o.sub)+'</span></button>';
+  }).join('');
+  body.innerHTML='<div class="start-session">'
+    +'<div class="start-progress-line"><span class="start-progress-label" aria-live="polite">Pergunta '+(step+1)+' de '+total+'</span>'
+    +'<span class="start-exit-note">Cancelar não salva nada</span></div>'
+    +'<div class="start-bar" role="progressbar" aria-label="Progresso do nivelamento" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+(step+1)+'"><i style="width:'+Math.round((step+1)/total*100)+'%"></i></div>'
+    +'<h4 class="start-question" id="startQuestion" tabindex="-1">'+escHtml(q.q)+'</h4>'
+    +'<div class="start-opts" role="group" aria-label="Opções da pergunta '+(step+1)+' de '+total+'">'+opts+'</div>'
+    +'<div class="start-actions">'
+    +'<button type="button" class="btn btn-ghost" id="startBackBtn"'+(step===0?' disabled':'')+'>← Voltar</button>'
+    +'<span class="spacer"></span>'
+    +'<button type="button" class="btn btn-ghost" id="startCancelBtn">✕ Cancelar</button>'
+    +'</div></div>';
+  Array.prototype.forEach.call(body.querySelectorAll('.start-opt'),function(btn){
+    btn.onclick=function(){startAnswer(btn.getAttribute('data-answer'));};
+  });
+  /* Setas ↑/↓ (e ←/→) passeiam pelas opções; Enter/Espaço escolhe
+     (comportamento nativo do botão). */
+  var optBtns=body.querySelectorAll('.start-opt');
+  Array.prototype.forEach.call(optBtns,function(btn,i){
+    btn.onkeydown=function(e){
+      var dir=(e.key==='ArrowDown'||e.key==='ArrowRight')?1:((e.key==='ArrowUp'||e.key==='ArrowLeft')?-1:0);
+      if(!dir)return;
+      e.preventDefault();
+      var next=optBtns[(i+dir+optBtns.length)%optBtns.length];
+      if(next)next.focus();
+    };
+  });
+  var back=document.getElementById('startBackBtn');
+  if(back)back.onclick=function(){
+    if(startSession&&startSession.step>0){startSession.step--;startRenderQuestion(true);}
+  };
+  document.getElementById('startCancelBtn').onclick=function(){startCancel();};
+  if(focusIt){
+    var h=document.getElementById('startQuestion');
+    if(h)h.focus({preventScroll:true});
+  }
+}
+function startAnswer(aid){
+  if(!startSession)return;
+  var q=START_QUESTIONS[startSession.step];
+  if(!startAnswerLabel(q.id,aid))return;
+  startSession.answers[q.id]=aid;
+  if(startSession.step<START_QUESTIONS.length-1){
+    startSession.step++;
+    startRenderQuestion(true);
+    return;
+  }
+  /* Última resposta: só agora a recomendação é calculada e salva
+     (substituindo a anterior, se era um refazer). Sem XP. */
+  var answers=startSession.answers;
+  var rec={slug:startRecommend(answers),answers:answers,at:Date.now()};
+  startSession=null;
+  var savedOk=saveStartGuide(rec);
+  var body=document.getElementById('startBody');
+  if(body)startRenderResult(body,rec,true);
+  var c=courseBySlug(rec.slug);
+  toast(savedOk
+    ?'🧭 Ponto de partida salvo: '+(c?c.title:rec.slug)+'. Bons estudos!'
+    :'🧭 Recomendação pronta: '+(c?c.title:rec.slug)+' (não deu para salvar neste navegador).');
+}
+function startCancel(){
+  /* Fechar/cancelar descarta o questionário em memória: nada é
+     salvo e a recomendação anterior (se houver) continua valendo. */
+  startSession=null;
+  renderStartGuide();
+  var btn=document.getElementById('startBeginBtn')||document.getElementById('startRedoBtn');
+  if(btn)btn.focus({preventScroll:true});
+}
+function startRenderResult(body,rec,focusIt){
+  var c=courseBySlug(rec.slug);
+  if(!c){startRenderIdle(body);return;}
+  var a=rec.answers;
+  var why='Como '+START_EXP_FRAG[a.exp]+' e '+START_AREA_FRAG[a.area]
+    +', comece por <b>'+escHtml(c.title)+'</b>: '+START_WHY[rec.slug]
+    +' — um caminho direto para o seu objetivo de '+START_GOAL_FRAG[a.goal]+'.';
+  var info=(typeof courseProgressInfo==='function')?courseProgressInfo(c):null;
+  var note='',cta='Começar por este curso →';
+  if(info&&info.finished){
+    note='<p class="start-progress-note">🎉 Você já concluiu este curso — parabéns! Pode revisitar as aulas quando quiser, ou refazer o nivelamento para escolher o próximo passo.</p>';
+    cta='Revisar este curso →';
+  }else if(info&&info.status==='andamento'){
+    note='<p class="start-progress-note">▶ Você já começou este curso — continue de onde parou: '+info.done+' de '+info.total+' aulas concluídas.</p>';
+    cta='Continuar este curso →';
+  }
+  var answersLine=START_QUESTIONS.map(function(q){
+    return escHtml(startAnswerLabel(q.id,a[q.id])||'');
+  }).join(' · ');
+  body.innerHTML='<div class="start-result">'
+    +'<p class="start-result-label">Seu ponto de partida indicado</p>'
+    +'<h4 class="start-result-course" id="startResultCourse" tabindex="-1">'+escHtml(c.title)+'</h4>'
+    +'<p class="start-why">'+why+'</p>'
+    +'<p class="start-rhythm">'+(START_RHYTHM[a.time]||'')+'</p>'
+    +note
+    +'<p class="start-answers">Suas respostas: '+answersLine+'</p>'
+    +'<div class="start-actions">'
+    +'<button type="button" class="btn btn-gold" id="startOpenBtn">'+cta+'</button>'
+    +'<span class="spacer"></span>'
+    +'<button type="button" class="btn btn-ghost" id="startRedoBtn">Refazer o nivelamento</button>'
+    +'<button type="button" class="btn btn-ghost" id="startClearBtn">Limpar</button>'
+    +'</div></div>';
+  document.getElementById('startOpenBtn').onclick=function(){openCourse(rec.slug);};
+  document.getElementById('startRedoBtn').onclick=function(){startBegin();};
+  document.getElementById('startClearBtn').onclick=function(){
+    /* Limpar apaga SÓ a recomendação desta conta. */
+    try{localStorage.removeItem(startGuideKey());}catch(e){}
+    renderStartGuide();
+    toast('🧭 Recomendação apagada. Quando quiser, faça o nivelamento de novo.');
+    var btn=document.getElementById('startBeginBtn');
+    if(btn)btn.focus({preventScroll:true});
+  };
+  if(focusIt){
+    var h=document.getElementById('startResultCourse');
+    if(h)h.focus({preventScroll:true});
+  }
+}
+/* Esc durante o questionário cancela sem salvar (o Esc do player
+   continua valendo quando uma aula está aberta). */
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&startSession&&!current)startCancel();
+});
+renderStartGuide();
+
 /* ============ REVISÃO RÁPIDA DO DIA ============
    Sessão curta de fixação logo abaixo do "Hoje na GoodLearn":
    até 5 perguntas REAIS dos quizzes (lesson.q) das aulas que o
