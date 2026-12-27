@@ -421,6 +421,90 @@ html.comfort-spacing .start-opt{line-height:1.6;padding-top:17px;padding-bottom:
   .start-actions .spacer{display:none}
 }
 @media(prefers-reduced-motion:reduce){html:not(.comfort-motion-full) .start-bar i{transition:none}}
+/* SESSÃO DE FOCO (v27) — temporizador de estudo (15/25/45 min)
+   logo abaixo do "Por onde começar?", com mini-temporizador
+   flutuante que acompanha o aluno no painel, no curso e na aula.
+   O texto acompanha o tamanho de fonte da aula (A−/A/A+), via
+   --lfs, e o Conforto de leitura (contraste pelas variáveis,
+   espaçamento e redução de animações pelas classes no <html>).
+   Foco é ferramenta de estudo: não paga XP. */
+.focus-box{--lfs:1;background:linear-gradient(160deg,rgba(52,211,153,.09),var(--panel) 55%);border:1px solid rgba(52,211,153,.45);border-radius:20px;padding:24px;margin-bottom:20px}
+.focus-box[data-fs="pequena"],.focus-mini[data-fs="pequena"]{--lfs:.9}
+.focus-box[data-fs="grande"],.focus-mini[data-fs="grande"]{--lfs:1.16}
+.focus-head h3{font-size:calc(21px*var(--lfs,1))}
+.focus-head p{color:var(--muted);font-size:calc(14.5px*var(--lfs,1));margin-top:2px;max-width:72ch}
+.focus-head p b{color:var(--gold-light)}
+.focus-body{margin-top:16px;background:var(--panel2);border:1px solid var(--line-soft);border-radius:14px;padding:18px}
+.focus-durs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.focus-dur{background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:14px 10px;min-height:64px;cursor:pointer;font-family:"Plus Jakarta Sans";font-weight:800;font-size:calc(19px*var(--lfs,1));line-height:1.2}
+.focus-dur span{display:block;font-family:"Manrope";font-weight:600;font-size:calc(12.5px*var(--lfs,1));color:var(--muted);margin-top:2px}
+.focus-dur:hover:not(:disabled){border-color:var(--green)}
+.focus-dur.on{border-color:var(--green);background:rgba(52,211,153,.13);color:var(--text)}
+.focus-dur.on span{color:var(--green)}
+.focus-dur:disabled{opacity:.45;cursor:default}
+.focus-clock{text-align:center;margin:18px 0 4px}
+.focus-kind{font-family:"JetBrains Mono";font-size:calc(12.5px*var(--lfs,1));font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-light)}
+.focus-time{font-family:"JetBrains Mono";font-weight:700;font-size:calc(clamp(52px,11vw,76px)*var(--lfs,1));line-height:1.05;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.focus-bar{height:12px;background:var(--bg);border:1px solid var(--line-soft);border-radius:99px;overflow:hidden;margin:12px 0 6px}
+.focus-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue-dark),var(--green));transition:width .45s linear}
+.focus-box.is-break .focus-bar i{background:linear-gradient(90deg,var(--gold-dim),var(--sky))}
+.focus-status{color:var(--muted);font-size:calc(14px*var(--lfs,1));text-align:center;min-height:1.6em}
+.focus-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.focus-actions .btn{flex:1;min-height:52px;font-size:calc(15.5px*var(--lfs,1))}
+.focus-actions .btn:disabled{opacity:.45;cursor:default}
+.focus-done{margin-top:16px;background:linear-gradient(160deg,rgba(217,166,46,.13),var(--panel2) 60%);border:1px solid var(--gold-dim);border-radius:14px;padding:18px;text-align:center}
+.focus-done[hidden]{display:none}
+.focus-done-t{font-family:"Plus Jakarta Sans";font-size:calc(22px*var(--lfs,1));font-weight:800;line-height:1.3}
+.focus-done p{color:var(--muted);font-size:calc(14.5px*var(--lfs,1));margin-top:6px}
+.focus-done p b{color:var(--gold-light)}
+.focus-done-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.focus-done-actions .btn{min-height:52px;font-size:calc(15.5px*var(--lfs,1))}
+.focus-foot{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.focus-count{font-weight:700;font-size:calc(14.5px*var(--lfs,1))}
+.focus-count b{color:var(--gold-light);font-family:"JetBrains Mono"}
+.focus-sound{margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer;font-family:"Plus Jakarta Sans";font-weight:700;font-size:calc(13.5px*var(--lfs,1))}
+.focus-sound:hover{border-color:var(--green);color:var(--text)}
+.focus-sound.on{border-color:var(--green);color:var(--green)}
+.focus-box .btn:focus-visible,.focus-dur:focus-visible,.focus-sound:focus-visible,.focus-mini button:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+html.comfort-contrast .focus-dur{border-color:var(--line)}
+html.comfort-contrast .focus-dur.on{border-color:var(--green)}
+html.comfort-contrast .focus-box .btn:focus-visible,html.comfort-contrast .focus-dur:focus-visible,html.comfort-contrast .focus-sound:focus-visible,html.comfort-contrast .focus-mini button:focus-visible{outline:3px solid var(--gold-light)}
+html.comfort-spacing .focus-head p,html.comfort-spacing .focus-status,html.comfort-spacing .focus-done p{line-height:1.85}
+/* Mini-temporizador flutuante: canto inferior direito, acima do
+   player da aula (z 90) e abaixo do toast (z 99), compacto para
+   não cobrir os botões da aula nem atrapalhar no celular. */
+.focus-mini{--lfs:1;position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px);z-index:95;width:auto;max-width:360px;margin-left:auto;background:var(--panel3);border:1px solid rgba(52,211,153,.55);border-radius:16px;padding:12px 14px;box-shadow:0 14px 36px rgba(0,0,0,.45)}
+.focus-mini[hidden]{display:none}
+.focus-mini.is-break{border-color:rgba(125,211,252,.55)}
+.fm-row{display:flex;align-items:center;gap:12px}
+.fm-main{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.fm-main>div{min-width:0}
+.fm-icon{font-size:calc(22px*var(--lfs,1));line-height:1}
+.fm-label{font-size:calc(12px*var(--lfs,1));font-weight:700;color:var(--muted);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fm-time{font-family:"JetBrains Mono";font-weight:700;font-size:calc(26px*var(--lfs,1));line-height:1.1;font-variant-numeric:tabular-nums}
+.fm-actions{display:flex;gap:8px;flex:none}
+.fm-actions button,.fm-done-actions button{background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;min-height:44px;cursor:pointer;font-family:"Plus Jakarta Sans";font-weight:700;font-size:calc(13.5px*var(--lfs,1))}
+.fm-actions button:hover,.fm-done-actions button:hover{border-color:var(--green)}
+.fm-bar{height:6px;background:var(--bg);border:1px solid var(--line-soft);border-radius:99px;overflow:hidden;margin-top:10px}
+.fm-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue-dark),var(--green));transition:width .45s linear}
+.focus-mini.is-break .fm-bar i{background:linear-gradient(90deg,var(--gold-dim),var(--sky))}
+.fm-done[hidden]{display:none}
+.fm-done-t{font-family:"Plus Jakarta Sans";font-weight:800;font-size:calc(16.5px*var(--lfs,1));line-height:1.35}
+.fm-done p{color:var(--muted);font-size:calc(13.5px*var(--lfs,1));margin-top:4px}
+.fm-done-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.fm-done-actions button{flex:1}
+.fm-done-actions .fm-primary{background:var(--gold);border-color:var(--gold);color:#141003}
+@media(max-width:760px){
+  .focus-box{padding:18px}
+  .focus-body{padding:16px 14px}
+  .focus-actions .btn{flex:1 1 100%}
+  .focus-done-actions .btn{flex:1 1 100%}
+  .focus-sound{margin-left:0}
+  .focus-mini{padding:10px 12px}
+  .fm-time{font-size:calc(23px*var(--lfs,1))}
+  .fm-actions button{padding:10px 10px}
+}
+@media(prefers-reduced-motion:reduce){html:not(.comfort-motion-full) .focus-bar i,html:not(.comfort-motion-full) .fm-bar i{transition:none}}
 /* REVISÃO RÁPIDA DO DIA — até 5 perguntas dos quizzes das aulas
    já concluídas, só para fixar (sem XP duplicado). Fica logo abaixo
    do painel "Hoje na GoodLearn"; a sessão acontece dentro do card. */
@@ -1118,6 +1202,42 @@ body.unlocked #jornada{padding-top:40px}
         </div>
         <div id="startBody"></div>
       </div>
+      <div class="focus-box" id="focusBox" aria-label="Sessão de foco">
+        <div class="focus-head">
+          <h3>⏱️ Sessão de foco</h3>
+          <p>Estude sem distração: <b>escolha o tempo, aperte começar e estude só aquilo até o fim</b>. O temporizador continua visível num cantinho da tela enquanto você navega entre o painel, o curso e a aula. É só uma ferramenta de estudo: <b>não paga XP</b> e não mexe no seu progresso.</p>
+        </div>
+        <div class="focus-body">
+          <div class="focus-durs" role="group" aria-label="Duração da sessão de foco">
+            <button type="button" class="focus-dur" data-focus-min="15" aria-pressed="false">15 min<span>para aquecer</span></button>
+            <button type="button" class="focus-dur on" data-focus-min="25" aria-pressed="true">25 min<span>o clássico</span></button>
+            <button type="button" class="focus-dur" data-focus-min="45" aria-pressed="false">45 min<span>foco profundo</span></button>
+          </div>
+          <div class="focus-clock">
+            <p class="focus-kind" id="focusKind">Pronto para focar?</p>
+            <p class="focus-time" id="focusTime" role="timer" aria-live="off" aria-label="Tempo restante da sessão">25:00</p>
+          </div>
+          <div class="focus-bar" role="progressbar" aria-label="Progresso da sessão" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="focusBar"><i id="focusFill"></i></div>
+          <p class="focus-status" id="focusStatus" role="status" aria-live="polite">Escolha a duração e aperte Começar. Pausar ou encerrar antes do fim não conta como sessão concluída.</p>
+          <div class="focus-actions">
+            <button type="button" class="btn btn-gold" id="focusStartBtn">▶ Começar</button>
+            <button type="button" class="btn btn-ghost" id="focusPauseBtn" disabled>⏸ Pausar</button>
+            <button type="button" class="btn btn-ghost" id="focusEndBtn" disabled>⏹ Encerrar</button>
+          </div>
+          <div class="focus-done" id="focusDone" hidden>
+            <p class="focus-done-t" id="focusDoneTitle">Sessão concluída! 🎉</p>
+            <p id="focusDoneText">Você focou até o fim — parabéns! Que tal uma <b>pausa de 5 minutos</b> para respirar, beber água e descansar os olhos antes da próxima?</p>
+            <div class="focus-done-actions">
+              <button type="button" class="btn btn-blue" id="focusBreakBtn">☕ Iniciar pausa de 5 minutos</button>
+              <button type="button" class="btn btn-gold" id="focusAgainBtn">⏱️ Começar outra sessão de foco</button>
+            </div>
+          </div>
+          <div class="focus-foot">
+            <p class="focus-count" id="focusCount">Sessões de foco concluídas: <b>0</b></p>
+            <button type="button" class="focus-sound" id="focusSoundBtn" aria-pressed="false">🔕 Aviso sonoro ao terminar: desligado</button>
+          </div>
+        </div>
+      </div>
       <div class="qr-box" id="quickReviewBox" aria-label="Revisão rápida do dia">
         <div class="qr-head">
           <h3>⚡ Revisão rápida do dia</h3>
@@ -1526,6 +1646,35 @@ body.unlocked #jornada{padding-top:40px}
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<!-- MINI-TEMPORIZADOR DA SESSÃO DE FOCO: acompanha o aluno no
+     painel, no curso e dentro da aula (acima do player). -->
+<div class="focus-mini" id="focusMini" hidden aria-label="Temporizador da sessão de foco">
+  <div id="fmRunning">
+    <div class="fm-row">
+      <div class="fm-main">
+        <span class="fm-icon" id="fmIcon" aria-hidden="true">⏱️</span>
+        <div>
+          <p class="fm-label" id="fmLabel">Sessão de foco</p>
+          <p class="fm-time" id="fmTime" role="timer" aria-live="off" aria-label="Tempo restante da sessão">25:00</p>
+        </div>
+      </div>
+      <div class="fm-actions">
+        <button type="button" id="fmPauseBtn" aria-label="Pausar a sessão de foco">⏸ Pausar</button>
+        <button type="button" id="fmEndBtn" aria-label="Encerrar a sessão de foco">⏹ Encerrar</button>
+      </div>
+    </div>
+    <div class="fm-bar" aria-hidden="true"><i id="fmFill"></i></div>
+  </div>
+  <div class="fm-done" id="fmDone" hidden>
+    <p class="fm-done-t" id="fmDoneTitle">Sessão concluída! 🎉</p>
+    <p id="fmDoneText">Você focou até o fim. Que tal uma pausa de 5 minutos?</p>
+    <div class="fm-done-actions">
+      <button type="button" class="fm-primary" id="fmBreakBtn">☕ Pausa de 5 min</button>
+      <button type="button" id="fmAgainBtn">⏱️ Outra sessão</button>
+      <button type="button" id="fmCloseBtn" aria-label="Fechar este aviso">Fechar</button>
+    </div>
+  </div>
+</div>
 
 <script>
 var LESSONS={};
@@ -5967,6 +6116,9 @@ function unlockPlatform(){
   var cta=document.getElementById('headerCta');if(cta){cta.textContent='Minha jornada ↓';cta.setAttribute('href','#jornada');}
   /* O conforto de leitura desta conta vale desde a entrada. */
   if(typeof renderComfort==='function')renderComfort();
+  /* A sessão de foco mostra a duração preferida e o contador
+     desta conta desde a entrada (sem conceder XP). */
+  if(typeof renderFocus==='function')renderFocus();
 }
 function lockPlatform(){
   /* Sair da conta para a leitura em voz alta na hora: a voz nunca
@@ -5979,6 +6131,9 @@ function lockPlatform(){
      conta que saiu não ficam aplicadas na prévia nem vazam para
      a próxima conta neste navegador. */
   if(typeof renderComfort==='function')renderComfort();
+  /* Sair da conta encerra a sessão de foco na hora, sem contar
+     como concluída, e esconde o mini-temporizador. */
+  if(typeof renderFocus==='function')renderFocus();
 }
 function isUnlocked(){return !!(state.user||state.userId);}
 
@@ -6172,6 +6327,11 @@ function renderDash(){
      trocar de conta, os interruptores e o visual passam a ser
      os da conta atual (sem conceder XP). */
   if(typeof renderComfort==='function')renderComfort();
+  /* A "Sessão de foco" guarda duração preferida e contador por
+     conta: ao trocar de conta, a seção passa a ser a da conta
+     atual — e uma sessão da conta anterior é encerrada sem
+     contar como concluída. Sem XP. */
+  if(typeof renderFocus==='function')renderFocus();
 }
 function addXp(amount,label){
   state.xp+=amount;state.xpToday+=amount;state.lessons+=1;
@@ -7645,6 +7805,397 @@ document.addEventListener('keydown',function(e){
 });
 renderStartGuide();
 
+/* ============ SESSÃO DE FOCO (⏱️ temporizador de estudo) ============
+   Temporizador de foco logo abaixo do "Por onde começar?":
+   durações prontas de 15, 25 (padrão) e 45 minutos, com
+   Começar, Pausar/Continuar e Encerrar, tempo restante em
+   mm:ss e barra de progresso. Enquanto a sessão roda (ou está
+   pausada), um mini-temporizador flutuante discreto no canto
+   da tela acompanha o aluno ao navegar entre painel, curso e
+   aula — inclusive dentro do player — com pausar/continuar e
+   encerrar. Ao terminar, mensagem de conclusão com sugestão
+   de pausa de 5 minutos: o botão da pausa vira uma sessão
+   curta de descanso (também com mini-temporizador) e o outro
+   começa outra sessão de foco. Aviso sonoro é opcional e
+   desligado por padrão.
+   A duração preferida, o aviso sonoro e quantas sessões de
+   foco já foram concluídas ficam no navegador (localStorage),
+   separados por conta, no mesmo padrão das outras
+   preferências — visitante usa chave própria. Pausar, encerrar
+   antes do fim, concluir a pausa ou sair da conta NÃO conta
+   como sessão de foco concluída; sair/trocar de conta encerra
+   a sessão na hora, sem contar. É só uma ferramenta de
+   estudo: NÃO concede XP e NÃO altera progresso, certificados
+   nem qualquer dado do servidor. O tempo restante é calculado
+   pelo relógio (instante de término), então aba em segundo
+   plano não atrasa nem adianta a sessão. O aria-live anuncia
+   só começar/pausar/continuar/encerrar/terminar — nunca a
+   cada segundo. */
+var FOCUS_DURATIONS=[15,25,45];
+var FOCUS_BREAK_MIN=5;
+var FOCUS_DEFAULT_STATUS='Escolha a duração e aperte Começar. Pausar ou encerrar antes do fim não conta como sessão concluída.';
+var focusPrefs={minutes:25,completed:0,sound:false};
+var focusLoadedKey=null; /* conta cujas preferências estão em memória */
+var focusSession=null;   /* {owner,kind,status,totalSec,remainingSec,endsAt,miniDismissed} */
+var focusTimer=null;
+var focusWired=false;
+var focusAudioCtx=null;
+var focusLastSec=-1;
+function focusOwner(){return state.userId||state.user||'visitante';}
+function focusKey(){return 'goodlearn:sessao-foco:'+focusOwner();}
+function loadFocusPrefs(){
+  try{
+    var raw=localStorage.getItem(focusKey());
+    var obj=raw?JSON.parse(raw):null;
+    if(!obj||typeof obj!=='object'||Array.isArray(obj))return {minutes:25,completed:0,sound:false};
+    /* Só valores conhecidos; dado corrompido volta ao padrão. */
+    return {
+      minutes:FOCUS_DURATIONS.indexOf(obj.minutes)>=0?obj.minutes:25,
+      completed:(typeof obj.completed==='number'&&isFinite(obj.completed)&&obj.completed>0)?Math.floor(obj.completed):0,
+      sound:obj.sound===true
+    };
+  }catch(e){return {minutes:25,completed:0,sound:false};}
+}
+function saveFocusPrefs(){
+  try{localStorage.setItem(focusKey(),JSON.stringify(focusPrefs));return true;}
+  catch(e){return false;}
+}
+/* Troca de conta (login/logout/carga): encerra a sessão da conta
+   anterior sem contar como concluída e carrega as preferências
+   da conta atual — contador e duração nunca vazam entre contas. */
+function focusSyncAccount(){
+  var key=focusKey();
+  if(key===focusLoadedKey)return false;
+  focusLoadedKey=key;
+  if(focusSession&&focusSession.owner!==focusOwner()){
+    focusSession=null;
+    if(focusTimer){clearInterval(focusTimer);focusTimer=null;}
+  }
+  focusPrefs=loadFocusPrefs();
+  return true;
+}
+function focusFmt(sec){
+  sec=Math.max(0,Math.round(sec));
+  var m=Math.floor(sec/60),s=sec%60;
+  return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+}
+function focusRemaining(){
+  if(!focusSession)return focusPrefs.minutes*60;
+  if(focusSession.status==='running'){
+    return Math.max(0,Math.ceil((focusSession.endsAt-Date.now())/1000));
+  }
+  return Math.max(0,focusSession.remainingSec);
+}
+function focusApplyFont(){
+  /* A seção e o mini-temporizador acompanham o tamanho de fonte
+     da aula (A−/A/A+) salvo para esta conta. */
+  var fs=(typeof loadLessonFontSize==='function')?loadLessonFontSize():'normal';
+  var box=document.getElementById('focusBox');
+  if(box)box.setAttribute('data-fs',fs);
+  var mini=document.getElementById('focusMini');
+  if(mini)mini.setAttribute('data-fs',fs);
+}
+function focusPaint(statusMsg){
+  var box=document.getElementById('focusBox');
+  if(!box)return;
+  focusApplyFont();
+  var s=focusSession;
+  var running=!!s&&s.status==='running';
+  var paused=!!s&&s.status==='paused';
+  var done=!!s&&s.status==='done';
+  var isBreak=!!s&&s.kind==='break';
+  var remaining=focusRemaining();
+  var total=s?s.totalSec:focusPrefs.minutes*60;
+  var pct=done?100:(s?Math.max(0,Math.min(100,Math.round((total-remaining)/Math.max(1,total)*100))):0);
+  box.classList.toggle('is-break',isBreak);
+  /* Durações: a preferida marcada; travadas durante a sessão. */
+  box.querySelectorAll('[data-focus-min]').forEach(function(btn){
+    var on=parseInt(btn.getAttribute('data-focus-min'),10)===focusPrefs.minutes;
+    btn.classList.toggle('on',on);
+    btn.setAttribute('aria-pressed',on?'true':'false');
+    btn.disabled=running||paused;
+  });
+  var kind=document.getElementById('focusKind');
+  if(kind)kind.textContent=!s?'Pronto para focar?'
+    :isBreak?(done?'Pausa concluída':(paused?'Pausa pausada':'Pausa · descansando'))
+    :(done?'Sessão de foco concluída':(paused?'Sessão de foco pausada':'Sessão de foco em andamento'));
+  var time=document.getElementById('focusTime');
+  if(time)time.textContent=focusFmt(remaining);
+  var fill=document.getElementById('focusFill');
+  if(fill)fill.style.width=pct+'%';
+  var bar=document.getElementById('focusBar');
+  if(bar)bar.setAttribute('aria-valuenow',pct);
+  if(typeof statusMsg==='string'){
+    var st=document.getElementById('focusStatus');
+    if(st)st.textContent=statusMsg;
+  }
+  var startBtn=document.getElementById('focusStartBtn');
+  if(startBtn)startBtn.disabled=!!s;
+  var pauseBtn=document.getElementById('focusPauseBtn');
+  if(pauseBtn){
+    pauseBtn.disabled=!(running||paused);
+    pauseBtn.textContent=paused?'▶ Continuar':'⏸ Pausar';
+    pauseBtn.setAttribute('aria-label',(paused?'Continuar':'Pausar')+(isBreak?' a pausa':' a sessão de foco'));
+  }
+  var endBtn=document.getElementById('focusEndBtn');
+  if(endBtn){
+    endBtn.disabled=!s;
+    endBtn.setAttribute('aria-label',done?'Fechar e voltar ao início':('Encerrar '+(isBreak?'a pausa':'a sessão de foco')));
+  }
+  /* Painel de conclusão (foco ou pausa). */
+  var doneBox=document.getElementById('focusDone');
+  if(doneBox){
+    doneBox.hidden=!done;
+    if(done){
+      document.getElementById('focusDoneTitle').textContent=isBreak?'Pausa concluída! 🌿':'Sessão concluída! 🎉';
+      var doneText=document.getElementById('focusDoneText');
+      if(isBreak)doneText.textContent='Descanso feito — olhos e mente renovados. Quando quiser, comece outra sessão de foco no seu ritmo.';
+      else doneText.innerHTML='Você focou até o fim — parabéns! Que tal uma <b>pausa de 5 minutos</b> para respirar, beber água e descansar os olhos antes da próxima?';
+      document.getElementById('focusBreakBtn').style.display=isBreak?'none':'';
+    }
+  }
+  var count=document.getElementById('focusCount');
+  if(count)count.innerHTML='Sessões de foco concluídas: <b>'+focusPrefs.completed+'</b>';
+  var soundBtn=document.getElementById('focusSoundBtn');
+  if(soundBtn){
+    soundBtn.classList.toggle('on',focusPrefs.sound);
+    soundBtn.setAttribute('aria-pressed',focusPrefs.sound?'true':'false');
+    soundBtn.textContent=focusPrefs.sound?'🔔 Aviso sonoro ao terminar: ligado':'🔕 Aviso sonoro ao terminar: desligado';
+  }
+  /* Mini-temporizador flutuante. */
+  var mini=document.getElementById('focusMini');
+  if(mini){
+    mini.classList.toggle('is-break',isBreak);
+    mini.hidden=!s||(done&&s.miniDismissed);
+    document.getElementById('fmRunning').hidden=done;
+    document.getElementById('fmDone').hidden=!done;
+    if(s&&!done){
+      document.getElementById('fmIcon').textContent=isBreak?'☕':'⏱️';
+      document.getElementById('fmLabel').textContent=isBreak
+        ?(paused?'Pausa pausada':'Pausa')
+        :(paused?'Sessão pausada':'Sessão de foco');
+      document.getElementById('fmTime').textContent=focusFmt(remaining);
+      document.getElementById('fmFill').style.width=pct+'%';
+      var fmPause=document.getElementById('fmPauseBtn');
+      fmPause.textContent=paused?'▶ Continuar':'⏸ Pausar';
+      fmPause.setAttribute('aria-label',(paused?'Continuar':'Pausar')+(isBreak?' a pausa':' a sessão de foco'));
+      document.getElementById('fmEndBtn').setAttribute('aria-label','Encerrar '+(isBreak?'a pausa':'a sessão de foco'));
+    }
+    if(done){
+      document.getElementById('fmDoneTitle').textContent=isBreak?'Pausa concluída! 🌿':'Sessão concluída! 🎉';
+      document.getElementById('fmDoneText').textContent=isBreak
+        ?'Descanso feito. Pronto para focar de novo?'
+        :'Você focou até o fim. Que tal uma pausa de 5 minutos?';
+      document.getElementById('fmBreakBtn').style.display=isBreak?'none':'';
+      document.getElementById('fmAgainBtn').textContent=isBreak?'⏱️ Sessão de foco':'⏱️ Outra sessão';
+    }
+  }
+  focusLastSec=remaining;
+}
+function focusStopTimer(){
+  if(focusTimer){clearInterval(focusTimer);focusTimer=null;}
+}
+function focusStartTimer(){
+  focusStopTimer();
+  focusTimer=setInterval(focusTick,250);
+}
+function focusTick(){
+  if(!focusSession||focusSession.status!=='running')return;
+  /* Conta trocou no meio: encerra sem contar como concluída. */
+  if(focusSession.owner!==focusOwner()){renderFocus();return;}
+  var remaining=focusRemaining();
+  if(remaining<=0){focusFinish();return;}
+  if(remaining!==focusLastSec)focusPaint();
+}
+/* Aviso sonoro opcional (desligado por padrão): dois tons suaves.
+   O contexto nasce no clique de começar, como os navegadores
+   pedem; qualquer falha é silenciosa. */
+function focusPrepareSound(){
+  if(!focusPrefs.sound)return;
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    if(!focusAudioCtx)focusAudioCtx=new AC();
+    if(focusAudioCtx.state==='suspended')focusAudioCtx.resume();
+  }catch(e){}
+}
+function focusBeep(){
+  if(!focusPrefs.sound||!focusAudioCtx)return;
+  try{
+    var ctx=focusAudioCtx;
+    if(ctx.state==='suspended')ctx.resume();
+    [880,1174.66].forEach(function(freq,i){
+      var osc=ctx.createOscillator(),gain=ctx.createGain();
+      var t0=ctx.currentTime+i*0.28;
+      osc.type='sine';osc.frequency.value=freq;
+      gain.gain.setValueAtTime(0.0001,t0);
+      gain.gain.exponentialRampToValueAtTime(0.12,t0+0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001,t0+0.55);
+      osc.connect(gain);gain.connect(ctx.destination);
+      osc.start(t0);osc.stop(t0+0.6);
+    });
+  }catch(e){}
+}
+/* Começa uma sessão de foco ('focus') ou a pausa ('break').
+   secondsOverride existe só para verificação interna do fim de
+   sessão; na tela valem sempre 15/25/45 min e a pausa de 5. */
+function focusStart(kind,secondsOverride,source){
+  focusSyncAccount();
+  var isBreak=kind==='break';
+  var total=(typeof secondsOverride==='number'&&secondsOverride>0)
+    ?Math.round(secondsOverride)
+    :(isBreak?FOCUS_BREAK_MIN*60:focusPrefs.minutes*60);
+  focusSession={
+    owner:focusOwner(),kind:isBreak?'break':'focus',status:'running',
+    totalSec:total,remainingSec:total,endsAt:Date.now()+total*1000,
+    miniDismissed:false
+  };
+  focusPrepareSound();
+  focusStartTimer();
+  focusPaint(isBreak
+    ?'Pausa de '+FOCUS_BREAK_MIN+' minutos começando. Respire, beba água e descanse os olhos.'
+    :'Sessão de foco de '+focusPrefs.minutes+' minutos começando. Estude só isso até o fim — o temporizador fica no cantinho da tela.');
+  /* O botão apertado some/desabilita: o foco vai para Pausar. */
+  var target=(source==='mini'||source==='mini-done')
+    ?document.getElementById('fmPauseBtn')
+    :document.getElementById('focusPauseBtn');
+  if(target)target.focus({preventScroll:true});
+}
+function focusPauseToggle(){
+  if(!focusSession)return;
+  if(focusSession.status==='running'){
+    focusSession.remainingSec=focusRemaining();
+    focusSession.status='paused';
+    focusStopTimer();
+    focusPaint((focusSession.kind==='break'?'Pausa pausada':'Sessão pausada')
+      +' com '+focusFmt(focusSession.remainingSec)+' restantes. Aperte Continuar quando voltar.');
+  }else if(focusSession.status==='paused'){
+    focusSession.status='running';
+    focusSession.endsAt=Date.now()+focusSession.remainingSec*1000;
+    focusPrepareSound();
+    focusStartTimer();
+    focusPaint((focusSession.kind==='break'?'Pausa retomada':'Sessão retomada')
+      +': '+focusFmt(focusSession.remainingSec)+' restantes. '+(focusSession.kind==='break'?'Bom descanso!':'Bom foco!'));
+  }
+}
+function focusFocusAfterMiniHide(){
+  /* O mini sumiu com o foco dentro dele: devolve o foco para a
+     aula aberta (botão Fechar) ou para o Começar da seção. */
+  var player=document.getElementById('player');
+  if(player&&player.classList.contains('open')){
+    var close=player.querySelector('button[onclick^="closePlayer"]');
+    if(close){close.focus({preventScroll:true});return;}
+  }
+  var start=document.getElementById('focusStartBtn');
+  if(start)start.focus({preventScroll:true});
+}
+function focusEnd(source){
+  if(!focusSession)return;
+  var wasDone=focusSession.status==='done';
+  var wasBreak=focusSession.kind==='break';
+  focusSession=null;
+  focusStopTimer();
+  focusPaint(wasDone
+    ?'Tudo certo por aqui. Escolha a duração e aperte Começar quando quiser focar de novo.'
+    :(wasBreak
+      ?'Pausa encerrada. Quando quiser, comece uma sessão de foco.'
+      :'Sessão encerrada antes do fim — não contou como concluída. Quando quiser, comece outra.'));
+  if(source==='mini'||source==='mini-done')focusFocusAfterMiniHide();
+  else{
+    var start=document.getElementById('focusStartBtn');
+    if(start)start.focus({preventScroll:true});
+  }
+}
+function focusFinish(){
+  if(!focusSession||focusSession.status!=='running')return;
+  var isBreak=focusSession.kind==='break';
+  /* Se o foco estava num botão que vai sumir, ele vai para a
+     primeira ação da conclusão; estudando na aula, nada é
+     roubado — o aria-live e o mini-temporizador avisam. */
+  var activeId=document.activeElement?document.activeElement.id:'';
+  focusSession.status='done';
+  focusSession.remainingSec=0;
+  focusSession.miniDismissed=false;
+  focusStopTimer();
+  if(!isBreak){
+    /* Só a sessão de foco concluída conta — e só uma vez.
+       Relê o guardado antes de somar (outra aba pode ter
+       concluído uma sessão enquanto esta rodava). */
+    var fresh=loadFocusPrefs();
+    fresh.completed+=1;
+    fresh.minutes=focusPrefs.minutes;
+    fresh.sound=focusPrefs.sound;
+    focusPrefs=fresh;
+    saveFocusPrefs();
+  }
+  focusBeep();
+  focusPaint(isBreak
+    ?'Pausa concluída! 🌿 Descanso feito — pronto para focar de novo quando quiser.'
+    :'Sessão concluída! 🎉 Você focou até o fim. Sugestão: uma pausa de '+FOCUS_BREAK_MIN+' minutos antes da próxima.');
+  if(activeId==='focusPauseBtn'||activeId==='focusEndBtn'){
+    var b=document.getElementById(isBreak?'focusAgainBtn':'focusBreakBtn');
+    if(b)b.focus({preventScroll:true});
+  }else if(activeId==='fmPauseBtn'||activeId==='fmEndBtn'){
+    var mb=document.getElementById(isBreak?'fmAgainBtn':'fmBreakBtn');
+    if(mb)mb.focus({preventScroll:true});
+  }
+}
+function focusWire(){
+  if(focusWired)return;
+  var box=document.getElementById('focusBox');
+  if(!box)return;
+  focusWired=true;
+  box.querySelectorAll('[data-focus-min]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      if(focusSession&&(focusSession.status==='running'||focusSession.status==='paused'))return;
+      var min=parseInt(btn.getAttribute('data-focus-min'),10);
+      if(FOCUS_DURATIONS.indexOf(min)<0)return;
+      focusSyncAccount();
+      focusPrefs.minutes=min;
+      saveFocusPrefs();
+      focusPaint('Duração escolhida: '+min+' minutos. '+(focusSession&&focusSession.status==='done'
+        ?'Aperte “Começar outra sessão de foco” quando estiver pronto.'
+        :'Aperte Começar quando estiver pronto.'));
+    });
+  });
+  document.getElementById('focusStartBtn').addEventListener('click',function(){focusStart('focus',null,'main');});
+  document.getElementById('focusPauseBtn').addEventListener('click',focusPauseToggle);
+  document.getElementById('focusEndBtn').addEventListener('click',function(){focusEnd('main');});
+  document.getElementById('focusBreakBtn').addEventListener('click',function(){focusStart('break',null,'done');});
+  document.getElementById('focusAgainBtn').addEventListener('click',function(){focusStart('focus',null,'done');});
+  document.getElementById('focusSoundBtn').addEventListener('click',function(){
+    focusSyncAccount();
+    focusPrefs.sound=!focusPrefs.sound;
+    saveFocusPrefs();
+    if(focusPrefs.sound)focusPrepareSound();
+    focusPaint(focusPrefs.sound
+      ?'Aviso sonoro ligado: um som suave avisa quando a sessão terminar.'
+      :'Aviso sonoro desligado: o fim da sessão aparece só na tela.');
+  });
+  document.getElementById('fmPauseBtn').addEventListener('click',focusPauseToggle);
+  document.getElementById('fmEndBtn').addEventListener('click',function(){focusEnd('mini');});
+  document.getElementById('fmBreakBtn').addEventListener('click',function(){focusStart('break',null,'mini-done');});
+  document.getElementById('fmAgainBtn').addEventListener('click',function(){focusStart('focus',null,'mini-done');});
+  document.getElementById('fmCloseBtn').addEventListener('click',function(){
+    if(focusSession&&focusSession.status==='done'){
+      focusSession.miniDismissed=true;
+      focusPaint();
+      focusFocusAfterMiniHide();
+    }
+  });
+  /* Voltou para a aba: confere o relógio na hora (a sessão pode
+     ter terminado enquanto a aba estava em segundo plano). */
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible')focusTick();
+  });
+}
+function renderFocus(){
+  focusWire();
+  var changed=focusSyncAccount();
+  focusPaint(changed?FOCUS_DEFAULT_STATUS:undefined);
+}
+renderFocus();
+
 /* ============ REVISÃO RÁPIDA DO DIA ============
    Sessão curta de fixação logo abaixo do "Hoje na GoodLearn":
    até 5 perguntas REAIS dos quizzes (lesson.q) das aulas que o
@@ -8870,6 +9421,10 @@ function wireFontSizeControl(box){
       var v=btn.getAttribute('data-fs');
       lesson.setAttribute('data-fs',v);
       saveLessonFontSize(v);
+      /* "Por onde começar?" e "Sessão de foco" acompanham o
+         tamanho de fonte escolhido, na hora. */
+      if(typeof renderStartGuide==='function')renderStartGuide();
+      if(typeof renderFocus==='function')renderFocus();
       Array.prototype.forEach.call(btns,function(b){
         var on=b===btn;
         b.classList.toggle('on',on);
