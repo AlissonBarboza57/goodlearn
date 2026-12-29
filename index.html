@@ -559,6 +559,96 @@ html.comfort-spacing .spaced-head p,html.comfort-spacing .spaced-empty p,html.co
   .spaced-add .btn{width:100%}
   .spaced-up .spaced-when{min-width:0}
 }
+/* CALENDÁRIO DE CONSTÂNCIA (v29) — dias estudados no mês, com
+   sequência atual, melhor sequência e total de dias. O acesso
+   fica no painel "Hoje na GoodLearn" e abre este painel próprio,
+   logo abaixo dele, com botão de voltar. O texto acompanha o
+   tamanho de fonte da aula (A−/A/A+), via --lfs, e o Conforto de
+   leitura (contraste pelas variáveis, espaçamento e redução de
+   animações pelas classes no <html>). Constância é motivação:
+   não paga XP. */
+.constancy-shortcut{--lfs:1;--flame:#FB923C;display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:linear-gradient(160deg,rgba(251,146,60,.13),var(--panel2) 60%);border:1px solid rgba(251,146,60,.5);border-radius:14px;padding:16px 18px;margin-top:16px}
+.constancy-shortcut[data-fs="pequena"],.constancy-box[data-fs="pequena"]{--lfs:.9}
+.constancy-shortcut[data-fs="grande"],.constancy-box[data-fs="grande"]{--lfs:1.16}
+.constancy-shortcut .cs-t{flex:1;min-width:min(260px,100%)}
+.constancy-shortcut h4{font-size:calc(16px*var(--lfs,1));margin:0 0 3px}
+.constancy-shortcut p{color:var(--muted);font-size:calc(14px*var(--lfs,1))}
+.constancy-shortcut p b{color:var(--gold-light)}
+.constancy-shortcut .btn{min-height:48px;font-size:calc(15px*var(--lfs,1))}
+.constancy-box{--lfs:1;--flame:#FB923C;--flame-deep:#F59E0B;background:linear-gradient(160deg,rgba(251,146,60,.10),var(--panel) 55%);border:1px solid rgba(251,146,60,.5);border-radius:20px;padding:24px;margin-bottom:20px}
+.constancy-box[hidden]{display:none}
+.constancy-box,#todayBox{scroll-margin-top:88px}
+.constancy-top{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.constancy-back{flex:none;min-height:48px;font-size:calc(14.5px*var(--lfs,1))}
+.constancy-head{flex:1;min-width:min(280px,100%)}
+.constancy-head h3{font-size:calc(21px*var(--lfs,1))}
+.constancy-head h3:focus{outline:none}
+.constancy-head p{color:var(--muted);font-size:calc(14.5px*var(--lfs,1));margin-top:2px;max-width:72ch}
+.constancy-head p b{color:var(--gold-light)}
+.constancy-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.constancy-stat{background:var(--panel2);border:1px solid var(--line-soft);border-radius:14px;padding:16px 12px;text-align:center}
+.constancy-stat .cst-label{font-family:"JetBrains Mono";font-size:calc(11.5px*var(--lfs,1));font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--gold-light);line-height:1.45}
+.constancy-stat .cst-big{font-family:"Plus Jakarta Sans";font-size:calc(30px*var(--lfs,1));font-weight:800;line-height:1.15;margin-top:4px;color:var(--text);font-variant-numeric:tabular-nums}
+.constancy-stat .cst-big i{font-style:normal;font-size:calc(16px*var(--lfs,1));color:var(--muted)}
+.constancy-stat .cst-sub{color:var(--muted);font-size:calc(13px*var(--lfs,1));margin-top:3px;line-height:1.5}
+.constancy-empty{background:var(--panel2);border:1px dashed rgba(251,146,60,.6);border-radius:14px;padding:20px;margin-top:16px;text-align:center}
+.constancy-empty .ce-t{font-family:"Plus Jakarta Sans";font-size:calc(17px*var(--lfs,1));font-weight:800}
+.constancy-empty p{color:var(--muted);font-size:calc(14.5px*var(--lfs,1));margin:6px auto 0;max-width:58ch}
+.constancy-empty .btn{margin-top:14px;min-height:52px;font-size:calc(15.5px*var(--lfs,1))}
+.constancy-status{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line-soft);border-radius:14px;padding:14px 16px;margin-top:16px}
+.constancy-status p{flex:1;min-width:min(240px,100%);color:var(--muted);font-size:calc(14.5px*var(--lfs,1))}
+.constancy-status p b{color:var(--text)}
+.constancy-status .btn{min-height:48px;font-size:calc(15px*var(--lfs,1))}
+.constancy-cal{max-width:720px;margin:18px auto 0;background:var(--panel2);border:1px solid var(--line-soft);border-radius:16px;padding:18px}
+.constancy-nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.constancy-nav .btn{min-height:48px;font-size:calc(14.5px*var(--lfs,1));padding:10px 14px}
+.constancy-month{flex:1;min-width:min(180px,100%);text-align:center;font-family:"Plus Jakarta Sans";font-size:calc(19px*var(--lfs,1));font-weight:800;line-height:1.3}
+.constancy-thismonth{display:flex;justify-content:center;margin-top:10px}
+.constancy-thismonth[hidden]{display:none}
+.constancy-thismonth .btn{min-height:44px;font-size:calc(13.5px*var(--lfs,1))}
+.constancy-weekdays,.constancy-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;list-style:none;margin:14px 0 0;padding:0}
+.constancy-weekdays{margin-top:16px}
+.constancy-weekdays li{text-align:center;font-family:"JetBrains Mono";font-size:calc(12px*var(--lfs,1));font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted2);padding:2px 0}
+.constancy-grid{margin-top:7px}
+.cal-day{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;aspect-ratio:1;min-height:46px;border-radius:12px;border:1px solid var(--line-soft);background:var(--bg);color:var(--muted);font-family:"Plus Jakarta Sans";font-weight:700;font-size:calc(16px*var(--lfs,1));font-variant-numeric:tabular-nums;line-height:1.15}
+.cal-day.blank{border-color:transparent;background:transparent}
+.cal-day.future{color:var(--muted2)}
+.cal-day.studied{background:linear-gradient(160deg,var(--flame),var(--flame-deep));border-color:var(--flame-deep);color:#231303}
+.cal-day .cal-check{font-size:calc(12px*var(--lfs,1));font-weight:800;line-height:1.1}
+.cal-day.today{box-shadow:inset 0 0 0 2px var(--sky);border-color:var(--sky);color:var(--text)}
+.cal-day.studied.today{color:#231303}
+.cal-day .cal-today-tag{font-family:"JetBrains Mono";font-size:calc(9.5px*var(--lfs,1));font-weight:700;letter-spacing:.05em;text-transform:uppercase;line-height:1.2;color:var(--sky)}
+.cal-day.studied .cal-today-tag{color:#5C3A04}
+.constancy-legend{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:14px;color:var(--muted);font-size:calc(13px*var(--lfs,1));font-weight:600}
+.constancy-legend span{display:inline-flex;align-items:center;gap:7px}
+.constancy-legend i{display:inline-block;width:16px;height:16px;border-radius:5px;border:1px solid var(--line-soft);background:var(--bg)}
+.constancy-legend i.studied{background:linear-gradient(160deg,var(--flame),var(--flame-deep));border-color:var(--flame-deep)}
+.constancy-legend i.today{box-shadow:inset 0 0 0 2px var(--sky);border-color:var(--sky)}
+.constancy-box .btn:focus-visible,.constancy-shortcut .btn:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+html.comfort-contrast .constancy-shortcut,html.comfort-contrast .constancy-box{--flame:#FFB86B;--flame-deep:#FFC93C}
+html.comfort-contrast .cal-day{border-color:var(--line-soft)}
+html.comfort-contrast .cal-day.blank{border-color:transparent}
+html.comfort-contrast .cal-day.studied{color:#1A0E02}
+html.comfort-contrast .constancy-box .btn:focus-visible,html.comfort-contrast .constancy-shortcut .btn:focus-visible{outline:3px solid var(--gold-light)}
+html.comfort-spacing .constancy-head p,html.comfort-spacing .constancy-empty p{line-height:1.85}
+html.comfort-spacing .constancy-status p,html.comfort-spacing .constancy-shortcut p{line-height:1.8}
+@media(max-width:760px){
+  .constancy-box{padding:18px}
+  .constancy-shortcut{flex-direction:column;align-items:stretch}
+  .constancy-shortcut .btn{width:100%}
+  .constancy-back{width:100%}
+  .constancy-stats{gap:8px}
+  .constancy-stat{padding:12px 6px}
+  .constancy-stat .cst-big{font-size:calc(24px*var(--lfs,1))}
+  .constancy-status{flex-direction:column;align-items:stretch}
+  .constancy-status .btn{width:100%}
+  .constancy-empty .btn{width:100%}
+  .constancy-cal{padding:14px 10px}
+  .constancy-nav .btn{flex:1;padding:10px 8px}
+  .constancy-month{order:-1;flex-basis:100%}
+  .constancy-weekdays,.constancy-grid{gap:4px}
+  .cal-day{min-height:42px;border-radius:9px;font-size:calc(14.5px*var(--lfs,1))}
+}
 /* REVISÃO RÁPIDA DO DIA — até 5 perguntas dos quizzes das aulas
    já concluídas, só para fixar (sem XP duplicado). Fica logo abaixo
    do painel "Hoje na GoodLearn"; a sessão acontece dentro do card. */
@@ -1241,6 +1331,13 @@ body.unlocked #jornada{padding-top:40px}
           <div class="today-stat"><b id="todayCourses">0 <i>de 18</i></b><span>cursos concluídos</span></div>
           <div class="today-stat"><b id="todayProjects">0 <i>de 18</i></b><span>projetos práticos concluídos</span></div>
         </div>
+        <div class="constancy-shortcut" id="constancyShortcut">
+          <div class="cs-t">
+            <h4>🗓️ Calendário de constância</h4>
+            <p id="constancyShortcutText">Veja os dias em que você estudou no mês e mantenha sua sequência viva — um pouquinho todo dia vence maratona de vez em quando.</p>
+          </div>
+          <button type="button" class="btn btn-gold" id="constancyOpenBtn" onclick="openConstancyCalendar()">Ver meu calendário →</button>
+        </div>
         <div class="glossary-shortcut">
           <div class="gs-t">
             <h4>📖 Inglês para programadores</h4>
@@ -1248,6 +1345,16 @@ body.unlocked #jornada{padding-top:40px}
           </div>
           <button type="button" class="btn btn-blue" onclick="openGlossary()">Abrir o glossário →</button>
         </div>
+      </div>
+      <div class="constancy-box" id="constancyBox" aria-label="Calendário de constância" hidden>
+        <div class="constancy-top">
+          <button type="button" class="btn btn-ghost constancy-back" id="constancyBackBtn" onclick="closeConstancyCalendar()">← Voltar ao painel de hoje</button>
+          <div class="constancy-head">
+            <h3 id="constancyTitle" tabindex="-1">🗓️ Calendário de constância</h3>
+            <p>Cada dia em que você <b>concluir uma aula</b>, <b>responder um quiz</b>, fizer a <b>revisão rápida</b> ou uma <b>revisão espaçada</b> fica marcado aqui. É só motivação para estudar todo dia: <b>não paga XP</b> e não mexe no seu progresso.</p>
+          </div>
+        </div>
+        <div id="constancyBody"></div>
       </div>
       <div class="start-box" id="startBox" aria-label="Por onde começar?">
         <div class="start-head">
@@ -1681,7 +1788,7 @@ body.unlocked #jornada{padding-top:40px}
     </div>
     <div style="border-top:1px solid var(--line-soft);margin-top:26px;padding-top:18px;display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center">
       <p style="font-size:13.5px;color:var(--muted2)">GoodLearn — criado por Alisson Barboza</p>
-      <p style="font-size:13.5px;color:var(--muted2)">© 2026 GoodLearn. Todos os direitos reservados.</p>
+      <p style="font-size:13.5px;color:var(--muted2)">© 2026 GoodLearn. Todos os direitos reservados. · v29</p>
     </div>
   </div>
 </footer>
@@ -6180,6 +6287,9 @@ function unlockPlatform(){
   /* A sessão de foco mostra a duração preferida e o contador
      desta conta desde a entrada (sem conceder XP). */
   if(typeof renderFocus==='function')renderFocus();
+  /* O atalho do "Calendário de constância" no "Hoje" já mostra a
+     sequência desta conta desde a entrada (sem conceder XP). */
+  if(typeof renderConstancy==='function')renderConstancy();
 }
 function lockPlatform(){
   /* Sair da conta para a leitura em voz alta na hora: a voz nunca
@@ -6195,6 +6305,10 @@ function lockPlatform(){
   /* Sair da conta encerra a sessão de foco na hora, sem contar
      como concluída, e esconde o mini-temporizador. */
   if(typeof renderFocus==='function')renderFocus();
+  /* Sair da conta fecha o painel do "Calendário de constância":
+     os dias da conta que saiu não ficam abertos para a próxima. */
+  if(typeof closeConstancyCalendar==='function')closeConstancyCalendar(true);
+  if(typeof renderConstancy==='function')renderConstancy();
 }
 function isUnlocked(){return !!(state.user||state.userId);}
 
@@ -6397,6 +6511,10 @@ function renderDash(){
      conta, a seção passa a mostrar a fila da conta atual — e o
      botão de adicionar concluídas acompanha o progresso. Sem XP. */
   if(typeof renderSpacedReview==='function')renderSpacedReview();
+  /* O "Calendário de constância" guarda os dias por conta: ao
+     trocar de conta, o atalho no "Hoje" e o painel passam a ser
+     os da conta atual — e XP ganho hoje já marca o dia. Sem XP. */
+  if(typeof renderConstancy==='function')renderConstancy();
 }
 function addXp(amount,label){
   state.xp+=amount;state.xpToday+=amount;state.lessons+=1;
@@ -7099,6 +7217,9 @@ function renderLesson(){
       b.onclick=function(){
         if(b.parentNode.getAttribute('data-rev-done'))return;
         b.parentNode.setAttribute('data-rev-done','1');
+        /* Calendário de constância: responder o quiz (mesmo no
+           modo revisão) marca hoje como dia estudado, sem XP. */
+        if(typeof recordStudyDay==='function')recordStudyDay();
         if(oi===shuffled.right){b.classList.add('right');fb.style.color='var(--green)';fb.textContent='✓ Correto! É assim que se fixa o conteúdo — revisão não paga XP de novo, mas o aprendizado fica.'+(clearQuizError(slug,idx,l.q[0])?' E esta pergunta saiu do seu 📕 Caderno de erros: aprendeu!':'');}
         else{b.classList.add('wrong');opts.children[shuffled.right].classList.add('right');fb.style.color='#FECACA';fb.textContent='✗ Ainda não — a resposta certa é: “'+shuffled.opts[shuffled.right]+'”. Releia a explicação acima e tente lembrar do porquê. Guardamos a pergunta no seu 📕 Caderno de erros, no painel, para revisar depois.';recordQuizError(slug,idx,l.q[0],shuffled.opts[oi],shuffled.opts[shuffled.right],l.q[3]||'');}
         fb.classList.add('show');
@@ -7113,6 +7234,9 @@ function renderLesson(){
     }else{
       b.onclick=function(){
         if(answered)return;answered=true;
+        /* Calendário de constância: responder o quiz da aula
+           marca hoje como dia estudado (acerte ou erre). */
+        if(typeof recordStudyDay==='function')recordStudyDay();
         if(oi===shuffled.right){
           b.classList.add('right');fb.style.color='var(--green)';fb.textContent='✓ Correto! +15 XP — é assim que se fixa o conteúdo.'+(clearQuizError(slug,idx,l.q[0])?' E esta pergunta saiu do seu 📕 Caderno de erros: aprendeu!':'');
           if(!state.quizXp[slug])state.quizXp[slug]=[];
@@ -7214,6 +7338,9 @@ function completeLesson(){
   /* Revisão espaçada: a aula recém-concluída entra na fila para
      revisar em +1, +3 e +7 dias (sem XP, sem duplicar). */
   if(typeof scheduleSpacedReview==='function')scheduleSpacedReview(slug,idx);
+  /* Calendário de constância: concluir uma aula marca hoje como
+     dia estudado (sem XP novo — o XP da aula é o de sempre). */
+  if(typeof recordStudyDay==='function')recordStudyDay();
   addXp(40,'Aula concluída!');
   /* XP no servidor: registra o evento da aula (o banco paga os +40). */
   if(typeof recordXpEvent==='function')recordXpEvent('lesson','lesson:'+slug+':'+idx,slug,idx);
@@ -8359,6 +8486,9 @@ function spacedMarkReviewed(slug,idx){
   var item=null;
   list.forEach(function(r){if(r.s===slug&&r.i===idx)item=r;});
   if(!item)return;
+  /* Calendário de constância: fazer uma revisão espaçada marca
+     hoje como dia estudado, sem XP. */
+  if(typeof recordStudyDay==='function')recordStudyDay();
   var lesson=lessonsOf(slug)[idx];
   var title=lesson?lesson.t:'Aula '+(idx+1);
   spacedCongrats=null;
@@ -8524,6 +8654,269 @@ function renderSpacedReview(){
 }
 renderSpacedReview();
 
+/* ============ CALENDÁRIO DE CONSTÂNCIA (v29) ============
+   Calendário do mês (com navegação) que marca os dias em que o
+   aluno estudou, para motivar o estudo diário. Um dia conta como
+   estudado quando o aluno conclui uma aula, responde o quiz de
+   uma aula (inclusive no modo revisão), responde uma pergunta da
+   revisão rápida do dia ou marca uma revisão espaçada como feita
+   — ver recordStudyDay() nesses quatro pontos. O registro começa
+   a partir desta versão: nenhum histórico passado é inventado.
+   Única exceção, pedida no desenho: se ao abrir já houver XP
+   ganho HOJE (state.xpToday / XP do dia), hoje entra marcado.
+   Os dias ficam no navegador (localStorage), separados por conta
+   com a MESMA chave de conta das aulas salvas/anotações/revisão
+   espaçada (id do Supabase ou e-mail; visitante usa chave
+   própria) — contas diferentes no mesmo navegador não se
+   misturam. Guardamos só os dias (AAAA-MM-DD, dia local).
+   Constância NÃO dá nem tira XP e não mexe em cursos, aulas,
+   quizzes, progresso, certificado, login nem no Supabase.
+   A "Sua semana" continua como está (XP dos últimos 7 dias);
+   este calendário é o olhar do mês inteiro e das sequências. */
+var CONSTANCY_MONTHS=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+var constancyView=null; /* {owner,year,month} — mês exibido no painel */
+function constancyOwner(){return state.userId||state.user||'visitante';}
+function constancyKey(){return 'goodlearn:calendario-constancia:'+constancyOwner();}
+function constancyDayKey(d){
+  var m=d.getMonth()+1,day=d.getDate();
+  return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(day<10?'0':'')+day;
+}
+function constancyParseDay(k){
+  var p=String(k==null?'':k).split('-');
+  if(p.length!==3)return null;
+  var d=new Date(+p[0],+p[1]-1,+p[2]);
+  /* Rejeita datas impossíveis (ex.: 2026-02-31 vira março). */
+  if(isNaN(d.getTime())||constancyDayKey(d)!==k)return null;
+  return d;
+}
+function constancySerial(k){
+  var d=constancyParseDay(k);
+  return d?Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000):null;
+}
+function loadConstancyDays(){
+  try{
+    var raw=localStorage.getItem(constancyKey());
+    var list=raw?JSON.parse(raw):[];
+    if(!Array.isArray(list))return [];
+    var seen={},out=[];
+    list.forEach(function(k){
+      if(typeof k==='string'&&constancyParseDay(k)&&!seen[k]){seen[k]=true;out.push(k);}
+    });
+    return out.sort();
+  }catch(e){return [];}
+}
+function saveConstancyDays(days){
+  try{localStorage.setItem(constancyKey(),JSON.stringify(days.slice(-3650)));}catch(e){}
+}
+/* Se já houve XP ganho hoje, hoje conta como estudado — mesmo que
+   o estudo tenha acontecido antes de abrir esta versão. Só hoje:
+   dias passados nunca são preenchidos retroativamente. */
+function constancyEnsureToday(days){
+  var today=constancyDayKey(new Date());
+  if(days.indexOf(today)>=0)return days;
+  var xpToday=state.xpToday||0;
+  if(typeof effectiveXpByDay==='function'){
+    var byDay=effectiveXpByDay();
+    if(byDay&&byDay[today]>xpToday)xpToday=byDay[today];
+  }
+  if(xpToday>0){
+    days=days.concat([today]).sort();
+    saveConstancyDays(days);
+  }
+  return days;
+}
+/* Marca hoje como estudado (uma vez por dia, por conta) e
+   atualiza o atalho no "Hoje" e o painel, se estiver aberto. */
+function recordStudyDay(){
+  var today=constancyDayKey(new Date());
+  var days=loadConstancyDays();
+  if(days.indexOf(today)===-1){
+    days.push(today);
+    days.sort();
+    saveConstancyDays(days);
+  }
+  renderConstancy();
+}
+/* Sequência atual, melhor sequência e total, só dos dias
+   marcados. Se hoje ainda não foi estudado, a sequência atual
+   conta a partir de ontem — ela só quebra quando um dia inteiro
+   passa sem estudo, nunca no começo da manhã (mesma regra da
+   sequência de XP da "Sua semana"). */
+function constancyStats(days){
+  var serials={};
+  days.forEach(function(k){var s=constancySerial(k);if(s!==null)serials[s]=true;});
+  var sorted=Object.keys(serials).map(Number).sort(function(a,b){return a-b;});
+  var best=0,run=0,prev=null;
+  sorted.forEach(function(s){
+    run=(prev!==null&&s===prev+1)?run+1:1;
+    if(run>best)best=run;
+    prev=s;
+  });
+  var todayS=constancySerial(constancyDayKey(new Date()));
+  var start=serials[todayS]?todayS:(serials[todayS-1]?todayS-1:null);
+  var current=0;
+  if(start!==null){var s=start;while(serials[s]){current++;s--;}}
+  return {current:current,best:best,total:days.length,todayStudied:!!serials[todayS]};
+}
+function constancyDias(n){return n+(n===1?' dia':' dias');}
+function constancyEstudados(n){return n+(n===1?' dia estudado':' dias estudados');}
+function constancySeguidos(n){return n+(n===1?' dia seguido':' dias seguidos');}
+function renderConstancy(){
+  var shortcut=document.getElementById('constancyShortcut');
+  var box=document.getElementById('constancyBox');
+  var body=document.getElementById('constancyBody');
+  if(!shortcut&&!body)return;
+  var owner=constancyOwner();
+  var now=new Date();
+  if(!constancyView||constancyView.owner!==owner){
+    constancyView={owner:owner,year:now.getFullYear(),month:now.getMonth()};
+  }
+  var days=constancyEnsureToday(loadConstancyDays());
+  var stats=constancyStats(days);
+  var studiedSet={};
+  days.forEach(function(k){studiedSet[k]=true;});
+  /* Acompanha o tamanho de fonte da aula (A−/A/A+), como o
+     "Por onde começar?" e a "Sessão de foco". */
+  var fs=(typeof loadLessonFontSize==='function')?loadLessonFontSize():'normal';
+  if(shortcut)shortcut.setAttribute('data-fs',fs);
+  if(box)box.setAttribute('data-fs',fs);
+  /* Atalho no painel "Hoje na GoodLearn": resumo vivo da chama. */
+  var shortcutText=document.getElementById('constancyShortcutText');
+  if(shortcutText){
+    if(!stats.total){
+      shortcutText.innerHTML='Seu calendário começa a marcar a partir do <b>primeiro estudo</b> — conclua uma aula, responda um quiz ou faça uma revisão e o dia de hoje acende aqui.';
+    }else if(stats.todayStudied){
+      shortcutText.innerHTML='🔥 <b>'+constancySeguidos(stats.current)+'</b> · hoje já está marcado ✓ · <b>'+constancyEstudados(stats.total)+'</b> no total. Veja o mês inteiro e não deixe a chama apagar.';
+    }else if(stats.current>0){
+      shortcutText.innerHTML='🔥 <b>'+constancySeguidos(stats.current)+'</b> — estude hoje para manter a sequência viva · <b>'+constancyEstudados(stats.total)+'</b> no total.';
+    }else{
+      shortcutText.innerHTML='Você já estudou <b>'+constancyDias(stats.total)+'</b> no total (melhor sequência: <b>'+constancyDias(stats.best)+'</b>). Estude hoje e recomece a sequência 🔥';
+    }
+  }
+  if(!body)return;
+  /* Se um redesenho acontecer com o foco num botão do painel
+     (ex.: XP ganho com o calendário aberto), o foco volta para
+     o mesmo botão em vez de se perder no topo da página. */
+  var activeId=(document.activeElement&&body.contains(document.activeElement))?document.activeElement.id:null;
+  var year=constancyView.year,month=constancyView.month;
+  var isCurrentMonth=(year===now.getFullYear()&&month===now.getMonth());
+  var firstDay=new Date(year,month,1);
+  var daysInMonth=new Date(year,month+1,0).getDate();
+  var leadBlanks=firstDay.getDay(); /* semana começa no domingo */
+  var todayKey=constancyDayKey(now);
+  var monthStudied=0;
+  var cells='';
+  for(var b=0;b<leadBlanks;b++)cells+='<li class="cal-day blank" aria-hidden="true"></li>';
+  for(var d=1;d<=daysInMonth;d++){
+    var date=new Date(year,month,d);
+    var key=constancyDayKey(date);
+    var studied=!!studiedSet[key];
+    var isToday=key===todayKey;
+    var isFuture=key>todayKey;
+    if(studied)monthStudied++;
+    var status=studied?'dia estudado':(isFuture?'ainda não chegou':'sem estudo registrado');
+    var label=WEEKDAY_FULL[date.getDay()]+', '+d+' de '+CONSTANCY_MONTHS[month]+' de '+year+': '+status+(isToday?' (hoje)':'');
+    cells+='<li class="cal-day'+(studied?' studied':'')+(isToday?' today':'')+(isFuture&&!studied?' future':'')+'" aria-label="'+label+'">'
+      +'<span aria-hidden="true">'+d+'</span>'
+      +(studied&&!isToday?'<span class="cal-check" aria-hidden="true">✓</span>':'')
+      +(isToday?'<span class="cal-today-tag" aria-hidden="true">hoje</span>':'')
+      +'</li>';
+  }
+  var currentSub=stats.todayStudied?'hoje já está garantido ✓'
+    :(stats.current>0?'estude hoje para manter viva':'comece hoje: 1 estudo já marca o dia');
+  var html='<div class="constancy-stats">'
+    +'<div class="constancy-stat"><p class="cst-label">🔥 Sequência atual</p>'
+    +'<p class="cst-big">'+stats.current+' <i>'+(stats.current===1?'dia':'dias')+'</i></p>'
+    +'<p class="cst-sub">'+currentSub+'</p></div>'
+    +'<div class="constancy-stat"><p class="cst-label">🏆 Melhor sequência</p>'
+    +'<p class="cst-big">'+stats.best+' <i>'+(stats.best===1?'dia':'dias')+'</i></p>'
+    +'<p class="cst-sub">'+(stats.best>1?'seu recorde até aqui':(stats.best===1?'seu primeiro recorde':'ainda sem registro'))+'</p></div>'
+    +'<div class="constancy-stat"><p class="cst-label">🗓️ Total de dias estudados</p>'
+    +'<p class="cst-big">'+stats.total+' <i>'+(stats.total===1?'dia':'dias')+'</i></p>'
+    +'<p class="cst-sub">'+(stats.total?constancyEstudados(stats.total)+' no calendário':'nenhum dia marcado ainda')+'</p></div>'
+    +'</div>';
+  if(!stats.total){
+    html+='<div class="constancy-empty"><p class="ce-t">Seu calendário está pronto para acender 🌱</p>'
+      +'<p>Ele começa a marcar a partir do seu primeiro estudo: conclua uma aula, responda um quiz ou faça uma revisão e o dia de hoje ganha o primeiro ✓. Um pouquinho todo dia é o que constrói a sequência.</p>'
+      +'<button type="button" class="btn btn-gold" data-constancy-continue>Continuar estudando →</button></div>';
+  }else if(stats.todayStudied){
+    html+='<div class="constancy-status"><p>✓ <b>Hoje já está marcado!</b> Sequência de <b>'+constancyDias(stats.current)+'</b> garantida — volte amanhã para continuar a chama 🔥</p>'
+      +'<button type="button" class="btn btn-gold" data-constancy-continue>Continuar estudando →</button></div>';
+  }else{
+    html+='<div class="constancy-status"><p>Hoje ainda não está marcado. '+(stats.current>0
+      ?'Estude um pouquinho agora e a sequência de <b>'+constancyDias(stats.current)+'</b> segue viva 🔥'
+      :'Estude um pouquinho agora e recomece sua sequência hoje 🔥')+'</p>'
+      +'<button type="button" class="btn btn-gold" data-constancy-continue>Continuar estudando →</button></div>';
+  }
+  var prevDate=new Date(year,month-1,1),nextDate=new Date(year,month+1,1);
+  html+='<div class="constancy-cal">'
+    +'<div class="constancy-nav">'
+    +'<button type="button" class="btn btn-ghost" id="constancyPrevBtn" aria-label="Ver o mês anterior: '+CONSTANCY_MONTHS[prevDate.getMonth()]+' de '+prevDate.getFullYear()+'">← Mês anterior</button>'
+    +'<p class="constancy-month" aria-live="polite">'+CONSTANCY_MONTHS[month].charAt(0).toUpperCase()+CONSTANCY_MONTHS[month].slice(1)+' de '+year+'</p>'
+    +'<button type="button" class="btn btn-ghost" id="constancyNextBtn" aria-label="Ver o mês seguinte: '+CONSTANCY_MONTHS[nextDate.getMonth()]+' de '+nextDate.getFullYear()+'">Mês seguinte →</button>'
+    +'</div>'
+    +'<div class="constancy-thismonth"'+(isCurrentMonth?' hidden':'')+'><button type="button" class="btn btn-blue" id="constancyThisMonthBtn">Voltar para este mês</button></div>'
+    +'<ul class="constancy-weekdays" aria-hidden="true">'
+    +WEEKDAY_SHORT.map(function(w){return '<li>'+w+'</li>';}).join('')
+    +'</ul>'
+    +'<ul class="constancy-grid" aria-label="Calendário de '+CONSTANCY_MONTHS[month]+' de '+year+': '+monthStudied+(monthStudied===1?' dia estudado':' dias estudados')+' neste mês">'
+    +cells+'</ul>'
+    +'<p class="constancy-legend"><span><i class="studied" aria-hidden="true"></i>dia estudado ✓</span>'
+    +'<span><i class="today" aria-hidden="true"></i>hoje</span>'
+    +'<span><i aria-hidden="true"></i>sem estudo registrado</span></p>'
+    +'<p class="constancy-legend" aria-live="polite">'+(monthStudied
+      ?'<b>'+constancyEstudados(monthStudied)+'</b>&nbsp;em '+CONSTANCY_MONTHS[month]+' de '+year
+      :'Nenhum dia estudado em '+CONSTANCY_MONTHS[month]+' de '+year+' ainda')+'</p>'
+    +'</div>';
+  body.innerHTML=html;
+  document.getElementById('constancyPrevBtn').onclick=function(){constancyNavMonth(-1);};
+  document.getElementById('constancyNextBtn').onclick=function(){constancyNavMonth(1);};
+  var thisMonthBtn=document.getElementById('constancyThisMonthBtn');
+  if(thisMonthBtn)thisMonthBtn.onclick=function(){
+    var n=new Date();
+    constancyView={owner:constancyOwner(),year:n.getFullYear(),month:n.getMonth()};
+    renderConstancy();
+    var prev=document.getElementById('constancyPrevBtn');
+    if(prev)prev.focus({preventScroll:true});
+  };
+  body.querySelectorAll('[data-constancy-continue]').forEach(function(btn){
+    btn.onclick=function(){if(typeof continueStudy==='function')continueStudy();};
+  });
+  if(activeId){
+    var again=document.getElementById(activeId);
+    if(again)again.focus({preventScroll:true});
+  }
+}
+function constancyNavMonth(delta){
+  var base=constancyView||{owner:constancyOwner(),year:new Date().getFullYear(),month:new Date().getMonth()};
+  var target=new Date(base.year,base.month+delta,1);
+  constancyView={owner:constancyOwner(),year:target.getFullYear(),month:target.getMonth()};
+  renderConstancy();
+  var btn=document.getElementById(delta<0?'constancyPrevBtn':'constancyNextBtn');
+  if(btn)btn.focus({preventScroll:true});
+}
+function openConstancyCalendar(){
+  var box=document.getElementById('constancyBox');
+  if(!box)return;
+  var now=new Date();
+  constancyView={owner:constancyOwner(),year:now.getFullYear(),month:now.getMonth()};
+  box.hidden=false;
+  renderConstancy();
+  box.scrollIntoView({behavior:'smooth',block:'start'});
+  var title=document.getElementById('constancyTitle');
+  if(title)title.focus({preventScroll:true});
+}
+function closeConstancyCalendar(silent){
+  var box=document.getElementById('constancyBox');
+  if(box)box.hidden=true;
+  if(silent)return;
+  var today=document.getElementById('todayBox');
+  if(today)today.scrollIntoView({behavior:'smooth',block:'start'});
+  var openBtn=document.getElementById('constancyOpenBtn');
+  if(openBtn)openBtn.focus({preventScroll:true});
+}
+renderConstancy();
+
 /* ============ REVISÃO RÁPIDA DO DIA ============
    Sessão curta de fixação logo abaixo do "Hoje na GoodLearn":
    até 5 perguntas REAIS dos quizzes (lesson.q) das aulas que o
@@ -8669,6 +9062,9 @@ function answerQr(choice){
   var s=qrSession;
   if(!s||s.answered||s.finished)return;
   s.answered=true;
+  /* Calendário de constância: fazer a revisão rápida do dia
+     marca hoje como dia estudado, sem XP. */
+  if(typeof recordStudyDay==='function')recordStudyDay();
   var it=s.items[s.pos];var total=s.items.length;
   var optsEl=document.getElementById('qrOpts');
   var fb=document.getElementById('qrFb');
@@ -9749,10 +10145,11 @@ function wireFontSizeControl(box){
       var v=btn.getAttribute('data-fs');
       lesson.setAttribute('data-fs',v);
       saveLessonFontSize(v);
-      /* "Por onde começar?" e "Sessão de foco" acompanham o
-         tamanho de fonte escolhido, na hora. */
+      /* "Por onde começar?", "Sessão de foco" e o "Calendário de
+         constância" acompanham o tamanho de fonte escolhido. */
       if(typeof renderStartGuide==='function')renderStartGuide();
       if(typeof renderFocus==='function')renderFocus();
+      if(typeof renderConstancy==='function')renderConstancy();
       Array.prototype.forEach.call(btns,function(b){
         var on=b===btn;
         b.classList.toggle('on',on);
