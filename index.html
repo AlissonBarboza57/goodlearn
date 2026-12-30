@@ -693,6 +693,65 @@ html.comfort-spacing .constancy-status p,html.comfort-spacing .constancy-shortcu
   .qr-wrong-item .btn{width:100%}
 }
 @media(prefers-reduced-motion:reduce){html:not(.comfort-motion-full) .qr-bar i{transition:none}}
+/* SIMULADO DO CURSO (v30) — até 10 perguntas dos quizzes das
+   aulas já concluídas de UM curso escolhido pelo aluno, logo
+   abaixo do "Calendário de constância". Revisão pura: não paga
+   XP; a melhor nota de cada curso fica salva por conta. */
+.sim-box{background:linear-gradient(160deg,rgba(217,166,46,.10),var(--panel) 55%);border:1px solid rgba(217,166,46,.5);border-radius:20px;padding:24px;margin-bottom:20px;scroll-margin-top:88px}
+.sim-head h3{font-size:21px}
+.sim-head p{color:var(--muted);font-size:14.5px;margin-top:2px;max-width:72ch}
+.sim-head p b{color:var(--gold-light)}
+.sim-idle{background:var(--panel2);border:1px solid var(--line-soft);border-radius:14px;padding:18px;margin-top:16px}
+.sim-picker label{display:block;font-family:"Plus Jakarta Sans";font-weight:800;font-size:15.5px;margin-bottom:8px}
+.sim-picker select{display:block;width:100%;max-width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 14px;font-weight:600;font-size:15.5px;font-family:inherit;min-height:52px}
+.sim-picker select:focus-visible,.sim-box .btn:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+html.comfort-contrast .sim-picker select:focus-visible,html.comfort-contrast .sim-box .btn:focus-visible{outline:3px solid var(--gold-light)}
+.sim-status{color:var(--muted);font-size:14.5px;margin-top:14px;max-width:72ch}
+.sim-status b{color:var(--gold-light)}
+.sim-best{display:inline-block;margin-top:10px;font-family:"JetBrains Mono";font-size:13px;font-weight:700;color:var(--gold-light);border:1px solid var(--gold-dim);border-radius:999px;padding:4px 12px;background:rgba(217,166,46,.08)}
+.sim-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.sim-actions .spacer{flex:1}
+.sim-empty{border:1px dashed var(--gold-dim);border-radius:14px;padding:20px;margin-top:16px;text-align:center;background:rgba(217,166,46,.04)}
+.sim-empty .sim-empty-title{font-family:"Plus Jakarta Sans";font-size:18px;font-weight:800}
+.sim-empty p{color:var(--muted);font-size:14.5px;margin-top:6px;max-width:62ch;margin-left:auto;margin-right:auto}
+.sim-empty p b{color:var(--gold-light)}
+.sim-session{margin-top:16px;background:var(--panel2);border:1px solid var(--line-soft);border-radius:14px;padding:18px}
+.sim-progress-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sim-progress-label{font-family:"JetBrains Mono";font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-light)}
+.sim-exit-note{color:var(--muted2);font-size:12.5px}
+.sim-bar{height:12px;background:var(--bg);border:1px solid var(--line-soft);border-radius:99px;overflow:hidden;margin:10px 0 14px}
+.sim-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold-dim),var(--gold-light));transition:width .45s ease}
+.sim-origin{color:var(--muted);font-size:13.5px;font-weight:600}
+.sim-origin b{color:var(--text)}
+.sim-question{font-family:"Plus Jakarta Sans";font-size:19px;font-weight:800;line-height:1.4;margin:6px 0 14px;overflow-wrap:break-word}
+.sim-opts button{padding:16px;min-height:56px;font-size:16px;line-height:1.45}
+.sim-opts button:hover:not(:disabled){border-color:var(--gold)}
+.sim-opts button:disabled{opacity:.72;cursor:default}
+.sim-opts button.right:disabled,.sim-opts button.wrong:disabled{opacity:1}
+.sim-score{font-family:"Plus Jakarta Sans";font-size:28px;font-weight:800;line-height:1.25}
+.sim-score i{font-style:normal;color:var(--gold-light)}
+.sim-result-msg{color:var(--muted);font-size:15px;margin-top:4px;max-width:66ch}
+.sim-review-head{font-size:15px;margin-top:20px}
+.sim-review-item{background:var(--bg);border:1px solid var(--line-soft);border-radius:12px;padding:14px 16px;margin-top:10px}
+.sim-review-item.ok{border-color:rgba(52,211,153,.45)}
+.sim-review-item.no{border-color:rgba(248,113,113,.45)}
+.sim-review-origin{color:var(--muted2);font-size:12.5px;font-family:"JetBrains Mono";font-weight:600}
+.sim-review-q{font-family:"Plus Jakarta Sans";font-weight:800;font-size:15.5px;line-height:1.45;margin-top:4px;overflow-wrap:break-word}
+.sim-review-ans{font-size:14.5px;margin-top:8px;color:var(--muted);overflow-wrap:break-word}
+.sim-review-ans b{font-family:"Plus Jakarta Sans"}
+.sim-review-ans.right b{color:var(--green)}
+.sim-review-ans.wrong b{color:var(--red)}
+.sim-review-why{margin-top:10px;background:var(--panel2);border:1px solid var(--line-soft);border-radius:11px;padding:12px 14px;font-size:14.5px;line-height:1.55;color:var(--muted);overflow-wrap:break-word}
+.sim-review-why b{color:var(--gold-light);font-family:"Plus Jakarta Sans"}
+@media(max-width:760px){
+  .sim-box{padding:18px}
+  .sim-idle{padding:16px 14px}
+  .sim-session{padding:16px 14px}
+  .sim-question{font-size:17.5px}
+  .sim-actions .btn{flex:1}
+  .sim-empty .btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){html:not(.comfort-motion-full) .sim-bar i{transition:none}}
 /* FLASHCARDS — INGLÊS PARA PROGRAMADORES (v24): os mesmos 64
    termos do glossário em cartões de virar, logo abaixo da
    "Revisão rápida do dia". Revisão pura: não paga XP. */
@@ -1351,10 +1410,17 @@ body.unlocked #jornada{padding-top:40px}
           <button type="button" class="btn btn-ghost constancy-back" id="constancyBackBtn" onclick="closeConstancyCalendar()">← Voltar ao painel de hoje</button>
           <div class="constancy-head">
             <h3 id="constancyTitle" tabindex="-1">🗓️ Calendário de constância</h3>
-            <p>Cada dia em que você <b>concluir uma aula</b>, <b>responder um quiz</b>, fizer a <b>revisão rápida</b> ou uma <b>revisão espaçada</b> fica marcado aqui. É só motivação para estudar todo dia: <b>não paga XP</b> e não mexe no seu progresso.</p>
+            <p>Cada dia em que você <b>concluir uma aula</b>, <b>responder um quiz</b>, fizer a <b>revisão rápida</b>, uma <b>revisão espaçada</b> ou um <b>simulado</b> fica marcado aqui. É só motivação para estudar todo dia: <b>não paga XP</b> e não mexe no seu progresso.</p>
           </div>
         </div>
         <div id="constancyBody"></div>
+      </div>
+      <div class="sim-box" id="simuladoBox" aria-label="Simulado do curso">
+        <div class="sim-head">
+          <h3>📝 Simulado do curso</h3>
+          <p>Teste de verdade o que você já aprendeu: escolha um curso e responda até <b>10 perguntas</b> sorteadas <b>só dos quizzes das aulas que você já concluiu</b> nele — nada de pergunta de aula que você ainda não fez. É revisão pura: <b>não paga XP</b> e não mexe no seu progresso, mas sua <b>melhor nota</b> de cada curso fica salva para você tentar superar.</p>
+        </div>
+        <div id="simBody"></div>
       </div>
       <div class="start-box" id="startBox" aria-label="Por onde começar?">
         <div class="start-head">
@@ -1788,7 +1854,7 @@ body.unlocked #jornada{padding-top:40px}
     </div>
     <div style="border-top:1px solid var(--line-soft);margin-top:26px;padding-top:18px;display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center">
       <p style="font-size:13.5px;color:var(--muted2)">GoodLearn — criado por Alisson Barboza</p>
-      <p style="font-size:13.5px;color:var(--muted2)">© 2026 GoodLearn. Todos os direitos reservados. · v29</p>
+      <p style="font-size:13.5px;color:var(--muted2)">© 2026 GoodLearn. Todos os direitos reservados. · v30</p>
     </div>
   </div>
 </footer>
@@ -6489,6 +6555,11 @@ function renderDash(){
      login, carga da conta e cada aula concluída (sem conceder XP
      e sem interromper uma sessão em andamento da mesma conta). */
   if(typeof renderQuickReview==='function')renderQuickReview();
+  /* O "Simulado do curso" lê as aulas concluídas de cada curso e
+     guarda a melhor nota por conta: acompanha login, carga da
+     conta e cada aula concluída (sem conceder XP e sem
+     interromper um simulado em andamento da mesma conta). */
+  if(typeof renderSimulado==='function')renderSimulado();
   /* Os flashcards de inglês guardam as marcações por conta: ao
      trocar de conta, o baralho passa a ser o da conta atual. */
   if(typeof renderFlashcards==='function')renderFlashcards();
@@ -9151,6 +9222,323 @@ function exitQuickReview(){
   if(box)box.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 renderQuickReview();
+
+/* ============ SIMULADO DO CURSO (📝) ============
+   Prova de revisão logo abaixo do "Calendário de constância": o
+   aluno escolhe UM curso e responde até 10 perguntas sorteadas
+   SOMENTE dos quizzes (lesson.q) das aulas já concluídas daquele
+   curso (state.done) — nunca de aula não concluída, para não
+   revelar resposta de quiz que ainda vale XP. Curso com menos de
+   5 aulas concluídas mostra estado vazio amigável, sem quebrar
+   nada. Uma pergunta por vez, alternativas embaralhadas, feedback
+   imediato com o "Por quê:" da aula e, no fim, nota + revisão
+   completa. É revisão pura: NÃO paga XP, NÃO altera progresso,
+   NÃO marca aula como concluída e não mexe em login, Supabase,
+   certificados nem no conteúdo dos cursos. Pergunta errada entra
+   no 📕 Caderno de erros (e acertar tira de lá), igual à revisão
+   rápida. A melhor nota de cada curso e a data do último
+   simulado ficam no navegador (localStorage), separadas por
+   conta com a MESMA chave de conta das aulas salvas, das
+   anotações e do caderno de erros — contas diferentes no mesmo
+   navegador não se misturam. */
+var simSession=null;
+var simSelected=null;  /* curso escolhido no seletor (conta atual) */
+var simOwnerSeen=null; /* conta dona da seleção/sessão em memória */
+function simOwner(){return state.userId||state.user||'visitante';}
+function simuladoKey(){return 'goodlearn:simulado:'+simOwner();}
+function loadSimuladoRecords(){
+  try{
+    var raw=localStorage.getItem(simuladoKey());
+    var obj=raw?JSON.parse(raw):{};
+    if(!obj||typeof obj!=='object'||Array.isArray(obj))return {};
+    var out={};
+    Object.keys(obj).forEach(function(slug){
+      var r=obj[slug];
+      if(!courseBySlug(slug)||!r||typeof r!=='object')return;
+      var best=+r.best,total=+r.total,lastAt=+r.lastAt;
+      if(!(total>0)||!(best>=0)||best>total)return;
+      out[slug]={best:best,total:total,
+        lastAt:(isFinite(lastAt)&&lastAt>0)?lastAt:null,
+        lastScore:(typeof r.lastScore==='number')?r.lastScore:null,
+        lastTotal:(typeof r.lastTotal==='number'&&r.lastTotal>0)?r.lastTotal:null};
+    });
+    return out;
+  }catch(e){return {};}
+}
+/* Grava o resultado: melhor nota (comparando a porcentagem; em
+   empate, a prova com mais acertos) e data do último simulado. */
+function saveSimuladoRecord(slug,score,total){
+  var records=loadSimuladoRecords();
+  var prev=records[slug]||null;
+  var improved=!!prev&&((score/total)>(prev.best/prev.total)
+    ||((score/total)===(prev.best/prev.total)&&score>prev.best));
+  var isBest=!prev||improved;
+  records[slug]={best:isBest?score:prev.best,total:isBest?total:prev.total,
+    lastAt:Date.now(),lastScore:score,lastTotal:total};
+  try{localStorage.setItem(simuladoKey(),JSON.stringify(records));}catch(e){}
+  return {record:records[slug],improved:improved,hadPrev:!!prev};
+}
+/* Perguntas disponíveis num curso: uma por aula CONCLUÍDA que tem
+   quiz completo. Aula não concluída nunca entra no sorteio. */
+function simPool(slug){
+  var L=lessonsOf(slug);var d=state.done[slug]||[];var pool=[];
+  for(var i=0;i<L.length;i++){
+    var q=L[i]&&L[i].q;
+    if(d[i]&&q&&q[0]&&Array.isArray(q[1])&&q[1].length>=2&&typeof q[2]==='number'&&q[2]>=0&&q[2]<q[1].length){
+      pool.push({slug:slug,idx:i,lesson:L[i].t,q:q});
+    }
+  }
+  return pool;
+}
+/* Curso pré-selecionado: o que o aluno mais avançou (em empate, o
+   primeiro da lista) — é onde o simulado faz mais sentido. */
+function simDefaultSlug(){
+  var best=null,bestDone=-1;
+  COURSES.forEach(function(c){
+    var n=doneCount(c.slug);
+    if(n>bestDone){bestDone=n;best=c.slug;}
+  });
+  return best||(COURSES[0]&&COURSES[0].slug);
+}
+function simBestBadge(rec){
+  if(!rec)return '';
+  var pct=Math.round(rec.best/rec.total*100);
+  var when=rec.lastAt?' · Último simulado: '+new Date(rec.lastAt).toLocaleDateString('pt-BR'):'';
+  return '<span class="sim-best">🏆 Melhor nota: '+rec.best+'/'+rec.total+' ('+pct+'%)'+when+'</span>';
+}
+function renderSimulado(){
+  var body=document.getElementById('simBody');
+  if(!body)return;
+  /* Trocou de conta: sessão e seleção da conta anterior somem —
+     nada dela aparece para a próxima conta neste navegador. */
+  if(simOwnerSeen!==simOwner()){
+    simOwnerSeen=simOwner();
+    simSession=null;
+    simSelected=null;
+  }
+  /* Simulado em andamento (ou resultado na tela) da MESMA conta
+     não é redesenhado por atualizações do painel. */
+  if(simSession)return;
+  if(!simSelected||!courseBySlug(simSelected))simSelected=simDefaultSlug();
+  var records=loadSimuladoRecords();
+  var options=COURSES.map(function(c){
+    var total=lessonsOf(c.slug).length;
+    var rec=records[c.slug];
+    var label=c.title+' — '+doneCount(c.slug)+'/'+total+' aulas concluídas'
+      +(rec?' · Melhor nota: '+rec.best+'/'+rec.total:'');
+    return '<option value="'+escHtml(c.slug)+'"'+(c.slug===simSelected?' selected':'')+'>'+escHtml(label)+'</option>';
+  }).join('');
+  body.innerHTML='<div class="sim-idle">'
+    +'<div class="sim-picker"><label for="simCourseSelect">Escolha o curso do simulado</label>'
+    +'<select id="simCourseSelect" aria-label="Escolher o curso do simulado">'+options+'</select></div>'
+    +'<div id="simIdleStatus"></div>'
+    +'</div>';
+  var sel=document.getElementById('simCourseSelect');
+  sel.onchange=function(){
+    simSelected=sel.value;
+    renderSimIdleStatus();
+  };
+  renderSimIdleStatus();
+}
+/* Área abaixo do seletor: convite para começar, ou o estado vazio
+   de curso com menos de 5 aulas concluídas. Trocar o curso no
+   seletor atualiza só esta área, sem reconstruir o seletor. */
+function renderSimIdleStatus(){
+  var el=document.getElementById('simIdleStatus');
+  if(!el||!simSelected)return;
+  var slug=simSelected;
+  var course=courseBySlug(slug);
+  if(!course)return;
+  var total=lessonsOf(slug).length;
+  var done=doneCount(slug);
+  var pool=simPool(slug);
+  var rec=loadSimuladoRecords()[slug]||null;
+  if(done<5||!pool.length){
+    var faltam=Math.max(0,5-done);
+    el.innerHTML='<div class="sim-empty">'
+      +'<p class="sim-empty-title">🔒 Simulado ainda bloqueado neste curso</p>'
+      +'<p>Para liberar o simulado de <b>'+escHtml(course.title)+'</b>, conclua pelo menos <b>5 aulas</b> dele — assim as perguntas vêm só do que você já estudou, sem revelar resposta de quiz que ainda vale XP. '
+      +(done>0
+        ?'Você já concluiu <b>'+done+' de '+total+' aulas</b>: '+(faltam===1?'falta só <b>1 aula</b>':'faltam <b>'+faltam+' aulas</b>')+'. Você consegue! 💪'
+        :'Você ainda não concluiu nenhuma aula deste curso — comece pela primeira e o simulado libera rapidinho. 🌱')
+      +'</p>'
+      +(rec?'<p>'+simBestBadge(rec)+'</p>':'')
+      +(done<total?'<div class="sim-actions"><button type="button" class="btn btn-gold" id="simContinueBtn">Continuar este curso →</button></div>':'')
+      +'</div>';
+    var cb=document.getElementById('simContinueBtn');
+    if(cb)cb.onclick=function(){openCourse(slug,firstIncomplete(slug));};
+    return;
+  }
+  var n=Math.min(10,pool.length);
+  el.innerHTML='<p class="sim-status">Você já concluiu <b>'+done+' de '+total+' aulas</b> de <b>'+escHtml(course.title)+'</b>: o simulado sorteia <b>'+n+' pergunta'+(n===1?'':'s')+'</b> dos quizzes dessas aulas, com as alternativas embaralhadas. Respondeu, já sabe na hora se acertou — e no fim tem a revisão completa, pergunta por pergunta. Sem XP: aqui o prêmio é a nota. 🎯</p>'
+    +(rec?'<p>'+simBestBadge(rec)+'</p>':'')
+    +'<div class="sim-actions"><button type="button" class="btn btn-gold" id="simStartBtn">Começar simulado →</button></div>';
+  document.getElementById('simStartBtn').onclick=function(){startSimulado(slug);};
+}
+function startSimulado(slug){
+  var course=courseBySlug(slug);
+  var pool=simPool(slug);
+  if(!course||doneCount(slug)<5||!pool.length){
+    simSession=null;simSelected=slug;renderSimulado();return;
+  }
+  var items=qrShuffle(pool.slice()).slice(0,10).map(function(it){
+    var sh=shuffledQuiz(it.q[1],it.q[2]);
+    return {slug:it.slug,idx:it.idx,lesson:it.lesson,
+      question:it.q[0],opts:sh.opts,right:sh.right,why:it.q[3]||''};
+  });
+  simSelected=slug;
+  simSession={slug:slug,course:course.title,items:items,pos:0,score:0,
+    answers:[],answered:false,finished:false,saved:false,owner:simOwner()};
+  renderSimQuestion();
+  var box=document.getElementById('simuladoBox');
+  if(box)box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function renderSimQuestion(){
+  var body=document.getElementById('simBody');
+  if(!body||!simSession)return;
+  var s=simSession;var total=s.items.length;var it=s.items[s.pos];
+  s.answered=false;
+  body.innerHTML='<div class="sim-session">'
+    +'<div class="sim-progress-line"><span class="sim-progress-label">Pergunta '+(s.pos+1)+' de '+total+'</span>'
+    +'<span class="sim-exit-note">Simulado sem XP — pode sair quando quiser, nada se perde.</span></div>'
+    +'<div class="sim-bar" role="progressbar" aria-label="Progresso do simulado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(s.pos/total*100)+'" id="simBar"><i id="simFill" style="width:'+Math.round(s.pos/total*100)+'%"></i></div>'
+    +'<p class="sim-origin">📝 <b>'+escHtml(s.course)+'</b> · Aula '+(it.idx+1)+' — '+escHtml(it.lesson)+'</p>'
+    +'<p class="sim-question">'+escHtml(it.question)+'</p>'
+    +'<div class="quiz-opts sim-opts" id="simOpts"></div>'
+    +'<p class="quiz-fb" id="simFb" role="status" aria-live="polite"></p>'
+    +'<p class="quiz-why" id="simWhy"></p>'
+    +'<div class="sim-actions"><button type="button" class="btn btn-ghost" id="simExitBtn">Sair do simulado</button>'
+    +'<span class="spacer"></span>'
+    +'<button type="button" class="btn btn-gold" id="simNextBtn" style="display:none">'+(s.pos===total-1?'Ver resultado':'Próxima pergunta')+'</button></div>'
+    +'</div>';
+  var optsEl=document.getElementById('simOpts');
+  it.opts.forEach(function(o,oi){
+    var b=document.createElement('button');
+    b.type='button';b.textContent=o;
+    b.onclick=(function(choice){return function(){answerSim(choice);};})(oi);
+    optsEl.appendChild(b);
+  });
+  document.getElementById('simExitBtn').onclick=function(){exitSimulado();};
+  document.getElementById('simNextBtn').onclick=function(){
+    if(!simSession||!simSession.answered)return;
+    simSession.pos++;
+    if(simSession.pos>=simSession.items.length)renderSimResult();
+    else renderSimQuestion();
+  };
+}
+function answerSim(choice){
+  var s=simSession;
+  /* Respondeu, está respondido: sem voltar nem trocar a resposta. */
+  if(!s||s.answered||s.finished)return;
+  s.answered=true;
+  /* Calendário de constância: fazer um simulado marca hoje como
+     dia estudado, sem XP. */
+  if(typeof recordStudyDay==='function')recordStudyDay();
+  var it=s.items[s.pos];var total=s.items.length;
+  var optsEl=document.getElementById('simOpts');
+  var fb=document.getElementById('simFb');
+  var why=document.getElementById('simWhy');
+  var correct=choice===it.right;
+  s.answers.push({item:it,choice:choice,correct:correct});
+  if(optsEl){
+    for(var i=0;i<optsEl.children.length;i++){
+      var b=optsEl.children[i];
+      b.disabled=true;
+      if(i===it.right)b.classList.add('right');
+      else if(i===choice)b.classList.add('wrong');
+    }
+  }
+  if(correct){
+    s.score++;
+    /* Acertou: se a pergunta estava no 📕 Caderno de erros, sai
+       de lá — ele aprendeu. Sem XP, como todo o simulado. */
+    var saiuDoCaderno=clearQuizError(it.slug,it.idx,it.question);
+    if(fb){fb.style.color='var(--green)';fb.textContent='✓ Acertou! É assim que se prova que aprendeu de verdade.'+(saiuDoCaderno?' E esta pergunta saiu do seu 📕 Caderno de erros: aprendeu!':'');}
+  }else{
+    /* Errou: a pergunta entra no 📕 Caderno de erros do painel,
+       com a resposta marcada, a certa e o "Por quê:". */
+    recordQuizError(it.slug,it.idx,it.question,it.opts[choice],it.opts[it.right],it.why||'');
+    if(fb){fb.style.color='#FECACA';fb.textContent='✗ Não foi dessa vez — a resposta certa está destacada em verde. Errar no simulado é o jeito mais rápido de achar o que reforçar: guardamos a pergunta no seu 📕 Caderno de erros, no painel.';}
+  }
+  if(fb)fb.classList.add('show');
+  if(why&&it.why){why.innerHTML='<b>Por quê:</b> '+escHtml(it.why);why.classList.add('show');}
+  var pct=Math.round((s.pos+1)/total*100);
+  var fill=document.getElementById('simFill');if(fill)fill.style.width=pct+'%';
+  var bar=document.getElementById('simBar');if(bar)bar.setAttribute('aria-valuenow',pct);
+  var nextBtn=document.getElementById('simNextBtn');
+  if(nextBtn){nextBtn.style.display='';nextBtn.focus();}
+}
+function renderSimResult(){
+  var body=document.getElementById('simBody');
+  if(!body||!simSession)return;
+  var s=simSession;s.finished=true;
+  var total=s.items.length;var score=s.score;
+  var pct=total?Math.round(score/total*100):0;
+  /* Melhor nota e data do último simulado, salvas por conta —
+     uma única vez, mesmo se a tela for redesenhada. */
+  var saved=null;
+  if(!s.saved){
+    s.saved=true;
+    saved=saveSimuladoRecord(s.slug,score,total);
+  }else{
+    var rec=loadSimuladoRecords()[s.slug]||null;
+    saved={record:rec,improved:false,hadPrev:!!rec};
+  }
+  var msg;
+  if(pct===100)msg='🏆 Nota máxima! Você domina o que já estudou neste curso — hora de avançar para as aulas novas com essa confiança toda.';
+  else if(pct>=80)msg='🎉 Excelente! Quase tudo fixado. Dê uma olhada nas perguntas que escaparam aqui embaixo e esse curso fica redondo.';
+  else if(pct>=60)msg='👏 Muito bem! A base está firme — a revisão abaixo mostra exatamente onde reforçar para chegar na nota máxima.';
+  else if(pct>=40)msg='💪 Bom esforço! O simulado achou os pontos que ainda não fixaram: reveja as perguntas abaixo e refaça quando quiser, sem pressa.';
+  else if(score>0)msg='🌱 É assim que se aprende: o simulado mostrou o que reler. Abra as aulas das perguntas abaixo, revise com calma e tente de novo — a nota sobe rapidinho.';
+  else msg='🌱 Sem problema nenhum: errar no simulado mostra exatamente o que reler. Revise as aulas abaixo e refaça — na próxima, a nota já vem melhor.';
+  var bestLine='';
+  if(saved&&saved.record){
+    bestLine=saved.improved
+      ?'<p><span class="sim-best">🏆 Nova melhor nota neste curso: '+saved.record.best+'/'+saved.record.total+' ('+Math.round(saved.record.best/saved.record.total*100)+'%)</span></p>'
+      :'<p>'+simBestBadge(saved.record)+'</p>';
+  }
+  var reviewHtml=s.answers.map(function(a,i){
+    var it=a.item;
+    return '<div class="sim-review-item '+(a.correct?'ok':'no')+'">'
+      +'<p class="sim-review-origin">Pergunta '+(i+1)+' · Aula '+(it.idx+1)+' — '+escHtml(it.lesson)+'</p>'
+      +'<p class="sim-review-q">'+escHtml(it.question)+'</p>'
+      +'<p class="sim-review-ans '+(a.correct?'right':'wrong')+'"><b>'+(a.correct?'✓ Sua resposta:':'✗ Sua resposta:')+'</b> '+escHtml(it.opts[a.choice])+'</p>'
+      +'<p class="sim-review-ans right"><b>Resposta certa:</b> '+escHtml(it.opts[it.right])+'</p>'
+      +(it.why?'<p class="sim-review-why"><b>Por quê:</b> '+escHtml(it.why)+'</p>':'')
+      +'</div>';
+  }).join('');
+  body.innerHTML='<div class="sim-session">'
+    +'<p class="sim-progress-label">📝 Simulado concluído · '+escHtml(s.course)+'</p>'
+    +'<p class="sim-score" style="margin-top:6px">Sua nota: <i>'+score+' de '+total+'</i> ('+pct+'%)</p>'
+    +'<p class="sim-result-msg">'+msg+'</p>'
+    +bestLine
+    +'<h4 class="sim-review-head">Revisão do simulado, pergunta por pergunta:</h4>'
+    +reviewHtml
+    +'<div class="sim-actions"><button type="button" class="btn btn-gold" id="simAgainBtn">Refazer simulado</button>'
+    +'<button type="button" class="btn btn-ghost" id="simOtherBtn">Escolher outro curso</button></div>'
+    +'</div>';
+  document.getElementById('simAgainBtn').onclick=function(){startSimulado(s.slug);};
+  document.getElementById('simOtherBtn').onclick=function(){
+    simSession=null;
+    renderSimulado();
+    var box=document.getElementById('simuladoBox');
+    if(box)box.scrollIntoView({behavior:'smooth',block:'start'});
+    var sel=document.getElementById('simCourseSelect');
+    if(sel)sel.focus({preventScroll:true});
+  };
+  var box=document.getElementById('simuladoBox');
+  if(box)box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function exitSimulado(){
+  /* Sair no meio: descarta só a sessão em memória e volta ao
+     seletor. Progresso, XP e certificados não foram tocados, e
+     simulado interrompido não grava nota nenhuma. */
+  simSession=null;
+  renderSimulado();
+  var box=document.getElementById('simuladoBox');
+  if(box)box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+renderSimulado();
 /* ============ REVISAR O QUE APRENDI ============
    Lista, por curso, tudo o que o aluno já concluiu (state.done) e
    todos os quizzes já respondidos (state.quizXp) — os dois vindos do
