@@ -362,6 +362,65 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px;color:var(--mut
   .today-stats{grid-template-columns:repeat(2,1fr)}
   .today-stat:last-child{grid-column:1/-1}
 }
+/* MAPA DA TRILHA (v31) — os 18 cursos em ordem recomendada, logo
+   abaixo do "Hoje na GoodLearn". Só leitura do progresso salvo:
+   não paga XP e não altera nada. */
+.trail-box{background:linear-gradient(160deg,rgba(125,211,252,.08),var(--panel) 55%);border:1px solid rgba(125,211,252,.4);border-radius:20px;padding:24px;margin-bottom:20px;scroll-margin-top:88px}
+.trail-head h3{font-size:21px}
+.trail-head p{color:var(--muted);font-size:14.5px;margin-top:2px;max-width:72ch}
+.trail-head p b{color:var(--gold-light)}
+.trail-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.trail-stat{background:var(--panel2);border:1px solid var(--line-soft);border-radius:14px;padding:14px 10px;text-align:center}
+.trail-stat b{display:block;font-family:"Plus Jakarta Sans";font-size:20px;color:var(--text)}
+.trail-stat b i{font-style:normal;color:var(--gold-light)}
+.trail-stat span{font-size:12.5px;color:var(--muted);font-weight:600}
+.trail-overall{height:12px;background:var(--bg);border:1px solid var(--line-soft);border-radius:99px;overflow:hidden;margin-top:12px}
+.trail-overall i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--sky));transition:width .6s ease}
+.trail-next-box{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:linear-gradient(160deg,rgba(217,166,46,.13),var(--panel2) 60%);border:1px solid var(--gold);border-radius:14px;padding:18px;margin-top:16px}
+.trail-next-box.is-empty{background:var(--panel2);border-style:dashed}
+.trail-next-box.is-congrats{background:linear-gradient(160deg,rgba(52,211,153,.12),var(--panel2) 60%);border-color:var(--green)}
+.trail-next-box .tn-t{flex:1;min-width:min(240px,100%)}
+.trail-next-box .tn-label{font-family:"JetBrains Mono";font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-light)}
+.trail-next-box.is-congrats .tn-label{color:var(--green)}
+.trail-next-box .tn-title{font-family:"Plus Jakarta Sans";font-size:18px;font-weight:800;line-height:1.35;margin-top:3px;overflow-wrap:break-word}
+.trail-next-box .tn-sub{color:var(--muted);font-size:14px;margin-top:3px;overflow-wrap:break-word}
+.trail-list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px 0 0;padding:0;list-style:none}
+.trail-item{display:flex;gap:12px;align-items:flex-start;width:100%;height:100%;text-align:left;background:var(--panel2);border:1px solid var(--line-soft);border-radius:14px;padding:14px 16px;color:var(--text);font-family:inherit;cursor:pointer;transition:border-color .15s ease,background .15s ease}
+.trail-item:hover{border-color:var(--blue)}
+.trail-item:focus-visible,.trail-box .btn:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+html.comfort-contrast .trail-item:focus-visible,html.comfort-contrast .trail-box .btn:focus-visible{outline:3px solid var(--gold-light)}
+.trail-item.is-next{border-color:var(--gold);background:linear-gradient(160deg,rgba(217,166,46,.12),var(--panel2) 60%);box-shadow:0 0 0 1px rgba(217,166,46,.25)}
+.trail-item.is-done{border-color:rgba(52,211,153,.45)}
+.trail-num{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-family:"JetBrains Mono";font-size:14px;font-weight:700;color:var(--muted)}
+.trail-item.is-done .trail-num{border-color:var(--green);color:var(--green);background:rgba(52,211,153,.1)}
+.trail-item.is-doing .trail-num{border-color:var(--gold-dim);color:var(--gold-light);background:rgba(217,166,46,.08)}
+.trail-item.is-next .trail-num{border-color:var(--gold);background:var(--gold);color:#141003}
+.trail-main{flex:1;min-width:0}
+.trail-title{display:block;font-family:"Plus Jakarta Sans";font-size:15.5px;font-weight:800;line-height:1.35;overflow-wrap:break-word}
+.trail-item.is-todo .trail-title{color:var(--muted)}
+.trail-meta{display:block;color:var(--muted2);font-size:12.5px;font-weight:600;margin-top:3px;overflow-wrap:break-word}
+.trail-proj{display:block;color:var(--gold-light);font-size:12.5px;font-weight:700;margin-top:3px}
+.trail-bar{display:block;height:8px;background:var(--bg);border:1px solid var(--line-soft);border-radius:99px;overflow:hidden;margin-top:10px}
+.trail-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold-dim),var(--gold-light));transition:width .6s ease}
+.trail-item.is-done .trail-bar i{background:var(--green)}
+.trail-side{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.trail-pct{font-family:"JetBrains Mono";font-size:14px;font-weight:700;color:var(--text)}
+.trail-item.is-todo .trail-pct{color:var(--muted2)}
+.trail-badge{font-size:11.5px;font-weight:800;letter-spacing:.02em;border-radius:999px;padding:3px 10px;border:1px solid var(--line);color:var(--muted2);white-space:nowrap}
+.trail-badge.badge-done{border-color:rgba(52,211,153,.55);color:var(--green);background:rgba(52,211,153,.08)}
+.trail-badge.badge-doing{border-color:var(--gold-dim);color:var(--gold-light);background:rgba(217,166,46,.08)}
+.trail-next-tag{font-size:11.5px;font-weight:800;color:#141003;background:var(--gold);border-radius:999px;padding:3px 10px;white-space:nowrap}
+@media(max-width:760px){
+  .trail-box{padding:18px}
+  .trail-next-box{flex-direction:column;align-items:stretch}
+  .trail-next-box .btn{width:100%}
+  .trail-list{grid-template-columns:1fr}
+  .trail-stats{gap:8px}
+  .trail-stat{padding:12px 6px}
+  .trail-stat b{font-size:18px}
+  .trail-item{padding:14px}
+}
+@media(prefers-reduced-motion:reduce){html:not(.comfort-motion-full) .trail-overall i,html:not(.comfort-motion-full) .trail-bar i{transition:none}}
 /* POR ONDE COMEÇAR? (v26) — nivelamento rápido de 4 perguntas que
    recomenda um dos 18 cursos reais como ponto de partida. Fica logo
    abaixo do "Hoje na GoodLearn"; o questionário acontece dentro do
@@ -1405,6 +1464,13 @@ body.unlocked #jornada{padding-top:40px}
           <button type="button" class="btn btn-blue" onclick="openGlossary()">Abrir o glossário →</button>
         </div>
       </div>
+      <div class="trail-box" id="trailBox" aria-label="Mapa da trilha">
+        <div class="trail-head">
+          <h3>🗺️ Mapa da trilha</h3>
+          <p>Os <b>18 cursos</b> numa ordem recomendada de estudo, do fundamento ao avançado, seguindo as etapas da GoodLearn. Veja de relance onde você está, o que já concluiu e qual é o próximo passo. É só um mapa do seu progresso salvo: <b>não paga XP</b> e não altera nada — toque em qualquer curso para abri-lo.</p>
+        </div>
+        <div id="trailBody"></div>
+      </div>
       <div class="constancy-box" id="constancyBox" aria-label="Calendário de constância" hidden>
         <div class="constancy-top">
           <button type="button" class="btn btn-ghost constancy-back" id="constancyBackBtn" onclick="closeConstancyCalendar()">← Voltar ao painel de hoje</button>
@@ -1854,7 +1920,7 @@ body.unlocked #jornada{padding-top:40px}
     </div>
     <div style="border-top:1px solid var(--line-soft);margin-top:26px;padding-top:18px;display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center">
       <p style="font-size:13.5px;color:var(--muted2)">GoodLearn — criado por Alisson Barboza</p>
-      <p style="font-size:13.5px;color:var(--muted2)">© 2026 GoodLearn. Todos os direitos reservados. · v30</p>
+      <p style="font-size:13.5px;color:var(--muted2)">© 2026 GoodLearn. Todos os direitos reservados. · v31</p>
     </div>
   </div>
 </footer>
@@ -6546,6 +6612,9 @@ function renderDash(){
   /* O painel "Hoje na GoodLearn" lê o mesmo progresso: acompanha
      login, carga da conta e cada aula/projeto concluído. */
   if(typeof renderToday==='function')renderToday();
+  /* O "Mapa da trilha" lê o mesmo progresso salvo: acompanha
+     login, troca de conta e cada aula concluída, sem pagar XP. */
+  if(typeof renderTrailMap==='function')renderTrailMap();
   /* O "Por onde começar?" guarda a recomendação por conta: ao
      trocar de conta, a seção passa a mostrar a da conta atual (e
      reconhece o progresso já feito no curso recomendado), sem
@@ -7764,6 +7833,162 @@ function renderToday(){
   }
   document.getElementById('todayNextBtn').onclick=(function(s,ix){return function(){openCourse(s,ix);};})(target.slug,target.idx);
 }
+/* ============ MAPA DA TRILHA (v31) ============
+   Os 18 cursos numa ordem recomendada de estudo, do fundamento
+   ao avançado, seguindo as etapas da plataforma (STAGES):
+   Etapa 1 fundamentos (lógica, Git) → Etapa 2 primeiras
+   linguagens (Python, JavaScript) → Etapa 3 web completo
+   (TypeScript+React, Node e as stacks web PHP/Java/C#) →
+   Etapa 4 mobile (Flutter, Kotlin, Swift) → Etapa 5 banco
+   de dados & cloud (SQL, NoSQL, deploy) → Etapas 6–7
+   performance e expert (Go, C++, Rust).
+   Só leitura do progresso já salvo da conta (courseProgressInfo,
+   que lê state.done/state.progress): status pelas aulas —
+   16/16 "✓ Concluído", 1–15 "▶ Em andamento", 0 "○ Não
+   iniciado". NÃO paga XP, NÃO grava nada e não mexe em login,
+   certificados nem conteúdo. Se as 16 aulas estão concluídas
+   mas o projeto prático final ainda não, o item sinaliza o
+   projeto pendente (é ele que libera o certificado). */
+var TRAIL_ORDER=[
+ {slug:'logica',etapa:1},{slug:'git',etapa:1},
+ {slug:'python',etapa:2},{slug:'js',etapa:2},
+ {slug:'ts-react',etapa:3},{slug:'node',etapa:3},
+ {slug:'php',etapa:3},{slug:'java',etapa:3},{slug:'csharp',etapa:3},
+ {slug:'flutter',etapa:4},{slug:'kotlin',etapa:4},{slug:'swift',etapa:4},
+ {slug:'sql',etapa:5},{slug:'nosql',etapa:5},{slug:'devops',etapa:5},
+ {slug:'go',etapa:6},{slug:'cpp',etapa:7},{slug:'rust',etapa:7}
+];
+function renderTrailMap(){
+  var body=document.getElementById('trailBody');
+  if(!body||typeof COURSES==='undefined')return;
+  /* Se o foco estava num item do mapa (teclado), devolve o foco ao
+     mesmo curso depois de redesenhar, para não perder o lugar. */
+  var active=document.activeElement;
+  var focusSlug=(active&&body.contains(active)&&active.getAttribute)?active.getAttribute('data-trail-slug'):null;
+  var focusNext=!!(active&&body.contains(active)&&active.id==='trailNextBtn');
+  /* Ordem recomendada; qualquer curso fora da lista (catálogo
+     futuro) entra no fim, para o mapa nunca esconder um curso. */
+  var seen={},ordered=[];
+  TRAIL_ORDER.forEach(function(e){
+    var c=courseBySlug(e.slug);
+    if(c&&!seen[c.slug]){seen[c.slug]=true;ordered.push({course:c,etapa:e.etapa});}
+  });
+  COURSES.forEach(function(c){
+    if(!seen[c.slug]){seen[c.slug]=true;ordered.push({course:c,etapa:null});}
+  });
+  var lessonsDone=0,lessonsTotal=0,coursesDone=0,coursesDoing=0,projPending=0;
+  var items=ordered.map(function(entry,idx){
+    var c=entry.course;
+    var info=courseProgressInfo(c);
+    var total=info.total||16;
+    var done=Math.max(0,Math.min(total,info.done||0));
+    var pct=total?Math.round(done/total*100):0;
+    var status=done>=total?'done':(done>0?'doing':'todo');
+    lessonsDone+=done;lessonsTotal+=total;
+    if(status==='done')coursesDone++;
+    if(status==='doing')coursesDoing++;
+    var projPendingHere=(status==='done'&&!info.projDone);
+    if(projPendingHere)projPending++;
+    /* Próxima aula não concluída (para o botão do próximo passo);
+       sem mapa aula a aula, vale a contagem salva. */
+    var nextIdx=(typeof info.nextIdx==='number'&&info.nextIdx>=0)?info.nextIdx:done;
+    if(nextIdx>total-1)nextIdx=Math.max(0,total-1);
+    return {course:c,etapa:entry.etapa,pos:idx+1,total:total,done:done,
+      pct:pct,status:status,nextIdx:nextIdx,projPending:projPendingHere};
+  });
+  var overallPct=lessonsTotal?Math.round(lessonsDone/lessonsTotal*100):0;
+  /* Com poucas aulas o arredondado seria 0%: mostra "<1%" para o
+     aluno não achar que nada contou (a barra usa a fração exata). */
+  var overallLabel=(lessonsDone>0&&overallPct===0)?'<1%':overallPct+'%';
+  var overallWidth=lessonsTotal?(lessonsDone/lessonsTotal*100):0;
+  /* Próximo passo único: se há curso em andamento, ele é o próximo
+     passo (o primeiro deles na ordem da trilha); senão, o primeiro
+     curso ainda não iniciado. Todos concluídos: sem próximo passo. */
+  var next=null;
+  items.forEach(function(it){if(!next&&it.status==='doing')next=it;});
+  if(!next)items.forEach(function(it){if(!next&&it.status==='todo')next=it;});
+  var html='';
+  html+='<div class="trail-stats" aria-label="Resumo da trilha">'
+    +'<div class="trail-stat"><b>'+coursesDone+' <i>de '+items.length+'</i></b><span>cursos concluídos</span></div>'
+    +'<div class="trail-stat"><b>'+coursesDoing+'</b><span>'+(coursesDoing===1?'curso em andamento':'cursos em andamento')+'</span></div>'
+    +'<div class="trail-stat"><b>'+overallLabel+'</b><span>da trilha · '+lessonsDone+' de '+lessonsTotal+' aulas</span></div>'
+    +'</div>'
+    +'<div class="trail-overall" role="progressbar" aria-label="Porcentagem geral da trilha" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+overallPct+'"><i style="width:'+overallWidth+'%"></i></div>';
+  if(!next){
+    html+='<div class="trail-next-box is-congrats"><div class="tn-t">'
+      +'<p class="tn-label">🎉 Parabéns!</p>'
+      +'<p class="tn-title">Você concluiu todos os '+items.length+' cursos da trilha!</p>'
+      +'<p class="tn-sub">São '+lessonsDone+' de '+lessonsTotal+' aulas concluídas — a trilha inteira, do fundamento ao avançado.'
+      +(projPending?' Se algum projeto prático ainda estiver pendente, ele está sinalizado no curso abaixo: é ele que libera o certificado.':' Agora é manter o conhecimento vivo: revise o que aprendeu quando quiser.')
+      +'</p></div></div>';
+  }else if(lessonsDone===0){
+    html+='<div class="trail-next-box is-empty"><div class="tn-t">'
+      +'<p class="tn-label">🌱 Sua trilha começa aqui</p>'
+      +'<p class="tn-title">Comece pelo curso 1: '+escHtml(next.course.title)+'</p>'
+      +'<p class="tn-sub">Você ainda não concluiu nenhuma aula — e está tudo bem, todo mundo começa do começo. '
+      +'O primeiro passo recomendado é este curso de fundamentos, a partir da aula 1, no seu ritmo.</p></div>'
+      +'<button type="button" class="btn btn-gold" id="trailNextBtn">Começar pelo primeiro curso →</button></div>';
+  }else{
+    var lesson=lessonsOf(next.course.slug)[next.nextIdx];
+    var sub='Curso '+next.pos+' de '+items.length+' na trilha · ';
+    if(next.status==='doing'){
+      sub+='você já concluiu '+next.done+' de '+next.total+' aulas ('+next.pct+'%) — continue da aula '+(next.nextIdx+1)
+        +(lesson?': '+escHtml(lesson.t):'')+'.';
+    }else{
+      sub+='comece pela aula '+(next.nextIdx+1)+' de '+next.total
+        +(lesson?': '+escHtml(lesson.t):'')+'.';
+    }
+    html+='<div class="trail-next-box"><div class="tn-t">'
+      +'<p class="tn-label">⭐ Próximo passo recomendado</p>'
+      +'<p class="tn-title">'+escHtml(next.course.title)+'</p>'
+      +'<p class="tn-sub">'+sub+'</p></div>'
+      +'<button type="button" class="btn btn-gold" id="trailNextBtn">'
+      +(next.status==='doing'?'Continuar este curso →':'Começar este curso →')
+      +'</button></div>';
+  }
+  html+='<ol class="trail-list" aria-label="Cursos na ordem recomendada da trilha">';
+  items.forEach(function(it){
+    var isNext=!!(next&&it.course.slug===next.course.slug);
+    var badge=it.status==='done'?'✓ Concluído':(it.status==='doing'?'▶ Em andamento':'○ Não iniciado');
+    var meta=(it.etapa?'Etapa '+it.etapa+' · ':'')+escHtml(it.course.lvl||'')+' · '+it.done+' de '+it.total+' aulas';
+    var aria='Curso '+it.pos+' de '+items.length+': '+it.course.title+', '+badge.toLowerCase()
+      +', '+it.done+' de '+it.total+' aulas concluídas, '+it.pct+'%'
+      +(isNext?', próximo passo recomendado':'')
+      +(it.projPending?', projeto prático ainda pendente':'')
+      +'. Abrir este curso.';
+    html+='<li><button type="button" class="trail-item is-'+it.status+(isNext?' is-next':'')+'"'
+      +' data-trail-slug="'+escHtml(it.course.slug)+'" aria-label="'+escHtml(aria)+'">'
+      +'<span class="trail-num" aria-hidden="true">'+it.pos+'</span>'
+      +'<span class="trail-main">'
+      +'<span class="trail-title">'+escHtml(it.course.title)+'</span>'
+      +'<span class="trail-meta">'+meta+'</span>'
+      +(it.projPending?'<span class="trail-proj">🏁 Projeto prático ainda pendente</span>':'')
+      +'<span class="trail-bar" aria-hidden="true"><i style="width:'+it.pct+'%"></i></span>'
+      +'</span>'
+      +'<span class="trail-side">'
+      +'<span class="trail-pct" aria-hidden="true">'+it.pct+'%</span>'
+      +'<span class="trail-badge badge-'+it.status+'" aria-hidden="true">'+badge+'</span>'
+      +(isNext?'<span class="trail-next-tag" aria-hidden="true">⭐ Próximo passo</span>':'')
+      +'</span></button></li>';
+  });
+  html+='</ol>';
+  body.innerHTML=html;
+  /* Clicar num curso abre pela navegação que já existe: openCourse
+     sem índice cai na próxima etapa pendente (aula ou projeto). */
+  body.querySelectorAll('[data-trail-slug]').forEach(function(btn){
+    btn.onclick=(function(slug){return function(){openCourse(slug);};})(btn.getAttribute('data-trail-slug'));
+  });
+  var nextBtn=document.getElementById('trailNextBtn');
+  if(nextBtn&&next){
+    nextBtn.onclick=(function(slug,idx){return function(){openCourse(slug,idx);};})(next.course.slug,next.nextIdx);
+  }
+  if(focusNext&&nextBtn)nextBtn.focus({preventScroll:true});
+  else if(focusSlug){
+    var again=body.querySelector('[data-trail-slug="'+focusSlug+'"]');
+    if(again)again.focus({preventScroll:true});
+  }
+}
+renderTrailMap();
 /* ============ POR ONDE COMEÇAR? (NIVELAMENTO) ============
    Quatro perguntas rápidas (experiência, objetivo, área e tempo
    por dia) que recomendam UM dos 18 cursos reais da plataforma
