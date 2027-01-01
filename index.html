@@ -421,6 +421,76 @@ html.comfort-contrast .trail-item:focus-visible,html.comfort-contrast .trail-box
   .trail-item{padding:14px}
 }
 @media(prefers-reduced-motion:reduce){html:not(.comfort-motion-full) .trail-overall i,html:not(.comfort-motion-full) .trail-bar i{transition:none}}
+/* TRILHAS POR OBJETIVO (v32) — quatro caminhos curados com cursos
+   que já existem na plataforma, logo abaixo do "Mapa da trilha".
+   Só orientação a partir do progresso salvo: não paga XP. */
+.goal-box{background:linear-gradient(160deg,rgba(217,166,46,.10),var(--panel) 55%);border:1px solid rgba(217,166,46,.5);border-radius:20px;padding:24px;margin-bottom:20px;scroll-margin-top:88px}
+.goal-head h3{font-size:21px}
+.goal-head p{color:var(--muted);font-size:14.5px;margin-top:2px;max-width:72ch}
+.goal-head p b{color:var(--gold-light)}
+.goal-summary{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--panel2);border:1px dashed var(--gold-dim);border-radius:14px;padding:16px 18px;margin-top:16px}
+.goal-summary.has-goal{border-style:solid;border-color:var(--gold);background:linear-gradient(160deg,rgba(217,166,46,.14),var(--panel2) 62%);box-shadow:0 0 0 1px rgba(217,166,46,.18)}
+.goal-summary-icon{flex:0 0 auto;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(217,166,46,.12);border:1px solid var(--gold-dim);font-size:21px}
+.goal-summary.has-goal .goal-summary-icon{background:var(--gold);border-color:var(--gold)}
+.goal-summary-text{flex:1;min-width:min(260px,100%)}
+.goal-summary-text b{display:block;font-family:"Plus Jakarta Sans";font-size:16.5px;line-height:1.35;overflow-wrap:break-word}
+.goal-summary-text span{display:block;color:var(--muted);font-size:14px;margin-top:2px;overflow-wrap:break-word}
+.goal-summary-text span b{display:inline;font-size:inherit;color:var(--gold-light)}
+.goal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.goal-card{display:flex;flex-direction:column;gap:12px;min-width:0;background:var(--panel2);border:1px solid var(--line-soft);border-radius:16px;padding:18px}
+.goal-card.is-selected{grid-column:1/-1;border-color:var(--gold);background:linear-gradient(160deg,rgba(217,166,46,.13),var(--panel2) 58%);box-shadow:0 0 0 1px rgba(217,166,46,.28),0 12px 32px rgba(0,0,0,.22)}
+.goal-card-head{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.goal-card-head h4{font-size:18px;line-height:1.3;overflow-wrap:break-word}
+.goal-selected-tag{display:inline-block;margin-top:6px;font-size:12px;font-weight:800;color:#141003;background:var(--gold);border-radius:999px;padding:3px 10px}
+.goal-pct{flex:0 0 auto;font-family:"JetBrains Mono";font-size:15px;font-weight:700;color:var(--gold-light);border:1px solid var(--gold-dim);background:rgba(217,166,46,.08);border-radius:999px;padding:4px 11px}
+.goal-outcome{color:var(--muted);font-size:14.5px;overflow-wrap:break-word}
+.goal-progress-line{display:flex;gap:8px 14px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;color:var(--muted);font-size:13.5px;font-weight:700}
+.goal-progress-line span:last-child{color:var(--gold-light);font-family:"JetBrains Mono";font-size:12.5px}
+.goal-bar{height:12px;background:var(--bg);border:1px solid var(--line-soft);border-radius:99px;overflow:hidden}
+.goal-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold-dim),var(--gold-light));transition:width .6s ease}
+.goal-card.is-complete .goal-bar i{background:var(--green)}
+.goal-chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:2px 0 0;padding:0}
+.goal-chips li{flex:1 1 190px;min-width:0}
+.goal-card.is-selected .goal-chips li{flex-basis:210px}
+.goal-chip{display:flex;flex-direction:column;gap:7px;width:100%;height:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;color:var(--text);font-family:inherit;cursor:pointer;transition:border-color .15s ease,background .15s ease}
+.goal-chip:hover{border-color:var(--gold)}
+.goal-chip.is-done{border-color:rgba(52,211,153,.5)}
+.goal-chip.is-doing{border-color:var(--gold-dim);background:rgba(217,166,46,.06)}
+.goal-chip-top{display:flex;gap:9px;align-items:flex-start;min-width:0}
+.goal-step{flex:0 0 auto;width:25px;height:25px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-family:"JetBrains Mono";font-size:12px;font-weight:700;color:var(--muted)}
+.goal-chip.is-done .goal-step{border-color:var(--green);color:var(--green);background:rgba(52,211,153,.1)}
+.goal-chip.is-doing .goal-step{border-color:var(--gold);background:var(--gold);color:#141003}
+.goal-chip-title{flex:1;min-width:0;font-family:"Plus Jakarta Sans";font-size:14px;font-weight:800;line-height:1.35;overflow-wrap:break-word}
+.goal-chip.is-todo .goal-chip-title{color:var(--muted)}
+.goal-chip-state{font-size:12.5px;font-weight:800;color:var(--muted2);overflow-wrap:break-word}
+.goal-chip.is-done .goal-chip-state{color:var(--green)}
+.goal-chip.is-doing .goal-chip-state{color:var(--gold-light)}
+.goal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:2px}
+.goal-actions .btn{min-height:50px;overflow-wrap:break-word}
+.goal-continue-btn{flex:1 1 270px}
+.goal-objective-btn{flex:0 1 auto}
+.goal-objective-btn.is-on{background:var(--gold);border-color:var(--gold);color:#141003}
+.goal-objective-btn.is-on:hover{background:var(--gold-light)}
+.goal-congrats{flex:1 1 270px;display:flex;align-items:center;background:rgba(52,211,153,.09);border:1px solid rgba(52,211,153,.55);border-radius:12px;padding:12px 14px;color:var(--muted);font-size:14.5px;overflow-wrap:break-word}
+.goal-congrats b{color:var(--green)}
+.goal-box .btn:focus-visible,.goal-chip:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+html.comfort-contrast .goal-box .btn:focus-visible,html.comfort-contrast .goal-chip:focus-visible{outline:3px solid var(--gold-light)}
+html.comfort-spacing .goal-head p,html.comfort-spacing .goal-outcome,html.comfort-spacing .goal-summary-text span{line-height:1.85}
+@media(max-width:900px){
+  .goal-grid{grid-template-columns:minmax(0,1fr)}
+  .goal-card.is-selected{grid-column:auto}
+}
+@media(max-width:760px){
+  .goal-box{padding:18px}
+  .goal-card{padding:16px 14px}
+  .goal-summary{padding:15px 14px}
+  .goal-chips li,.goal-card.is-selected .goal-chips li{flex-basis:calc(50% - 4px)}
+  .goal-actions .btn,.goal-congrats{flex:1 1 100%;width:100%}
+}
+@media(max-width:380px){
+  .goal-chips li,.goal-card.is-selected .goal-chips li{flex-basis:100%}
+}
+@media(prefers-reduced-motion:reduce){html:not(.comfort-motion-full) .goal-bar i{transition:none}}
 /* POR ONDE COMEÇAR? (v26) — nivelamento rápido de 4 perguntas que
    recomenda um dos 18 cursos reais como ponto de partida. Fica logo
    abaixo do "Hoje na GoodLearn"; o questionário acontece dentro do
@@ -1471,6 +1541,13 @@ body.unlocked #jornada{padding-top:40px}
         </div>
         <div id="trailBody"></div>
       </div>
+      <div class="goal-box" id="goalTrailsBox" aria-label="Trilhas por objetivo">
+        <div class="goal-head">
+          <h3>🎯 Trilhas por objetivo</h3>
+          <p>Para onde você está estudando? Escolha um objetivo e veja, numa trilha só, os cursos que levam até lá — na ordem certa, com o seu progresso real e o próximo passo sempre à mão. É só orientação: <b>não paga XP</b> e não altera seu progresso.</p>
+        </div>
+        <div id="goalTrailsBody"></div>
+      </div>
       <div class="constancy-box" id="constancyBox" aria-label="Calendário de constância" hidden>
         <div class="constancy-top">
           <button type="button" class="btn btn-ghost constancy-back" id="constancyBackBtn" onclick="closeConstancyCalendar()">← Voltar ao painel de hoje</button>
@@ -1920,7 +1997,7 @@ body.unlocked #jornada{padding-top:40px}
     </div>
     <div style="border-top:1px solid var(--line-soft);margin-top:26px;padding-top:18px;display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center">
       <p style="font-size:13.5px;color:var(--muted2)">GoodLearn — criado por Alisson Barboza</p>
-      <p style="font-size:13.5px;color:var(--muted2)">© 2026 GoodLearn. Todos os direitos reservados. · v31</p>
+      <p style="font-size:13.5px;color:var(--muted2)">© 2026 GoodLearn. Todos os direitos reservados. · v32</p>
     </div>
   </div>
 </footer>
@@ -6422,6 +6499,9 @@ function unlockPlatform(){
   /* O atalho do "Calendário de constância" no "Hoje" já mostra a
      sequência desta conta desde a entrada (sem conceder XP). */
   if(typeof renderConstancy==='function')renderConstancy();
+  /* As "Trilhas por objetivo" já abrem com o objetivo e o
+     progresso desta conta (sem conceder XP). */
+  if(typeof renderGoalTrails==='function')renderGoalTrails();
 }
 function lockPlatform(){
   /* Sair da conta para a leitura em voz alta na hora: a voz nunca
@@ -6441,6 +6521,10 @@ function lockPlatform(){
      os dias da conta que saiu não ficam abertos para a próxima. */
   if(typeof closeConstancyCalendar==='function')closeConstancyCalendar(true);
   if(typeof renderConstancy==='function')renderConstancy();
+  /* Ao sair, as "Trilhas por objetivo" voltam ao estado de
+     visitante: objetivo e progresso da conta que saiu não ficam
+     na tela nem vazam para a próxima conta. */
+  if(typeof renderGoalTrails==='function')renderGoalTrails();
 }
 function isUnlocked(){return !!(state.user||state.userId);}
 
@@ -6615,6 +6699,11 @@ function renderDash(){
   /* O "Mapa da trilha" lê o mesmo progresso salvo: acompanha
      login, troca de conta e cada aula concluída, sem pagar XP. */
   if(typeof renderTrailMap==='function')renderTrailMap();
+  /* As "Trilhas por objetivo" leem o mesmo progresso salvo e o
+     objetivo guardado por conta: acompanham login, troca de
+     conta, carga do servidor, reset e cada aula concluída,
+     sem pagar XP. */
+  if(typeof renderGoalTrails==='function')renderGoalTrails();
   /* O "Por onde começar?" guarda a recomendação por conta: ao
      trocar de conta, a seção passa a mostrar a da conta atual (e
      reconhece o progresso já feito no curso recomendado), sem
@@ -7989,6 +8078,224 @@ function renderTrailMap(){
   }
 }
 renderTrailMap();
+/* ============ TRILHAS POR OBJETIVO (v32) ============
+   Quatro trilhas curadas só com cursos que já existem na
+   plataforma (slugs reais de COURSES, sem curso novo e sem
+   duplicar conteúdo), logo abaixo do "Mapa da trilha".
+   O progresso de cada card sai das aulas concluídas reais da
+   conta (courseProgressInfo, que lê state.done/state.progress):
+   barra = aulas concluídas dos cursos da trilha ÷ total de
+   aulas da trilha. O botão direto abre a próxima aula não
+   concluída do primeiro curso incompleto, na ordem da trilha,
+   pela navegação que já existe (openCourse).
+   O aluno pode marcar UMA trilha como "⭐ Meu objetivo": a
+   escolha fica no navegador (localStorage), separada por conta
+   com a MESMA chave de conta do simulado/mapa — visitante usa
+   uma chave própria, e trocar de conta nunca mostra o objetivo
+   de outra. Sem login, a seção (oculta na prévia) desenha o
+   estado zerado de visitante, sem vazar progresso de quem saiu.
+   É só orientação: NÃO paga XP, NÃO altera progresso, aulas,
+   quizzes, certificados, login nem Supabase. */
+var GOAL_TRAILS=[
+ {id:'web',icon:'🌐',title:'Criar sites e sistemas web',
+  outcome:'Ao terminar, você vai conseguir criar sites e sistemas web completos — da tela que a pessoa usa ao servidor, ao banco de dados e à publicação no ar.',
+  courses:['logica','git','js','ts-react','node','sql','devops']},
+ {id:'mobile',icon:'📱',title:'Criar apps para celular',
+  outcome:'Ao terminar, você vai conseguir criar apps para Android e iOS — do primeiro protótipo até a publicação nas lojas.',
+  courses:['logica','git','flutter','kotlin','swift']},
+ {id:'dados',icon:'🐍',title:'Automação e dados',
+  outcome:'Ao terminar, você vai conseguir automatizar tarefas repetitivas e organizar, consultar e analisar dados com Python e bancos de dados.',
+  courses:['logica','git','python','sql','nosql']},
+ {id:'backend',icon:'🏢',title:'Backend e sistemas de empresa',
+  outcome:'Ao terminar, você vai conseguir construir o backend de sistemas de empresa — APIs, regras de negócio, banco de dados e deploy.',
+  courses:['logica','git','php','java','csharp','node','sql','devops']}
+];
+function goalTrailById(id){
+  for(var i=0;i<GOAL_TRAILS.length;i++)if(GOAL_TRAILS[i].id===id)return GOAL_TRAILS[i];
+  return null;
+}
+function goalTrailOwner(){return state.userId||state.user||'visitante';}
+function goalTrailKey(){return 'goodlearn:trilhas-objetivo:'+goalTrailOwner();}
+function loadGoalTrailId(){
+  try{
+    var raw=localStorage.getItem(goalTrailKey());
+    if(!raw)return null;
+    var id=raw;
+    if(raw.charAt(0)==='{'){
+      var obj=JSON.parse(raw);
+      id=obj&&obj.id;
+    }
+    return goalTrailById(id)?id:null;
+  }catch(e){return null;}
+}
+function toggleGoalTrail(id){
+  var trail=goalTrailById(id);
+  if(!trail)return;
+  var next=(loadGoalTrailId()===id)?null:id;
+  var saved=false;
+  try{
+    if(next)localStorage.setItem(goalTrailKey(),JSON.stringify({id:next,at:Date.now()}));
+    else localStorage.removeItem(goalTrailKey());
+    saved=true;
+  }catch(e){saved=false;}
+  renderGoalTrails();
+  if(!saved){toast('Não foi possível salvar seu objetivo neste navegador agora.');return;}
+  toast(next
+    ?'⭐ Objetivo definido: '+trail.icon+' '+trail.title+'. Ele fica no topo das trilhas para você acompanhar.'
+    :'Objetivo desmarcado. Escolha outra trilha quando quiser.');
+}
+function goalTrailProgress(trail){
+  var unlocked=isUnlocked();
+  var courses=[];
+  var lessonsDone=0,lessonsTotal=0,coursesDone=0;
+  trail.courses.forEach(function(slug){
+    var course=courseBySlug(slug);
+    if(!course)return;
+    var info=courseProgressInfo(course);
+    var total=info.total||lessonsOf(slug).length||16;
+    /* Sem login, nada do progresso em memória aparece: a seção
+       desenha o estado zerado de visitante. */
+    var done=unlocked?Math.max(0,Math.min(total,info.done||0)):0;
+    var status=done>=total?'done':(done>0?'doing':'todo');
+    /* Próxima aula não concluída deste curso; sem mapa aula a
+       aula, courseProgressInfo já aponta pela contagem salva. */
+    var nextIdx=0;
+    if(unlocked&&done<total){
+      nextIdx=(typeof info.nextIdx==='number'&&info.nextIdx>=0&&info.nextIdx<total)
+        ?info.nextIdx:Math.min(done,total-1);
+    }
+    lessonsDone+=done;lessonsTotal+=total;
+    if(status==='done')coursesDone++;
+    courses.push({course:course,total:total,done:done,status:status,nextIdx:nextIdx});
+  });
+  /* Próximo passo da trilha: o primeiro curso incompleto, na
+     ordem da trilha — mesmo que um curso posterior já tenha
+     aulas concluídas. */
+  var next=null;
+  courses.forEach(function(entry){if(!next&&entry.done<entry.total)next=entry;});
+  var pct=lessonsTotal?Math.round(lessonsDone/lessonsTotal*100):0;
+  return {
+    trail:trail,courses:courses,next:next,
+    lessonsDone:lessonsDone,lessonsTotal:lessonsTotal,
+    coursesDone:coursesDone,coursesTotal:courses.length,
+    pct:pct,
+    pctLabel:(lessonsDone>0&&pct===0)?'<1%':pct+'%',
+    pctWidth:lessonsTotal?(lessonsDone/lessonsTotal*100):0,
+    complete:lessonsTotal>0&&lessonsDone>=lessonsTotal
+  };
+}
+function renderGoalTrails(){
+  var body=document.getElementById('goalTrailsBody');
+  if(!body||typeof COURSES==='undefined')return;
+  /* Se o foco estava num chip/botão da seção (teclado), devolve
+     o foco ao mesmo controle depois de redesenhar — inclusive
+     quando o card escolhido sobe para o topo. */
+  var active=document.activeElement;
+  var focusKey=(active&&body.contains(active)&&active.getAttribute)
+    ?active.getAttribute('data-goal-focus'):null;
+  var selectedId=loadGoalTrailId();
+  var computed=GOAL_TRAILS.map(goalTrailProgress);
+  var byId={};
+  computed.forEach(function(p){byId[p.trail.id]=p;});
+  var selected=selectedId?byId[selectedId]:null;
+  /* A trilha escolhida vai para o topo; as demais mantêm a
+     ordem original. */
+  var ordered=computed.slice();
+  if(selected){
+    ordered=[selected].concat(computed.filter(function(p){return p.trail.id!==selectedId;}));
+  }
+  var html='';
+  if(selected){
+    var nextText=selected.complete
+      ?'Trilha concluída — parabéns! 🎉'
+      :'Próximo passo: <b>'+escHtml(selected.next.course.title)+' — aula '+(selected.next.nextIdx+1)+'</b>.';
+    html+='<div class="goal-summary has-goal"><span class="goal-summary-icon" aria-hidden="true">⭐</span>'
+      +'<div class="goal-summary-text"><b>Seu objetivo: '+escHtml(selected.trail.icon+' '+selected.trail.title)+'</b>'
+      +'<span><b>'+selected.pctLabel+'</b> da trilha · '+selected.lessonsDone+' de '+selected.lessonsTotal+' aulas · '
+      +selected.coursesDone+' de '+selected.coursesTotal+' cursos concluídos. '+nextText+'</span></div></div>';
+  }else{
+    html+='<div class="goal-summary"><span class="goal-summary-icon" aria-hidden="true">🎯</span>'
+      +'<div class="goal-summary-text"><b>Nenhum objetivo escolhido ainda</b>'
+      +'<span>Escolha uma trilha abaixo e toque em <b>“⭐ Meu objetivo”</b>: ela sobe para o topo e você acompanha seu progresso até lá.</span></div></div>';
+  }
+  html+='<div class="goal-grid">';
+  ordered.forEach(function(p){
+    var trail=p.trail;
+    var isSelected=trail.id===selectedId;
+    var titleId='goalTrailTitle-'+trail.id;
+    html+='<article class="goal-card'+(isSelected?' is-selected':'')+(p.complete?' is-complete':'')+'" aria-labelledby="'+titleId+'">'
+      +'<div class="goal-card-head"><div><h4 id="'+titleId+'">'+escHtml(trail.icon+' '+trail.title)+'</h4>'
+      +(isSelected?'<span class="goal-selected-tag">⭐ Meu objetivo</span>':'')
+      +'</div><span class="goal-pct" aria-hidden="true">'+p.pctLabel+'</span></div>'
+      +'<p class="goal-outcome">'+escHtml(trail.outcome)+'</p>'
+      +'<div class="goal-progress-line"><span>'+p.lessonsDone+' de '+p.lessonsTotal+' aulas · '+p.coursesDone+' de '+p.coursesTotal+' cursos concluídos</span>'
+      +'<span>'+p.pctLabel+' concluído</span></div>'
+      +'<div class="goal-bar" role="progressbar" aria-label="Progresso da trilha '+escHtml(trail.title)+': '+p.pctLabel+', '+p.lessonsDone+' de '+p.lessonsTotal+' aulas concluídas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+p.pct+'"><i style="width:'+p.pctWidth+'%"></i></div>'
+      +'<ol class="goal-chips" aria-label="Cursos da trilha '+escHtml(trail.title)+' em ordem">';
+    p.courses.forEach(function(entry,idx){
+      var stateLabel=entry.status==='done'
+        ?'✓ Concluído · '+entry.done+'/'+entry.total
+        :(entry.status==='doing'
+          ?'▶ Em andamento · '+entry.done+'/'+entry.total
+          :'○ Não iniciado · 0/'+entry.total);
+      var stateText=entry.status==='done'?'concluído':(entry.status==='doing'?'em andamento':'não iniciado');
+      var aria='Etapa '+(idx+1)+' de '+p.courses.length+' da trilha '+trail.title+': '
+        +entry.course.title+', '+stateText+', '+entry.done+' de '+entry.total
+        +' aulas concluídas. Abrir este curso.';
+      html+='<li><button type="button" class="goal-chip is-'+entry.status+'"'
+        +' data-goal-course="'+escHtml(entry.course.slug)+'"'
+        +' data-goal-focus="course:'+trail.id+':'+escHtml(entry.course.slug)+'"'
+        +' aria-label="'+escHtml(aria)+'">'
+        +'<span class="goal-chip-top"><span class="goal-step" aria-hidden="true">'+(idx+1)+'</span>'
+        +'<span class="goal-chip-title">'+escHtml(entry.course.title)+'</span></span>'
+        +'<span class="goal-chip-state">'+stateLabel+'</span>'
+        +'</button></li>';
+    });
+    html+='</ol><div class="goal-actions">';
+    if(p.complete){
+      html+='<p class="goal-congrats"><span>🎉 <b>Parabéns!</b> Você concluiu todas as '+p.lessonsTotal+' aulas desta trilha — objetivo alcançado!</span></p>';
+    }else if(p.next){
+      var verb=p.lessonsDone===0?'Começar':'Continuar';
+      var nextLesson=lessonsOf(p.next.course.slug)[p.next.nextIdx];
+      var btnLabel=verb+': '+p.next.course.title+' — aula '+(p.next.nextIdx+1);
+      var btnAria=verb+' na trilha '+trail.title+': abrir a aula '+(p.next.nextIdx+1)
+        +' de '+p.next.course.title+(nextLesson?' — '+nextLesson.t:'')+'.';
+      html+='<button type="button" class="btn btn-gold goal-continue-btn"'
+        +' data-goal-continue="'+trail.id+'" data-goal-focus="continue:'+trail.id+'"'
+        +' aria-label="'+escHtml(btnAria)+'">'+escHtml(btnLabel)+'</button>';
+    }
+    html+='<button type="button" class="btn btn-ghost goal-objective-btn'+(isSelected?' is-on':'')+'"'
+      +' data-goal-toggle="'+trail.id+'" data-goal-focus="toggle:'+trail.id+'"'
+      +' aria-pressed="'+(isSelected?'true':'false')+'"'
+      +' aria-label="'+escHtml(isSelected
+        ?'Desmarcar a trilha '+trail.title+' como meu objetivo'
+        :'Marcar a trilha '+trail.title+' como meu objetivo')+'">'
+      +(isSelected?'⭐ Meu objetivo ✓':'⭐ Meu objetivo')+'</button>'
+      +'</div></article>';
+  });
+  html+='</div>';
+  body.innerHTML=html;
+  /* Chip abre o curso pela navegação que já existe: openCourse
+     sem índice cai na próxima etapa pendente (aula ou projeto).
+     Abrir não concede XP. */
+  body.querySelectorAll('[data-goal-course]').forEach(function(btn){
+    btn.onclick=(function(slug){return function(){openCourse(slug);};})(btn.getAttribute('data-goal-course'));
+  });
+  body.querySelectorAll('[data-goal-continue]').forEach(function(btn){
+    var p=byId[btn.getAttribute('data-goal-continue')];
+    if(p&&p.next){
+      btn.onclick=(function(slug,idx){return function(){openCourse(slug,idx);};})(p.next.course.slug,p.next.nextIdx);
+    }
+  });
+  body.querySelectorAll('[data-goal-toggle]').forEach(function(btn){
+    btn.onclick=(function(id){return function(){toggleGoalTrail(id);};})(btn.getAttribute('data-goal-toggle'));
+  });
+  if(focusKey){
+    var again=body.querySelector('[data-goal-focus="'+focusKey+'"]');
+    if(again)again.focus({preventScroll:true});
+  }
+}
+renderGoalTrails();
 /* ============ POR ONDE COMEÇAR? (NIVELAMENTO) ============
    Quatro perguntas rápidas (experiência, objetivo, área e tempo
    por dia) que recomendam UM dos 18 cursos reais da plataforma
