@@ -491,6 +491,34 @@ html.comfort-spacing .goal-head p,html.comfort-spacing .goal-outcome,html.comfor
   .goal-chips li,.goal-card.is-selected .goal-chips li{flex-basis:100%}
 }
 @media(prefers-reduced-motion:reduce){html:not(.comfort-motion-full) .goal-bar i{transition:none}}
+/* LABORATÓRIO DE CÓDIGO (v33) — editor de JavaScript no próprio
+   navegador, logo abaixo das "Trilhas por objetivo". O rascunho
+   fica no navegador, separado por conta; não paga XP. */
+.lab-box{background:linear-gradient(160deg,rgba(47,124,255,.10),var(--panel) 55%);border:1px solid rgba(47,124,255,.45);border-radius:20px;padding:24px;margin-bottom:20px;scroll-margin-top:88px}
+.lab-head h3{font-size:21px}
+.lab-head p{color:var(--muted);font-size:14.5px;margin-top:2px;max-width:72ch}
+.lab-head p b{color:var(--sky)}
+.lab-examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.lab-examples .btn{flex:1 1 180px;min-height:48px;overflow-wrap:break-word}
+.lab-editor-label{display:block;margin-top:16px;font-weight:700;font-size:14px;color:var(--muted)}
+.lab-editor{width:100%;box-sizing:border-box;margin-top:8px;min-height:230px;resize:vertical;background:var(--bg);border:1px solid var(--line);border-radius:14px;color:var(--text);padding:14px 16px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14.5px;line-height:1.65;tab-size:2}
+.lab-editor:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+.lab-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.lab-actions .btn{flex:1 1 170px;min-height:50px;overflow-wrap:break-word}
+.lab-output-wrap{margin-top:18px}
+.lab-output-wrap h4{font-size:15px;margin-bottom:8px}
+.lab-output{background:var(--bg);border:1px solid var(--line-soft);border-radius:14px;padding:14px 16px;min-height:64px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px;line-height:1.65;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.lab-output .lab-line{white-space:pre-wrap;overflow-wrap:anywhere}
+.lab-output .lab-line-error{color:#FCA5A5}
+.lab-output .lab-hint{color:var(--muted2);font-family:inherit}
+.lab-box .btn:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+html.comfort-contrast .lab-box .btn:focus-visible{outline:3px solid var(--gold-light)}
+html.comfort-spacing .lab-head p{line-height:1.85}
+@media(max-width:760px){
+  .lab-box{padding:18px}
+  .lab-editor{min-height:210px;font-size:14px;padding:12px}
+  .lab-examples .btn,.lab-actions .btn{flex:1 1 100%;width:100%}
+}
 /* POR ONDE COMEÇAR? (v26) — nivelamento rápido de 4 perguntas que
    recomenda um dos 18 cursos reais como ponto de partida. Fica logo
    abaixo do "Hoje na GoodLearn"; o questionário acontece dentro do
@@ -1547,6 +1575,28 @@ body.unlocked #jornada{padding-top:40px}
           <p>Para onde você está estudando? Escolha um objetivo e veja, numa trilha só, os cursos que levam até lá — na ordem certa, com o seu progresso real e o próximo passo sempre à mão. É só orientação: <b>não paga XP</b> e não altera seu progresso.</p>
         </div>
         <div id="goalTrailsBody"></div>
+      </div>
+      <div class="lab-box" id="codeLabBox" aria-label="Laboratório de código">
+        <div class="lab-head">
+          <h3>🧪 Laboratório de código</h3>
+          <p>Pratique <b>JavaScript</b> sem sair da plataforma: <b>escreva o código, clique em ▶ Executar e veja o resultado na hora</b>, logo abaixo. Seu rascunho fica <b>salvo automaticamente neste navegador, na sua conta</b> — pode fechar e voltar depois que ele continua aqui. É só prática: <b>não paga XP</b> e não mexe no seu progresso.</p>
+        </div>
+        <div class="lab-examples" role="group" aria-label="Exemplos prontos de código">
+          <button type="button" class="btn btn-ghost" data-lab-example="media">📊 Exemplo: média de notas</button>
+          <button type="button" class="btn btn-ghost" data-lab-example="laco">🔁 Exemplo: laço for</button>
+          <button type="button" class="btn btn-ghost" data-lab-example="desconto">🏷️ Exemplo: função de desconto</button>
+        </div>
+        <label class="lab-editor-label" for="labEditor">Seu código JavaScript</label>
+        <textarea class="lab-editor" id="labEditor" rows="12" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Editor de código JavaScript"></textarea>
+        <div class="lab-actions">
+          <button type="button" class="btn btn-gold" id="labRunBtn">▶ Executar</button>
+          <button type="button" class="btn btn-ghost" id="labClearBtn">Limpar saída</button>
+          <button type="button" class="btn btn-ghost" id="labResetBtn">↩ Voltar ao exemplo inicial</button>
+        </div>
+        <div class="lab-output-wrap">
+          <h4>Saída</h4>
+          <div class="lab-output" id="labOutput" role="log" aria-live="polite" aria-label="Saída do código executado"></div>
+        </div>
       </div>
       <div class="constancy-box" id="constancyBox" aria-label="Calendário de constância" hidden>
         <div class="constancy-top">
@@ -6502,6 +6552,9 @@ function unlockPlatform(){
   /* As "Trilhas por objetivo" já abrem com o objetivo e o
      progresso desta conta (sem conceder XP). */
   if(typeof renderGoalTrails==='function')renderGoalTrails();
+  /* O "Laboratório de código" já abre com o rascunho desta
+     conta (sem conceder XP). */
+  if(typeof renderCodeLab==='function')renderCodeLab();
 }
 function lockPlatform(){
   /* Sair da conta para a leitura em voz alta na hora: a voz nunca
@@ -6525,6 +6578,10 @@ function lockPlatform(){
      visitante: objetivo e progresso da conta que saiu não ficam
      na tela nem vazam para a próxima conta. */
   if(typeof renderGoalTrails==='function')renderGoalTrails();
+  /* Ao sair, o "Laboratório de código" volta ao rascunho de
+     visitante e limpa a saída: o código da conta que saiu não
+     fica na tela nem vaza para a próxima conta. */
+  if(typeof renderCodeLab==='function')renderCodeLab();
 }
 function isUnlocked(){return !!(state.user||state.userId);}
 
@@ -6704,6 +6761,10 @@ function renderDash(){
      conta, carga do servidor, reset e cada aula concluída,
      sem pagar XP. */
   if(typeof renderGoalTrails==='function')renderGoalTrails();
+  /* O "Laboratório de código" guarda o rascunho por conta: só
+     recarrega o editor quando a conta muda, sem interromper a
+     digitação nem apagar a saída da mesma conta. */
+  if(typeof renderCodeLab==='function')renderCodeLab();
   /* O "Por onde começar?" guarda a recomendação por conta: ao
      trocar de conta, a seção passa a mostrar a da conta atual (e
      reconhece o progresso já feito no curso recomendado), sem
@@ -8296,6 +8357,263 @@ function renderGoalTrails(){
   }
 }
 renderGoalTrails();
+/* ============ LABORATÓRIO DE CÓDIGO (v33) ============
+   Editor de JavaScript logo abaixo das "Trilhas por objetivo":
+   o aluno escreve, clica em ▶ Executar e vê a saída na hora.
+   O código roda num iframe isolado (sandbox sem acesso à
+   página), então um erro — ou até um laço infinito — não
+   trava nem quebra a plataforma, e o código do aluno nunca
+   lê a conta, o progresso nem o armazenamento da página.
+   O rascunho fica no navegador (localStorage), separado por
+   conta com a MESMA chave de conta das anotações/trilhas:
+   visitante usa uma chave própria e trocar de conta (ou sair)
+   nunca mostra o rascunho de outra pessoa. O código nunca é
+   enviado para servidor nenhum. É só prática: NÃO paga XP e
+   NÃO altera progresso, aulas, quizzes, certificados, login
+   nem Supabase. */
+var LAB_MAX_LINES=100;
+var LAB_EXAMPLES={
+  inicial:[
+    '// 👋 Bem-vindo(a) ao Laboratório de código!',
+    '// Escreva JavaScript aqui e clique em ▶ Executar.',
+    '// Tudo que você imprimir com console.log aparece na Saída, logo abaixo.',
+    '',
+    'const nome = "aluno(a) da GoodLearn";',
+    'console.log("Olá,", nome + "!");',
+    '',
+    'const ano = 2026;',
+    'console.log("Você está praticando JavaScript em", ano + ".");',
+    'console.log("Experimente mudar os valores acima e executar de novo 😉");'
+  ].join('\n'),
+  media:[
+    '// 📊 Média de notas: some todas as notas e divida pela quantidade.',
+    'const notas = [7.5, 8.0, 9.5, 6.0];',
+    '',
+    'let soma = 0;',
+    'for (const nota of notas) {',
+    '  soma += nota; // acumula uma nota de cada vez',
+    '}',
+    '',
+    'const media = soma / notas.length;',
+    'console.log("Notas:", notas);',
+    'console.log("Média final:", media.toFixed(1));',
+    'console.log(media >= 7 ? "Aprovado(a)! 🎉" : "Continue praticando 💪");'
+  ].join('\n'),
+  laco:[
+    '// 🔁 Laço for: contar de 1 a 5 e somar tudo no caminho.',
+    'let soma = 0;',
+    '',
+    'for (let i = 1; i <= 5; i++) {',
+    '  soma += i; // soma recebe o número da vez',
+    '  console.log("Contando:", i, "| soma até aqui:", soma);',
+    '}',
+    '',
+    'console.log("Soma de 1 até 5 =", soma);'
+  ].join('\n'),
+  desconto:[
+    '// 🏷️ Função de desconto: recebe o preço e a porcentagem.',
+    'function aplicarDesconto(preco, porcentagem) {',
+    '  const desconto = preco * (porcentagem / 100);',
+    '  return preco - desconto;',
+    '}',
+    '',
+    'const precoOriginal = 200;',
+    'const precoFinal = aplicarDesconto(precoOriginal, 15);',
+    '',
+    'console.log("Preço original: R$", precoOriginal.toFixed(2));',
+    'console.log("Com 15% de desconto: R$", precoFinal.toFixed(2));',
+    'console.log("Você economizou: R$", (precoOriginal - precoFinal).toFixed(2));'
+  ].join('\n')
+};
+function codeLabOwner(){return state.userId||state.user||'visitante';}
+function codeLabKey(){return 'goodlearn:laboratorio-codigo:'+codeLabOwner();}
+var labLoadedOwner=null;
+var labFrame=null;
+var labWatchdog=null;
+var labLineCount=0;
+var labTruncated=false;
+function labEditorEl(){return document.getElementById('labEditor');}
+function labOutputEl(){return document.getElementById('labOutput');}
+function saveCodeLabDraft(){
+  var editor=labEditorEl();
+  if(!editor)return;
+  try{localStorage.setItem(codeLabKey(),editor.value.slice(0,20000));}catch(e){}
+}
+function loadCodeLabDraft(){
+  try{
+    var raw=localStorage.getItem(codeLabKey());
+    return (typeof raw==='string'&&raw.length)?raw:null;
+  }catch(e){return null;}
+}
+function stopCodeLabFrame(){
+  if(labWatchdog){clearTimeout(labWatchdog);labWatchdog=null;}
+  if(labFrame&&labFrame.parentNode)labFrame.parentNode.removeChild(labFrame);
+  labFrame=null;
+}
+function labShowHint(text){
+  var out=labOutputEl();
+  if(!out)return;
+  out.innerHTML='';
+  var hint=document.createElement('div');
+  hint.className='lab-hint';
+  hint.textContent=text;
+  out.appendChild(hint);
+}
+function labAppendLine(text,isError){
+  var out=labOutputEl();
+  if(!out)return;
+  if(labTruncated)return;
+  var hint=out.querySelector('.lab-hint');
+  if(hint)out.innerHTML='';
+  if(labLineCount>=LAB_MAX_LINES){
+    labTruncated=true;
+    var note=document.createElement('div');
+    note.className='lab-line lab-hint';
+    note.textContent='… saída limitada às primeiras '+LAB_MAX_LINES+' linhas.';
+    out.appendChild(note);
+    return;
+  }
+  labLineCount++;
+  var line=document.createElement('div');
+  line.className='lab-line'+(isError?' lab-line-error':'');
+  /* textContent: a saída é texto puro, nunca HTML interpretado. */
+  line.textContent=String(text).slice(0,2000);
+  out.appendChild(line);
+}
+function clearCodeLabOutput(){
+  stopCodeLabFrame();
+  labLineCount=0;
+  labTruncated=false;
+  labShowHint('A saída do seu código aparece aqui. Escreva algo com console.log(...) e clique em ▶ Executar.');
+}
+function loadCodeLabExample(id){
+  var editor=labEditorEl();
+  if(!editor||!LAB_EXAMPLES[id])return;
+  editor.value=LAB_EXAMPLES[id];
+  saveCodeLabDraft();
+  clearCodeLabOutput();
+  editor.focus({preventScroll:true});
+}
+/* Script que roda DENTRO do iframe isolado: captura console.log
+   (vários argumentos e objetos legíveis) e erros, e manda cada
+   linha para a página por postMessage. */
+var LAB_HARNESS=[
+  'function __labFmt(v){',
+  '  if(typeof v==="string")return v;',
+  '  if(v===undefined)return "undefined";',
+  '  if(v===null)return "null";',
+  '  if(typeof v==="number"||typeof v==="boolean"||typeof v==="bigint")return String(v);',
+  '  if(typeof v==="function")return "[função "+(v.name||"anônima")+"]";',
+  '  if(v instanceof Error)return v.name+": "+v.message;',
+  '  try{',
+  '    var seen=new WeakSet();',
+  '    var s=JSON.stringify(v,function(k,val){',
+  '      if(val&&typeof val==="object"){',
+  '        if(seen.has(val))return "[referência circular]";',
+  '        seen.add(val);',
+  '      }',
+  '      return val;',
+  '    },2);',
+  '    return s===undefined?String(v):s;',
+  '  }catch(e){return String(v);}',
+  '}',
+  'function __labSend(type,text){parent.postMessage({__goodlearnLab:1,type:type,text:text},"*");}',
+  '["log","info","warn","error","debug"].forEach(function(m){',
+  '  console[m]=function(){',
+  '    var parts=Array.prototype.map.call(arguments,__labFmt);',
+  '    __labSend(m==="error"?"error":"log",parts.join(" "));',
+  '  };',
+  '});',
+  'window.onerror=function(msg){__labSend("error",String(msg));return true;};',
+  'window.addEventListener("unhandledrejection",function(e){__labSend("error",__labFmt(e.reason));});',
+  'function __labDone(){__labSend("done","");}'
+].join('\n');
+function runCodeLab(){
+  var editor=labEditorEl();
+  if(!editor)return;
+  saveCodeLabDraft();
+  stopCodeLabFrame();
+  labLineCount=0;
+  labTruncated=false;
+  labShowHint('Executando…');
+  var code=editor.value;
+  /* Um fechamento de script digitado pelo aluno não pode
+     fechar o script do iframe antes da hora. */
+  var safeCode=code.replace(/<\/script/gi,'<\\/script');
+  var frame=document.createElement('iframe');
+  frame.setAttribute('sandbox','allow-scripts');
+  frame.setAttribute('aria-hidden','true');
+  frame.style.display='none';
+  frame.srcdoc='<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>'
+    +'<script>'+LAB_HARNESS+'<\/script>'
+    +'<script>\n'+safeCode+'\n<\/script>'
+    +'<script>__labDone();<\/script>'
+    +'</body></html>';
+  labFrame=frame;
+  document.body.appendChild(frame);
+  /* Se o código travar (laço infinito), o iframe isolado é
+     encerrado sem travar a página. */
+  labWatchdog=setTimeout(function(){
+    if(labFrame!==frame)return;
+    stopCodeLabFrame();
+    labAppendLine('⏳ Seu código demorou demais e foi interrompido. Confira se algum laço (for/while) nunca termina.',true);
+  },5000);
+}
+window.addEventListener('message',function(event){
+  if(!labFrame||event.source!==labFrame.contentWindow)return;
+  var data=event.data;
+  if(!data||data.__goodlearnLab!==1)return;
+  if(data.type==='log'){
+    labAppendLine(data.text,false);
+  }else if(data.type==='error'){
+    /* Erros do próprio ambiente isolado (ex.: service worker
+       bloqueado pelo sandbox) não são erro do código do aluno. */
+    if(/serviceWorker|allow-same-origin/.test(String(data.text)))return;
+    labAppendLine('⚠️ Ops! Deu um erro no seu código: '+data.text,true);
+    labAppendLine('Confira a linha indicada, corrija e clique em ▶ Executar de novo — errar faz parte de programar!',false);
+  }else if(data.type==='done'){
+    if(labWatchdog){clearTimeout(labWatchdog);labWatchdog=null;}
+    if(labLineCount===0&&!labTruncated){
+      labShowHint('Nenhuma saída ainda. Use console.log("alguma coisa") no seu código para imprimir o resultado aqui.');
+    }
+  }
+});
+function renderCodeLab(){
+  var editor=labEditorEl();
+  if(!editor)return;
+  var owner=codeLabOwner();
+  /* Só recarrega quando a conta muda: atualizar o painel (login,
+     carga da conta, aula concluída) nunca apaga o que o aluno
+     está digitando nem a saída que ele está vendo. */
+  if(labLoadedOwner===owner)return;
+  labLoadedOwner=owner;
+  var draft=loadCodeLabDraft();
+  editor.value=(draft!==null)?draft:LAB_EXAMPLES.inicial;
+  clearCodeLabOutput();
+}
+(function initCodeLab(){
+  var editor=labEditorEl();
+  if(!editor)return;
+  editor.addEventListener('input',saveCodeLabDraft);
+  editor.addEventListener('keydown',function(event){
+    if(event.key!=='Tab')return;
+    event.preventDefault();
+    var start=editor.selectionStart,end=editor.selectionEnd;
+    editor.value=editor.value.slice(0,start)+'  '+editor.value.slice(end);
+    editor.selectionStart=editor.selectionEnd=start+2;
+    saveCodeLabDraft();
+  });
+  var runBtn=document.getElementById('labRunBtn');
+  if(runBtn)runBtn.onclick=runCodeLab;
+  var clearBtn=document.getElementById('labClearBtn');
+  if(clearBtn)clearBtn.onclick=clearCodeLabOutput;
+  var resetBtn=document.getElementById('labResetBtn');
+  if(resetBtn)resetBtn.onclick=function(){loadCodeLabExample('inicial');};
+  document.querySelectorAll('[data-lab-example]').forEach(function(btn){
+    btn.onclick=(function(id){return function(){loadCodeLabExample(id);};})(btn.getAttribute('data-lab-example'));
+  });
+})();
+renderCodeLab();
 /* ============ POR ONDE COMEÇAR? (NIVELAMENTO) ============
    Quatro perguntas rápidas (experiência, objetivo, área e tempo
    por dia) que recomendam UM dos 18 cursos reais da plataforma
